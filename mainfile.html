@@ -865,6 +865,72 @@ body.warm #bug{display:none}
 .fr-bar{position:relative;width:26px;height:170px;border-radius:13px;background:rgba(9,11,18,.75);border:2px solid rgba(255,255,255,.3);overflow:hidden}.fr-bar b{position:absolute;left:0;right:0;background:rgba(61,255,168,.6)}.fr-bar i{position:absolute;left:3px;right:3px;bottom:0;border-radius:10px;background:linear-gradient(0deg,#ff8a35,#fff)}
 .fq{position:relative;width:250px;height:250px}.fq b,.fq i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;box-sizing:border-box}.fq b{border:4px solid rgba(61,255,168,.7)}.fq i{border:3px solid #fff;box-shadow:0 0 12px rgba(255,255,255,.6)}
 .fd{position:relative;width:170px;height:170px;border-radius:18px;background:rgba(9,11,18,.7);border:2px solid rgba(255,255,255,.25)}.fd b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:rgba(61,255,168,.35);border:2px solid #3dffa8}.fd i{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;box-shadow:0 0 10px #fff}
+#tabList{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:55;display:none;width:min(980px,94vw);max-height:80vh;overflow:auto;background:rgba(10,14,22,.95);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px 16px;box-shadow:0 20px 60px rgba(0,0,0,.55);pointer-events:none;color:#fff}
+#tabList.show{display:block;pointer-events:auto}
+#tabList .tl-h{font-size:12px;letter-spacing:.14em;opacity:.7;margin:0 0 8px}
+#tabList table{width:100%;border-collapse:collapse;font-size:13px}
+#tabList th{font-size:11px;letter-spacing:.08em;opacity:.6;text-align:right;padding:4px 6px;font-weight:600;white-space:nowrap}
+#tabList td{padding:5px 6px;text-align:right;border-top:1px solid rgba(255,255,255,.06);white-space:nowrap}
+#tabList th.nm,#tabList td.nm{text-align:left}
+#tabList tr.me td{background:rgba(255,255,255,.07)}
+#tabList .tl-tm{font-weight:800;padding:10px 6px 4px;text-align:left;border-top:none}
+#tabList button{font:inherit;font-size:11px;letter-spacing:.06em;padding:4px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:#1b2433;color:#fff;cursor:pointer}
+#tabList button:disabled{opacity:.45;cursor:default}
+#tabList .tl-fr{font-size:11px;opacity:.6;margin-right:6px}
+#updGate{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:rgba(4,6,10,.95);color:#fff;text-align:center;padding:24px}
+#updGate .ug-card{max-width:520px;background:#111722;border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:28px 26px}
+#updGate .ug-t{font-size:26px;font-weight:900;letter-spacing:.06em;margin-bottom:10px}
+#updGate p{margin:8px 0;line-height:1.5;opacity:.9}
+#updGate .ug-s{opacity:.55;font-size:13px}
+#profCard{position:fixed;inset:0;z-index:70;display:none;place-items:center;background:rgba(4,6,10,.7);padding:16px}#profCard.show{display:grid}
+.fr-prof,.lb-row[data-lbi]{cursor:pointer}
+#profCard .pc-box{position:relative;width:min(560px,94vw);max-height:88vh;overflow:auto;padding:22px;background:#0f1522;border:1px solid rgba(255,255,255,.1);border-radius:20px;color:#fff;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+#profCard .pc-x{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:#fff;cursor:pointer;font-size:14px}
+#profCard .pc-head{display:flex;align-items:center;gap:16px;margin-bottom:16px}
+#profCard .pc-name{font:900 24px var(--disp);letter-spacing:.04em}#profCard .pc-name small{font-size:10px;opacity:.6;margin-left:6px}
+#profCard .pc-sub{font-size:12px;opacity:.65;margin-top:2px}
+#profCard .pc-rank{font:800 15px var(--disp);margin-top:6px;letter-spacing:.06em}#profCard .pc-rank span{color:#fff;opacity:.6;font-size:12px;margin-left:6px}
+#profCard .pc-row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+#profCard .pc-row3>div{background:rgba(255,255,255,.04);border-radius:12px;padding:10px;text-align:center}
+#profCard .pc-row3 small,#profCard .pc-tile small{display:block;font-size:10px;letter-spacing:.12em;opacity:.55}
+#profCard .pc-row3 b{font-size:14px}
+#profCard .pc-sec{font-size:11px;letter-spacing:.14em;opacity:.55;margin:14px 0 6px}
+#profCard .pc-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+#profCard .pc-tile{background:rgba(255,255,255,.04);border-radius:12px;padding:9px 4px;text-align:center}
+#profCard .pc-tile b{display:block;font-size:18px}
+#profCard .pc-empty{padding:18px;text-align:center;opacity:.6;font-size:13px;background:rgba(255,255,255,.03);border-radius:12px}
+#profCard .pc-nosvg{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.06);font:900 28px var(--disp);opacity:.6}
+#profCard .pc-foot{margin-top:14px;font-size:11px;opacity:.5;text-align:center}
+@media (max-width:520px){#profCard .pc-grid{grid-template-columns:repeat(3,1fr)}}
+#coinPill:hover{background:var(--s3)}
+#coinShop{position:fixed;inset:0;z-index:72;display:none;place-items:center;background:rgba(4,6,10,.72);padding:16px}
+#coinShop.show{display:grid}
+#coinShop .cs-box{position:relative;width:min(760px,96vw);max-height:90vh;overflow:auto;padding:22px;background:linear-gradient(145deg,rgba(25,31,46,.98),rgba(9,12,19,.98));border:1px solid rgba(255,255,255,.12);border-radius:20px;box-shadow:0 30px 90px rgba(0,0,0,.6);color:#fff}
+#coinShop .cs-x{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:#fff;cursor:pointer;font-size:14px}
+#coinShop .cs-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
+#coinShop .cs-title{font:900 30px var(--disp);letter-spacing:.05em}
+#coinShop .pt-k{font-size:11px;letter-spacing:.16em;opacity:.55}
+#coinShop .cs-bal{display:flex;align-items:center;gap:8px;font:800 24px var(--disp);padding:8px 16px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);margin-right:34px}
+#coinShop .cs-bal .coin{width:18px;height:18px}
+#coinShop .cs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+#coinShop .cs-pack{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 12px 14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);text-align:center}
+#coinShop .cs-pack.best{border-color:#ffc23d;background:linear-gradient(160deg,rgba(255,194,61,.14),rgba(255,255,255,.03))}
+#coinShop .cs-art{width:92px;height:92px;margin-bottom:4px}
+#coinShop .cs-art svg{width:100%;height:100%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
+#coinShop .cs-amt{font:900 30px var(--disp);letter-spacing:.03em;line-height:1}
+#coinShop .cs-cur{font:800 11px var(--disp);letter-spacing:.22em;opacity:.55;margin-bottom:8px}
+#coinShop .cs-tag{position:absolute;top:10px;left:10px;font:800 10px var(--disp);letter-spacing:.12em;padding:4px 8px;border-radius:8px;background:rgba(255,255,255,.12)}
+#coinShop .cs-pack.best .cs-tag{background:#ffc23d;color:#07090f}
+#coinShop .cs-buy{width:100%;height:44px;border-radius:12px;font:800 17px var(--disp);letter-spacing:.08em}
+@media (max-width:600px){#coinShop .cs-grid{grid-template-columns:repeat(2,1fr)}}
+/* search suggestions styled like the rest of the game */
+.fr-suggest{background:linear-gradient(145deg,rgba(25,31,46,.98),rgba(9,12,19,.98))!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:14px!important;padding:6px!important;box-shadow:0 24px 60px rgba(0,0,0,.55)!important}
+.fr-suggest-row{border-radius:10px!important;margin-bottom:3px}
+.fr-suggest-row:hover,.fr-suggest-row.active{background:rgba(255,255,255,.08)!important}
+.fr-suggest-avatar{background:linear-gradient(145deg,#2a3550,#121826)!important;border:1px solid rgba(255,255,255,.12)}
+.fr-suggest-meta b{font:800 15px var(--disp);letter-spacing:.06em;text-transform:uppercase}
+.fr-suggest-meta small{font:700 10px var(--disp);letter-spacing:.14em;color:#9aa3b4}
+.fr-suggest-empty{font:700 12px var(--disp);letter-spacing:.12em;text-transform:uppercase;color:#9aa3b4;padding:12px}
 #boxScore{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:rgba(4,6,10,.45);pointer-events:none}#boxScore.show{display:grid}.bx{width:min(1100px,94vw);padding:18px 20px;background:#111722!important;border-radius:18px}.bx-g{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px}.bx-h{font:800 18px var(--disp);margin-bottom:6px}.bx-h b{color:#fff;margin-left:8px}.bx table{width:100%;border-collapse:collapse;font:600 13px var(--disp)}.bx th{font:700 9px var(--body);letter-spacing:.12em;color:#8e98ad;text-align:left;padding:3px 5px}.bx td{padding:4px 5px;border-top:1px solid rgba(255,255,255,.06)}.bx tr.me td{color:#ff8a35}.bx tr.bn td{color:#9aa3b4}
 #wheelSvg .wd.cx path{fill:rgba(255,77,94,.28)!important;stroke:rgba(255,77,94,.7)!important}#wheelSvg .wd.cx.on path{fill:rgba(255,77,94,.6)!important}
 #teamBody{position:absolute;inset:0;pointer-events:none}#teamBody>*{pointer-events:auto}
@@ -1103,6 +1169,49 @@ body.emopen .ntag,body.emopen .edgeInd{display:none!important}
 .acc-seg button.on{background:rgba(255,255,255,.94);color:#10131a}
 .acc-del{color:var(--red)!important;border-color:rgba(255,77,94,.45)!important}
 .acc-danger{margin-top:8px;border-top:1px solid rgba(255,77,94,.18)}
+
+/* ===== GAME SETUP + SQUAD: clean pass (less clutter, cleaner controls) ===== */
+#playCard{gap:12px!important;padding:18px!important;border-radius:20px!important;background:linear-gradient(165deg,rgba(20,25,38,.97),rgba(8,11,18,.97))!important;border:1px solid rgba(255,255,255,.08)!important;box-shadow:0 24px 70px rgba(0,0,0,.5)!important}
+#playCard::before{display:none!important}
+#party{border-radius:20px!important;padding:18px!important;background:linear-gradient(165deg,rgba(20,25,38,.97),rgba(8,11,18,.97))!important;border:1px solid rgba(255,255,255,.08)!important}
+.pt-k{display:none!important}
+.pt-t{font-size:26px!important}
+/* mode tiles: smaller, icon on top, one label */
+.pc-modes{gap:6px!important}
+.pm{height:80px!important;border-radius:14px!important;background:linear-gradient(170deg,#1d2435,#0f1420)!important;border:1px solid rgba(255,255,255,.07)!important;box-shadow:none!important}
+.pm svg{inset:9px 10px 30px!important;width:calc(100% - 20px)!important;height:calc(100% - 39px)!important}
+.pm small{display:none!important}
+.pm b{font-size:15px!important;bottom:9px!important;letter-spacing:.07em!important}
+.pm.on{background:linear-gradient(170deg,#ffb36c,#ff8731)!important;color:#17100a!important;border-color:#ffb36c!important;box-shadow:0 8px 24px rgba(255,138,53,.22)!important}
+/* play type: one segmented control */
+#mtype{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:4px!important;padding:4px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
+#mtype .pt{height:38px!important;border-radius:10px!important;background:transparent!important;border:0!important;font-size:12px!important;color:#9aa3b4!important;gap:5px!important;padding:0 2px!important}
+#mtype .pt:hover{color:#fff!important;background:rgba(255,255,255,.05)!important}
+#mtype .pt.on{background:#fff!important;color:#07090f!important;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#mtype .pt svg{width:15px!important;height:15px!important;flex:none}
+/* teams */
+.pc-match{gap:6px!important}
+.tb2{padding:9px!important;border-radius:14px!important;background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.07)!important}
+.tb2 .ic{gap:4px!important;flex-wrap:wrap}
+.tb2 .ic svg{display:none!important}
+.tb2 .ic small{padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.08);color:#cfd6e4!important;font-size:9px!important;letter-spacing:.06em!important}
+.vs{font-size:14px!important;color:#6b7385!important}
+/* quick options */
+.pc-opts{gap:6px!important}
+.pc-opt{border-radius:12px!important;background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.07)!important;padding:3px!important}
+.pc-opt button{height:32px!important;border-radius:9px!important;font-size:13px!important}
+/* camera: small segmented toggle, no label */
+.pc-cam{margin:0!important;background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.07)!important;border-radius:12px!important;padding:3px!important}
+.pc-cam span{display:none!important}
+/* play button */
+.btn.play{height:62px!important;border-radius:15px!important}
+.btn.play small{font-size:11px!important}
+/* party card: calmer buttons */
+#party .pt-actions .btn,#party .pt-join .btn{border-radius:12px!important}
+#party .pt-join input{border-radius:12px!important}
+#pPriv{font-size:10px!important;padding:5px 10px!important}
+#party .stat{font-size:11px!important;color:#7c8597!important}
+#pLobBox{border-top:1px solid rgba(255,255,255,.06);padding-top:10px}
 </style>
 <link rel="preload" as="image" href="https://raw.githubusercontent.com/isovarst/nba9k/main/NBA4K%20Crown%20Basketball%20Logo.png">
 </head>
@@ -1157,14 +1266,14 @@ body.emopen .ntag,body.emopen .edgeInd{display:none!important}
 </div>
 
 <div id="top" class="hide">
-  <div class="wm"><img class="brand-img" src="https://raw.githubusercontent.com/isovarst/nba9k/main/NBA4K%20Basketball%20Crown%20Logo.png" alt="NBA4K"></div>
+  <div class="wm"><img class="brand-img" src="https://raw.githubusercontent.com/isovarst/nba9k/main/NBA4K%20Basketball%20Crown%20Logo.png?v=2" alt="NBA4K"></div>
   <div class="tabs"><button data-tab="play" class="on"><svg viewBox="0 0 24 24"><path d="M4 20V4m0 16h16M7 16l4-5 3 2 5-7"/></svg>PLAY</button><button data-tab="pass"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>PASS</button><button data-tab="career"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>CAREER</button><button data-tab="ranks"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>RANKS</button><button data-tab="team"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20a6 6 0 0 1 12 0M10 20a6 6 0 0 1 12 0"/></svg>MY TEAM</button><button data-tab="shop"><svg viewBox="0 0 24 24"><path d="M3 7h18l-2 13H5zM8 7a4 4 0 0 1 8 0"/></svg>SHOP</button><button data-tab="locker"><svg viewBox="0 0 24 24"><path d="M4 7h16v13H4zM8 7V4h8v3M8 12h8"/></svg>LOCKER</button><button data-tab="insta"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor"/></svg>INSTAGRAM</button><button data-tab="player"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>MY PLAYER</button><button data-tab="settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3"/><path d="M14 2v4M8 10v4M16 18v4"/></svg>SETTINGS</button></div>
   <div class="tright"><div class="lvl" id="lvl"><span id="lvlN">1</span></div><div class="pill"><span class="coin"></span><span id="coins">0</span></div></div>
 </div>
 
 <div class="tab show" id="tab-play">
   <div class="card" id="party">
-    <div class="pt-head"><div><div class="pt-k">SQUAD</div><div class="pt-t">PARTY</div></div><div class="pt-cnt"><b id="pCount">1 / 5</b><button id="pPriv" type="button" title="Toggle whether this party appears in the public lobby browser">PRIVATE · CLICK TO GO PUBLIC</button></div></div>
+    <div class="pt-head"><div><div class="pt-k">SQUAD</div><div class="pt-t">PARTY</div></div><div class="pt-cnt"><b id="pCount">1 / 5</b><button id="pPriv" type="button" title="Show this party in the public lobby browser">PRIVATE</button></div></div>
     <div id="pList"></div>
     <div id="pCodeBox" class="hide"><div><small>PARTY CODE</small><div class="pcode" id="pCode">·····</div></div><button class="pt-copy" id="pCopy" title="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div>
     <div class="pt-actions"><button class="btn pri" id="btnInvite"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M19 8v6M22 11h-6"/></svg><span id="btnInvT">CREATE PARTY</span></button><button class="btn" id="btnLeave" hidden>LEAVE</button></div>
@@ -1182,7 +1291,7 @@ body.emopen .ntag,body.emopen .edgeInd{display:none!important}
     <div class="pc-courts" id="courts"></div>
     <div class="pc-opts" id="cpuOpts"><div class="pc-opt" data-set="diff"></div><div class="pc-opt" data-set="len"></div></div>
     <div class="pc-cam" id="camPick"></div>
-    <button class="btn play" id="btnPlay"><span class="play-mark">▶</span><span>PLAY NOW<small>JUMP INTO THE GAME</small></span><span class="play-arrow">↗</span></button>
+    <button class="btn play" id="btnPlay"><span class="play-mark">▶</span><span>PLAY NOW<small>TIP OFF</small></span><span class="play-arrow">↗</span></button>
   </div>
 </div>
 
@@ -1239,6 +1348,7 @@ body.emopen .ntag,body.emopen .edgeInd{display:none!important}
 <div id="vote"></div>
 <div id="coachPanel"></div>
 <div id="boxScore"></div>
+<div id="tabList"></div>
 <div id="queue"><div class="card">
   <div class="rings"><i></i><i></i><i></i></div>
   <div class="lbl" id="qMode">2V2 · QUEUE</div>
@@ -1602,7 +1712,7 @@ const r2=v=>Math.round(v*100)/100;
 const HALF_L=14.325, HALF_W=7.62, HOOP_D=12.75, RIM_Y=3.05, RIM_R=0.2286, BALL_R=0.12, BOARD_D=13.11;
 let GRAV=9.8;
 const THREE_R=7.24, CORNER_X=6.71, CORNER_Z=10.03, SHOT_TIME=0.56, FIXED=1/60, FT_Z=HALF_L-6.1;
-const HSHAPES={default:{s:[0.95,1.06,1],y:0,ear:1},normal:{s:[0.97,1.02,1.0],y:0,ear:1.01},chiseled:{s:[0.92,1.1,1.0],y:0.008,ear:0.98},fat:{s:[1.13,1.03,1.1],y:-0.004,ear:1.15},round:{s:[1.05,1.0,1.06],y:0,ear:1.08},long:{s:[0.9,1.17,0.98],y:0.012,ear:0.96}};
+const HSHAPES={default:{s:[0.95,1.06,1],y:0,ear:1},normal:{s:[0.97,1.02,1.0],y:0,ear:1.01}};
 const B={SHOOT:1,PASS:2,MOVE:4,SPIN:8,STEP:16,SPRINT:32,BTB:64,HESI:128,FAKE:256,OOP:512,EMOTE:1024,HANDS:2048,SCREEN:4096,ISO:8192,VISION:16384,WHEEL:32768,LOCK:65536};
 
 /* 30 original teams in real cities. Nicknames and colors are original. */
@@ -1646,10 +1756,18 @@ const MT_CAP={sht:.99,mid:.99,dnk:1,hnd:1,spd:1.15,def:1,blk:1};
 function mtNew(pos,used){ const inf=makeInfo(pos,5,used,0); return {...inf,id:'m'+Math.random().toString(36).slice(2,9),ups:0,st:{g:0,pts:0,reb:0,ast:0,stl:0,blk:0,fgm:0,fga:0}}; }
 function myTeam(){ if(!SAVE.myteam||!Array.isArray(SAVE.myteam.pl)||SAVE.myteam.pl.length<8){ const used=new Set([SAVE.num|0]); SAVE.myteam={name:'THE SQUAD',pl:[0,1,2,3,4,1,3,4].map(p=>mtNew(p,used))}; persist(); } return SAVE.myteam; }
 function mtInfo(o){ const {st,ups,id,...rest}=o; return {...rest,r:{...o.r},eq:{...o.eq},mtId:id}; }
+function mtUni(info){ const me=myProfile(); return {...info,js:me.js||'solid',jc:me.jc,jt:me.jt}; }
 function mtOvr(o){ const v=MT_KEYS.reduce((a,[k])=>a+(k==='spd'?(o.r.spd-0.9)/0.25:o.r[k]),0)/MT_KEYS.length; return Math.round(clamp(v,0,1)*99); }
-function mtFill(list,n,used,humanArchs){ const M=myTeam();
-  for(const o of M.pl.slice(0,4)){ if(list.length>=n) break; if(used.has(o.num)) continue; used.add(o.num); list.push(mtInfo(o)); }
-  for(const o of M.pl.slice(4)){ if(list.length>=n) break; if(used.has(o.num)) continue; used.add(o.num); list.push(mtInfo(o)); } return list; }
+// Random teammates from the My Team tab. The lobby preview and the match use the same picks.
+let MT_PICK=null;
+function mtPickIds(need){ const M=myTeam(); const key=need+'|'+M.pl.map(o=>o.id).join(',');
+  if(!MT_PICK||MT_PICK.key!==key){ const pool=M.pl.slice(); for(let i=pool.length-1;i>0;i--){ const j=(Math.random()*(i+1))|0; const t=pool[i]; pool[i]=pool[j]; pool[j]=t; } MT_PICK={key,ids:pool.slice(0,need).map(o=>o.id)}; }
+  return MT_PICK.ids; }
+function mtFill(list,n,used,humanArchs){ const need=n-list.length; if(need<=0) return list; const M=myTeam(); let got=0;
+  const take=o=>{ if(got>=need||used.has(o.num)) return; used.add(o.num); list.push(mtInfo(o)); got++; };
+  for(const id of mtPickIds(need)){ const o=M.pl.find(x=>x.id===id); if(o) take(o); }
+  if(got<need){ for(let i=0;i<M.pl.length&&got<need;i++) take(M.pl[i]); }
+  MT_PICK=null; return list; }
 function recordMyTeam(){ if(!SAVE.myteam||G.role==='attract') return; const all=[...G.players,...((G.bench&&G.bench[0])||[]),...((G.bench&&G.bench[1])||[])]; let any=false;
   for(const p of all){ const id=p.info&&p.info.mtId; if(!id) continue; const o=SAVE.myteam.pl.find(x=>x.id===id); if(!o) continue; const st=p.st||{}; o.st.g++; for(const k of ['pts','reb','ast','stl','blk','fgm','fga']) o.st[k]+=st[k]|0; any=true; } if(any) persist(); }
 let mtSel=-1, teamView='locker', teamCat='hair', mtBenchSel=-1, tmLast=-9;
@@ -2768,7 +2886,7 @@ function buildIndoor(T,O){ O=O||{};
 
 /* team benches + scorer's table on the sideline (used by substitutions) */
 function makeBench(){ G.bench=[[],[]]; if(!G.full||G.ffa) return; const used=new Set(G.players.map(q=>q.info.num));
-  const lt=G.lead|0, mtB=SAVE.myteam?SAVE.myteam.pl.filter(o=>!used.has(o.num)).slice(0,8):[]; for(const t of [0,1]) for(let i=0;i<3;i++){ let info; if(t===lt&&mtB.length){ const o=mtB.find(x=>!G.players.some(q=>q.info.mtId===x.id)&&!used.has(x.num)); if(o){ used.add(o.num); info=mtInfo(o); } } if(!info) info=makeInfo([1,3,4][i],5,used,t?0:1); const b=createPlayer(t,-1,info,-1,G.teamDefs[t]); const sp=benchSpot(t,i); b.x=sp.x; b.z=sp.z; b.face=-Math.PI/2; b.seat=i; b.fat=0; b.stam=1; b.action={type:'idle',style:'sit',t:rand(0,5)}; b.bench=true; G.bench[t].push(b); } }
+  const lt=G.lead|0, mtB=SAVE.myteam?SAVE.myteam.pl.filter(o=>!used.has(o.num)).slice(0,8):[]; for(const t of [0,1]) for(let i=0;i<3;i++){ let info; if(t===lt&&mtB.length){ const o=mtB.find(x=>!G.players.some(q=>q.info.mtId===x.id)&&!used.has(x.num)); if(o){ used.add(o.num); info=t===lt?mtUni(mtInfo(o)):mtInfo(o); } } if(!info) info=makeInfo([1,3,4][i],5,used,t?0:1); const b=createPlayer(t,-1,info,-1,G.teamDefs[t]); const sp=benchSpot(t,i); b.x=sp.x; b.z=sp.z; b.face=-Math.PI/2; b.seat=i; b.fat=0; b.stam=1; b.action={type:'idle',style:'sit',t:rand(0,5)}; b.bench=true; G.bench[t].push(b); } }
 function clearBench(){ if(G.bench) for(const L of G.bench) for(const b of L) disposeModel(b); G.bench=null; G.subs=null; }
 function updateBench(dt){ if(!G.bench) return; for(const L of G.bench) for(const b of L){ b.fat=Math.max(0,(b.fat||0)-dt/200); b.stam=Math.min(1,b.stam+dt*0.2);
     if(b.walk){ const dx=b.walk.x-b.x, dz=b.walk.z-b.z, d=Math.hypot(dx,dz); if(d>0.15){ const sp=Math.min(d/0.4,2.4); b.vx=dx/d*sp; b.vz=dz/d*sp; b.x+=b.vx*dt; b.z+=b.vz*dt; b.speed=Math.hypot(b.vx,b.vz); b.face+=angDiff(b.face,Math.atan2(dx,dz))*Math.min(1,dt*8); b.action=null; } else { b.vx=b.vz=0; b.speed=0; if(b.walk.sit){ b.face=-Math.PI/2; b.action={type:'idle',style:'sit',t:0}; } b.walk=null; } }
@@ -3078,9 +3196,6 @@ function buildModel(info,T){
 
   const head=new THREE.Group(); head.position.y=0.77; spine.add(head);
   const HSV=HSHAPES[info.hs]||HSHAPES.default; mk(head,GEO.head,skin,0,0.03+HSV.y,0,HSV.s[0],HSV.s[1],HSV.s[2]);
-  if(info.hs==='chiseled'){ const j=mk(head,GEO.box(0.15,0.07,0.13),skin,0,-0.05,0.03); j.rotation.x=0.12; mk(head,GEO.box(0.06,0.03,0.04),skin,0,-0.08,0.095); for(const sx of [-1,1]){ const c=mk(head,GEO.sph(0.03),skin,sx*0.07,0.01,0.075,1.1,0.7,0.8); } mk(head,GEO.box(0.13,0.014,0.03),skin,0,0.085,0.095); }
-  if(info.hs==='fat'){ for(const sx of [-1,1]) mk(head,GEO.sph(0.06),skin,sx*0.072,-0.03,0.04,1,0.95,0.95); mk(head,GEO.sph(0.07),skin,0,-0.085,0.035,1.25,0.6,1.05); mk(spine,GEO.sph(0.09),skin,0,0.68,0.035,1.25,0.55,1.0); }
-  if(info.hs==='round'){ for(const sx of [-1,1]) mk(head,GEO.sph(0.045),skin,sx*0.07,-0.015,0.05); }
   mk(head,GEO.sph(0.028),skin,0.112*HSV.ear,0.03,0); mk(head,GEO.sph(0.028),skin,-0.112*HSV.ear,0.03,0); mk(head,GEO.sph(0.02),skin,0,0.02,0.112*HSV.s[2]);
   mk(head,GEO.sph(0.017),dark,0.042,0.048,0.1,1,1.3,0.6); mk(head,GEO.sph(0.017),dark,-0.042,0.048,0.1,1,1.3,0.6);
   mk(head,GEO.box(0.045,0.011,0.012),hairM,0.043,0.083,0.106).rotation.z=-0.12; mk(head,GEO.box(0.045,0.011,0.012),hairM,-0.043,0.083,0.106).rotation.z=0.12;
@@ -3435,9 +3550,9 @@ function makeInfo(i,n,used,team){
   // every CPU gets its own random skill points (like you do), so nobody is maxed out and blazing fast
   const attr={}; for(const [k] of ATTRS){ const bias=((base[k]||0)-(ARCH_AVG[k]||0)); attr[k]=clamp(Math.round(rand(0.5,5.5)+bias*9),0,8); }
   const r={}; for(const k of ['sht','mid','dnk','hnd','spd','def','blk','stam']) r[k]=ATTR_RANGE[k]?ratingFor(k,attr[k]|0,arch):base[k]; r.spd=Math.min(r.spd,1.06); r.jmp=rand(.95,1.04); heightMods(r,h);
-  return {hs:pick(['default','default','normal','normal','chiseled','fat','round','long']),name:String.fromCharCode(65+((Math.random()*26)|0))+'. '+pick(LAST),num,h,sk:(Math.random()*SKINS.length)|0,hc:(Math.random()*HAIRC.length)|0,eq:rndEq(),arch,attr,r};
+  return {hs:pick(['default','default','normal','normal']),name:String.fromCharCode(65+((Math.random()*26)|0))+'. '+pick(LAST),num,h,sk:(Math.random()*SKINS.length)|0,hc:(Math.random()*HAIRC.length)|0,eq:rndEq(),arch,attr,r};
 }
-function profToInfo(pr){ const r0=ARCH[pr.arch]?ARCH[pr.arch].r:ARCH.slasher.r, r={...r0}; if(pr.attr) for(const [k] of ATTRS) r[k]=ratingFor(k,pr.attr[k]|0,pr.arch); heightMods(r,clamp(+pr.h||2,1.68,2.29)); return {attr:pr.attr?{...pr.attr}:null,moves:Array.isArray(pr.moves)?pr.moves.slice(0,120):[],name:pr.name,num:pr.num|0,h:clamp(+pr.h||2,1.68,2.29),sk:pr.skin|0,hc:0,model:['classic','lean','power'].includes(pr.model)?pr.model:'classic',hs:HSHAPES[pr.hs]?pr.hs:'default',jc:pr.jc,jt:pr.jt,js:JSTYLES.some(j=>j[0]===pr.js)?pr.js:'solid',eq:Object.assign({...DEF_EQ},pr.eq||{}),cc:pr.cc?sanitizeCC(pr.cc):null,arch:pr.arch,r:{...r,jmp:1.02},human:true}; }
+function profToInfo(pr){ const r0=ARCH[pr.arch]?ARCH[pr.arch].r:ARCH.slasher.r, r={...r0}; if(pr.attr) for(const [k] of ATTRS) r[k]=ratingFor(k,pr.attr[k]|0,pr.arch); heightMods(r,clamp(+pr.h||2,1.68,2.29)); return {attr:pr.attr?{...pr.attr}:null,moves:Array.isArray(pr.moves)?pr.moves.slice(0,120):[],name:pr.name,num:pr.num|0,h:clamp(+pr.h||2,1.68,2.29),sk:pr.skin|0,hc:0,model:['classic','lean','power'].includes(pr.model)?pr.model:'classic',hs:HSHAPES[pr.hs]?pr.hs:'default',jc:pr.jc,jt:pr.jt,js:JSTYLES.some(j=>j[0]===pr.js)?pr.js:'solid',eq:Object.assign({...DEF_EQ},pr.eq||{}),cc:pr.cc?sanitizeCC(pr.cc):null,arch:pr.arch,r:{...r,jmp:1.02},human:true,fid:String(pr.fid||'').replace(/[^A-Z0-9]/gi,'').slice(0,8).toUpperCase(),rp:pr.rp|0,lvl:pr.lvl|0}; }
 
 function createPlayer(team,idx,info,gi,T){
   const p={team,idx,gi,info,r:info.r,h:info.h,sc:info.h/2,eq:info.eq,x:0,z:0,y:0,vx:0,vz:0,vy:0,face:0,speed:0,action:null,hand:1,drib:0,runPh:Math.random()*6,
@@ -4830,7 +4945,7 @@ function ankleCheckOld(p,base){
   if(Math.random()<ch){ q.action={type:'stumble',t:0,T:1.0}; emit('toast',{text:'ANKLES!',tc:G.teamDefs[p.team].c,sub:p.info.name}); emit('sfx',{n:'cheer',v:.8}); emit('hype',{v:.9}); emit('slow',{v:0.35}); if(p.ctrl) emitTo(p.ctrl,'feed',{t:'ANKLE BREAKER',v:40}); }
 }
 function jumpPass(p){ const d=Math.hypot(ball.x-p.x,ball.z-p.z); if(d>2.1||ball.y>p.y+2.7*p.sc||ball.y<0.3) return false; const P=ball.pass; if(P&&P.to&&P.to.team===p.team) return false; p.action={type:'steal',t:0}; p.face=Math.atan2(ball.x-p.x,ball.z-p.z);
-  if(Math.random()<clamp(0.62-(d-0.8)*0.25,0.2,0.7)){ ball.x=p.x+Math.sin(p.face)*0.4; ball.z=p.z+Math.cos(p.face)*0.4; gainBall(p,'steal'); G.stats[p.team].stl=(G.stats[p.team].stl||0)+1; try{ pst(p).stl++; }catch(e){} emit('toast',{text:'PICKED OFF',size:'md',tc:G.teamDefs[p.team].c,sub:p.info.name+' JUMPED THE PASS'}); emit('sfx',{n:'cheer',v:.9}); emit('hype',{v:.8}); chal('steal',1); if(p.ctrl) emitTo(p.ctrl,'feed',{t:'JUMPED THE PASS',v:30}); return true; }
+  if(Math.random()<clamp(0.62-(d-0.8)*0.25,0.2,0.7)){ ball.x=p.x+Math.sin(p.face)*0.4; ball.z=p.z+Math.cos(p.face)*0.4; gainBall(p,'steal'); emit('toast',{text:'PICKED OFF',size:'md',tc:G.teamDefs[p.team].c,sub:p.info.name+' JUMPED THE PASS'}); emit('sfx',{n:'cheer',v:.9}); emit('hype',{v:.8}); chal('steal',1); if(p.ctrl) emitTo(p.ctrl,'feed',{t:'JUMPED THE PASS',v:30}); return true; }
   if(chance(0.5)){ ball.vx*=0.35; ball.vz*=0.35; ball.vy=Math.max(ball.vy,1.5); ball.mode='free'; ball.pass=null; ball.grabT=G.time+0.05; emit('toast',{text:'DEFLECTED',size:'sm',sub:p.info.name}); if(p.ctrl) emitTo(p.ctrl,'feed',{t:'DEFLECTION',v:12}); return true; } return false; }
 function ballExposed(h,d){ if(h.holdBall) return false; const rel=(d.x-h.x)*Math.cos(h.face)-(d.z-h.z)*Math.sin(h.face); const side=h.action&&(h.action.type==='cross')?0:-h.hand; return side!==0?rel*side>0&&Math.abs(rel)>0.22:true; }
 function doSteal(p,lock){ if(p.ctrl&&ball.mode==='pass'&&!ball.owner&&jumpPass(p)) return;
@@ -4891,7 +5006,7 @@ function qteStep(dt){ const Q=G.qte; if(!Q) return; Q.t+=dt; const me=Q.me;
   else if(Q.type==='pick'){ if(Q.t>Q.T||ball.mode!=='pass'){ G.qte=null; } } }
 function qteClick(){ const Q=G.qte; if(!Q) return false; const me=Q.me;
   if(Q.type==='block'){ G.qte=null; const k=Q.t/Q.T; const h=Q.h; doJump(me);
-    if(k>0.55&&k<0.82){ announce('SWATTED'),toast('SWATTED',{size:'md',tc:'#3dffa8',sub:'PERFECT TIMING'}); const dx=h.x-me.x, dz=h.z-me.z, l=Math.hypot(dx,dz)||1; if(h.action&&!h.action.released&&ball.owner===h){ h.action=null; G.stats[h.team].fga++; } if(ball.owner===h||ball.shot){ swat(me,dx/l,dz/l); G.stats[me.team].blk++; } qteWin('PERFECT BLOCK'); emit('shake',{v:.2}); }
+    if(k>0.55&&k<0.82){ announce('SWATTED'),toast('SWATTED',{size:'md',tc:'#3dffa8',sub:'PERFECT TIMING'}); const dx=h.x-me.x, dz=h.z-me.z, l=Math.hypot(dx,dz)||1; if(h.action&&!h.action.released&&ball.owner===h){ h.action=null; G.stats[h.team].fga++; } if(ball.owner===h||ball.shot){ swat(me,dx/l,dz/l); } qteWin('PERFECT BLOCK'); emit('shake',{v:.2}); }
     else if(k>0.35&&k<0.95){ G.qteC={s:h,t:G.time,k:0.6}; toast('CONTESTED',{size:'sm',tc:'#ffc23d',sub:k<0.55?'A LITTLE EARLY':'A LITTLE LATE'}); }
     else { G.qteC={s:h,t:G.time,k:0.85}; toast(k<=0.35?'TOO EARLY':'TOO LATE',{size:'sm',tc:'#ff4d5e'}); } return true; }
   if(Q.type==='pick'){ G.qte=null; if(ball.mode==='pass'&&ball.pass){ const dx=Q.px-me.x, dz=Q.pz-me.z, d=Math.hypot(dx,dz)||1; me.vx=dx/d*8; me.vz=dz/d*8; gainBall(me,'intercept'); announce('JUMPED THE LANE'),toast('JUMPED THE LANE',{size:'md',tc:'#3dffa8'}); qteWin('INTERCEPTION'); } return true; }
@@ -5203,7 +5318,7 @@ function pCableUpd(S,from,to,t0,t){ const segs=S.cab, N=segs.length, k=t-t0, gro
 function pGrapple(C,S,V,A,pos,look,dt){ const t=S.t, B=S.B;
   if(!S.built){ S.built=1; const g=new THREE.Group(); scene.add(g); S.objs=[g]; const cm=new THREE.MeshBasicMaterial({color:'#f2f6ff'}); S.cab=[]; for(let i=0;i<30;i++){ const m=pM(new THREE.CylinderGeometry(0.014,0.014,1,6),cm,g); m.visible=false; S.cab.push(m); }
     S.ring=pM(new THREE.TorusGeometry(0.3,0.04,8,28),pGlow('#ffb15c',0.9),g); S.ring.visible=false; S.shock=pM(new THREE.TorusGeometry(0.5,0.06,8,40),pGlow('#ffffff',0.9),g); S.shock.visible=false;
-    const info=makeInfo(4,4,new Set(),1); info.h=1.86; info.name='GRAPPLER'; info.num=0; info.hs='chiseled'; info.eq=Object.assign({},DEF_EQ,{face:'f_bala_black'}); const T=Object.assign({},TEAMS[0],{c:'#1d2026',a:'#ff7a1a',name:'',city:''}); S.hero=pActor(S,info,T);
+    const info=makeInfo(4,4,new Set(),1); info.h=1.86; info.name='GRAPPLER'; info.num=0; info.hs='normal'; info.eq=Object.assign({},DEF_EQ,{face:'f_bala_black'}); const T=Object.assign({},TEAMS[0],{c:'#1d2026',a:'#ff7a1a',name:'',city:''}); S.hero=pActor(S,info,T);
     const M=S.hero.m; if(M&&M.head){ pM(new THREE.BoxGeometry(0.2,0.04,0.05),pGlow('#ff9a3c',1),M.head,0,0.07,0.1); } if(M&&M.spine){ const em=pM(new THREE.ConeGeometry(0.07,0.12,3),pGlow('#ff7a1a',1),M.spine,0,0.42,0.14); em.rotation.x=Math.PI/2; em.rotation.z=Math.PI; const belt=pM(new THREE.TorusGeometry(0.17,0.025,6,20),pPh('#ff7a1a',50,0.3),M.spine,0,0.04,0); belt.rotation.x=Math.PI/2; }
     const sd=Math.random()<0.5?1:-1; S.sd=sd; S.anchor1=new THREE.Vector3(V.x-B.px*sd*0.6,10.5,V.z-B.pz*sd*0.6); S.anchor2=new THREE.Vector3(V.x+B.px*sd*7.5,11.2,V.z+B.pz*sd*7.5); S.v0={x:V.x,z:V.z}; S.dir={x:B.px*sd,z:B.pz*sd}; }
   const H=S.hero, d=S.dir, a1=S.anchor1, a2=S.anchor2, R1=a1.y-1.05; let hp=new THREE.Vector3(), hold=null, mode='swing';
@@ -6097,7 +6212,7 @@ function deadThen(fn,t){ G.deadFn=fn; G.deadT=t; if(G.phase==='dead') aiTimeoutC
 function turnover(team,reason){ if(G.phase!=='live') return; if(/OUT OF BOUNDS|TRAVEL|CHARGE|SECONDS|BACKCOURT/i.test(reason)) coachCall('tov',team,reason); G.inbSpot={x:ball.x,z:ball.z}; G.phase='dead'; G.slow=0; G.ts=1; for(const c of G.ctrls){ c.vision=false; c.vTarget=null; } G.stats[team].tov++; emit('toast',{text:reason,size:'sm'}); emit('sfx',{n:'whistle'}); deadThen(()=>setupPossession(1-team,G.full?'inbound':'check'),1.3); }
 function onScore(hsign){
   if(ball.scored) return; ball.scored=true;
-  if(G.phase==='sfb'&&G.sfb){ G.sfb.made=true; if(ball.shot) ball.shot.res=1; emit('net',{h:hsign>0?0:1,v:1}); emit('sfx',{n:'swish',v:.8}); return; }
+  if(G.phase==='sfb'&&G.sfb){ G.sfb.made=true; if(ball.shot){ ball.shot.res=1; sfbStat(ball.shot); } emit('net',{h:hsign>0?0:1,v:1}); emit('sfx',{n:'swish',v:.8}); return; }
   if(G.phase==='warmup'&&G.warm){ const sh=ball.shot; emit('net',{h:hsign>0?0:1,v:1}); emit('sfx',{n:'swish',v:.7}); if(sh){ sh.res=1; if(!sh.trz) sh.trz=G.warm.lastZ; warmScore(sh); } return; }
   if(G.phase!=='live'&&G.phase!=='ft'&&!G.buzzer) return;
   const sh=ball.shot;
@@ -6123,9 +6238,12 @@ function ffaScore(sh){ const p=sh.shooter; if(!p) return; const pts=sh.pts||2; G
 function renderFfa(){ const el=$('#ffaBoard'); if(!el) return; if(!G.ffa){ el.style.display='none'; return; } el.style.display='';
   const L=G.players.slice().sort((a,b)=>(G.ffa.pts[b.gi]||0)-(G.ffa.pts[a.gi]||0)); const me=myPlayer();
   el.innerHTML='<div class="fb-h">FREE FOR ALL · FIRST TO '+G.target+'</div>'+L.map((q,i)=>`<div class="fb-r${q===me?' me':''}${ball.owner===q?' ball':''}"><span>${i+1}</span><i style="background:${G.ffa.defs[q.gi].c}"></i><b>${q.info.name}</b><em>${G.ffa.pts[q.gi]||0}</em></div>`).join(''); }
+// Shoot-for-ball makes return before awardBasket, so they need their own stat line.
+// They count as field goals and points for the player and team, but not the game score.
+function sfbStat(sh){ if(!sh) return; const pts=sh.pts||2, three=pts===3; if(sh.shooter){ const ps=pst(sh.shooter); ps.fgm++; ps.pts+=pts; if(three) ps.tpm++; } const st=G.stats[sh.team]; if(st){ st.fgm++; st.pts+=pts; if(three) st.tpm++; } }
 function awardBasket(sh,teamOverride){
   if(G.phase==='warmup'){ if(ball.scored) return; ball.scored=true; sh.res=1; if(!sh.trz&&G.warm) sh.trz=G.warm.lastZ; warmScore(sh); return; }
-  if(G.phase==='sfb'&&G.sfb){ if(ball.scored) return; ball.scored=true; sh.res=1; G.sfb.made=true; return; }
+  if(G.phase==='sfb'&&G.sfb){ if(ball.scored) return; ball.scored=true; sh.res=1; G.sfb.made=true; sfbStat(sh); return; }
   if(G.phase==='dead'&&!G.buzzer&&!(sh&&sh.foul)) { if(ball.scored&&sh&&sh.res) return; }
   if(G.money&&sh&&sh.kind!=='ft'){ sh.pts=(sh.pts||2)+1; G.money=false; chal('money',1); setTimeout(()=>emit('toast',{text:'MONEY!',size:'sm',tc:'#ffd54a',sub:'+1 BONUS'}),900); }
   const team=teamOverride??sh.team, pts=sh.pts||2; sh.res=1; ball.scored=true;
@@ -6628,7 +6746,7 @@ function updateCameraBase(dt){
   camera.getWorldDirection(camFwd); camFwd.y=0; if(camFwd.lengthSq()<1e-6) camFwd.set(1,0,0); camFwd.normalize();
   if(effCam()!=='first'&&effCam()!=='gta') fp.yaw=Math.atan2(camFwd.x,camFwd.z);
 }
-document.addEventListener('pointerlockchange',()=>{ fp.locked=document.pointerLockElement===canvas; document.body.classList.toggle('fp',fp.locked&&fpActive()); if(!fp.locked&&mouseLookCam()&&G.phase!=='over'&&!G.paused&&G.role!=='guest'&&G.role!=='host') togglePause(); });
+document.addEventListener('pointerlockchange',()=>{ fp.locked=document.pointerLockElement===canvas; document.body.classList.toggle('fp',fp.locked&&fpActive()); const tlU=tlUnlock; tlUnlock=false; if(!fp.locked&&!tlU&&mouseLookCam()&&G.phase!=='over'&&!G.paused&&G.role!=='guest'&&G.role!=='host') togglePause(); });
 document.addEventListener('mousemove',e=>{ if(!fp.locked) return; if(WHEEL.open){ WHEEL.vx+=e.movementX; WHEEL.vy+=e.movementY; const l=Math.hypot(WHEEL.vx,WHEEL.vy); if(l>120){ WHEEL.vx*=120/l; WHEEL.vy*=120/l; } if(l>22){ const n=WHEEL.items.length; wheelSelect(Math.round(((Math.atan2(WHEEL.vy,WHEEL.vx)-WHEEL.base)/TAU*n)+n*2)%n); } return; } const s=0.0022*settings.sens/100*(effCam()==='gta'?0.8:1); fp.yaw-=e.movementX*s; fp.pitch=clamp(fp.pitch-e.movementY*s,effCam()==='gta'?-0.75:-1.2,effCam()==='gta'?0.32:1.0); fp.lastMouse=performance.now(); fp.sx=clamp(fp.sx-e.movementX*0.0005,-0.06,0.06); fp.sy=clamp(fp.sy+e.movementY*0.0005,-0.05,0.05); });
 const mouseB={l:false,r:false};
 function lockKeys(){ try{ if(settings.fullscreen!=='off'&&!document.fullscreenElement&&document.documentElement.requestFullscreen) document.documentElement.requestFullscreen({navigationUI:'hide'}).then(()=>{ if(navigator.keyboard&&navigator.keyboard.lock) navigator.keyboard.lock().catch(()=>{}); }).catch(()=>{}); else if(document.fullscreenElement&&navigator.keyboard&&navigator.keyboard.lock) navigator.keyboard.lock().catch(()=>{}); }catch(e){} }
@@ -6855,6 +6973,71 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>keys.delete(e.code));
 addEventListener('blur',()=>keys.clear());
+/* ---------- TAB player list ----------
+   Hold Tab during a live match to see every player with live stats.
+   It only reads match state, so it never pauses the game. Add friend and
+   invite use the existing friend and party functions. */
+let tlHeld=false, tlUnlock=false, tlLast='';
+const tlEsc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function tlLive(){ return !!(G.running&&G.role!=='attract'&&G.phase!=='over'&&!G.paused&&!G.coach); }
+function tlOvr(inf){ const a=inf&&inf.attr; if(!a) return '—'; const ks=['sht','mid','dnk','hnd','spd','def','blk','stam']; const avg=ks.reduce((t,k)=>t+Math.min(1,(a[k]|0)/ATTR_MAX),0)/ks.length; return Math.round(40+58*avg); }
+function tlCanInvite(){ return !net.leaderConn&&(!net.peer||!!net.code); }
+function tlRows(){
+  const me=myPlayer(); let h='';
+  for(const t of [0,1]){
+    const d=G.teamDefs[t]||{city:'',name:'',c:'#ffffff'};
+    h+=`<tr><td class="tl-tm" colspan="11" style="color:${tlEsc(d.c)}">${tlEsc(d.city)} ${tlEsc(d.name)} · ${G.score[t]|0}</td></tr>`;
+    const L=[...(G.teams[t]||[]),...((G.bench&&G.bench[t])||[])].filter(p=>p&&!p.isRef);
+    for(const p of L){
+      const inf=p.info||{}, st=p.st||{}, human=!!inf.human, isMe=p===me;
+      const K=human?rankOf(inf.rp|0):null;
+      const fid=human?String(inf.fid||''):'';
+      let act='';
+      if(fid&&!isMe&&fid!==SAVE.fid){
+        const sent=(SAVE.fout||[]).includes(fid);
+        if(isFriend(fid)) act=`<span class="tl-fr">FRIEND</span><button data-act="inv" data-id="${tlEsc(fid)}"${tlCanInvite()?'':' disabled'}>INVITE</button>`;
+        else act=`<button data-act="add" data-id="${tlEsc(fid)}"${sent?' disabled':''}>${sent?'SENT':'ADD FRIEND'}</button>`;
+      }
+      h+=`<tr class="${isMe?'me':''}"><td class="nm">#${tlEsc(inf.num)} <b>${tlEsc(inf.name||'PLAYER')}</b>${human?'':' <small>CPU</small>'}</td><td><b>${tlOvr(inf)}</b></td><td style="color:${K?RANK_T[K.tier][1]:'inherit'}">${K?tlEsc(K.full):'CPU'}</td><td>${human?(inf.lvl||1):'—'}</td><td><b>${st.pts|0}</b></td><td>${st.reb|0}</td><td>${st.ast|0}</td><td>${st.stl|0}</td><td>${st.blk|0}</td><td>${st.fgm|0}/${st.fga|0}</td><td>${st.pf|0}</td><td>${act}</td></tr>`;
+    }
+  }
+  return `<div class="tl-h">MATCH PLAYERS · HOLD TAB</div><table><tr><th class="nm">PLAYER</th><th>OVR</th><th>RANK</th><th>LV</th><th>PTS</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>FG</th><th>PF</th><th></th></tr>${h}</table>`;
+}
+function tlRender(){ const el=$('#tabList'); if(!el) return; const html=tlRows(); if(html!==tlLast){ tlLast=html; el.innerHTML=html; } }
+function tlUpdate(){
+  const el=$('#tabList'); if(!el) return;
+  const want=tlLive()&&tlHeld;
+  if(want){
+    if(!el.classList.contains('show')){ if(document.pointerLockElement){ tlUnlock=true; document.exitPointerLock(); } el.classList.add('show'); }
+    tlRender();
+  } else if(el.classList.contains('show')){ el.classList.remove('show'); el.innerHTML=''; tlLast=''; }
+}
+async function tlInvite(id){
+  if(!tlCanInvite()||!isFriend(id)){ toast('INVITES NEED YOUR OWN PARTY',{size:'sm'}); return; }
+  const ok=await ensureLeaderPeer();
+  if(!ok||!net.code){ toast('COULD NOT OPEN A PARTY',{size:'sm'}); return; }
+  frSend(id,{t:'inv',code:net.code},d=>toast(d?'PARTY INVITE SENT':'THEY SEEM TO BE OFFLINE',{size:'sm'}));
+}
+{
+  const tlEl=$('#tabList');
+  tlEl.addEventListener('click',e=>{
+    const b=e.target.closest&&e.target.closest('button[data-act]'); if(!b||b.disabled) return;
+    const id=String(b.dataset.id||'').replace(/[^A-Z0-9]/gi,'').toUpperCase().slice(0,8);
+    if(!id||id===SAVE.fid||!tlLive()) return;
+    sfx('ui');
+    if(b.dataset.act==='add'){ frRequestId(id); toast(FR.ready?'FRIEND REQUEST SENT':'CONNECTING… TRY AGAIN',{size:'sm'}); }
+    else if(b.dataset.act==='inv') tlInvite(id);
+    tlLast=''; tlRender();
+  });
+}
+addEventListener('keydown',e=>{
+  if(e.code!=='Tab'||e.target.tagName==='INPUT'||!tlLive()) return;
+  tlHeld=true; tlUpdate();
+});
+addEventListener('keyup',e=>{ if(e.code==='Tab'){ tlHeld=false; tlUpdate(); } });
+addEventListener('blur',()=>{ tlHeld=false; tlUpdate(); });
+setInterval(tlUpdate,250);
+
 addEventListener('pointerdown',()=>initAudio());
 const BIT={wheel:B.WHEEL,vision:B.VISION,screen:B.SCREEN,iso:B.ISO,shoot:B.SHOOT,pass:B.PASS,move:B.MOVE,spin:B.SPIN,step:B.STEP,sprint:B.SPRINT,btb:B.BTB,hesi:B.HESI,fake:B.FAKE,oop:B.OOP,emote:B.EMOTE};
 function readDevices(){
@@ -7129,6 +7312,27 @@ function hostGame(cfg,humans){
   cfg.startId=Date.now().toString(36)+((Math.random()*1e6)|0); startGame(cfg,role,ctrls);
   for(const cl of net.clients){ safeSend(cl.conn,{t:'start',cfg:G.cfg,ci:G.ctrls.indexOf(cl.ctrl)}); setTimeout(()=>safeSend(cl.conn,{t:'reg',reg:regPack()}),1500); }
 }
+/* ---------- force update ----------
+   BUILD is this file's number. The server keeps the minimum build (app_config,
+   set in the SQL editor). An older build gets a blocking update screen. If the
+   server cannot be reached, the game keeps working. */
+const BUILD=1;
+function updGate(min){
+  if(document.getElementById('updGate')) return;
+  const d=document.createElement('div'); d.id='updGate';
+  d.innerHTML=`<div class="ug-card"><div class="ug-t">UPDATE REQUIRED</div><p>This version of the game (build ${BUILD}) is out of date. Get the latest game file, then reload to keep playing.</p><p class="ug-s">Latest build: ${min}</p></div>`;
+  document.body.appendChild(d);
+}
+async function updCheck(){
+  if(document.getElementById('updGate')) return;
+  let r=null; try{ r=await mmRpc('app_min_build',{}); }catch(e){ return; }
+  if(!r||!r.ok) return;
+  const min=Number(r.min)|0;
+  if(BUILD<min) updGate(min);
+}
+setTimeout(updCheck,3000);
+setInterval(updCheck,180000);
+
 /* ---------- public matchmaking ----------
    The Supabase queue (queue_enter / queue_poll / queue_leave) finds the match
    across networks, then the two parties connect over PeerJS and the match runs
@@ -7316,7 +7520,9 @@ async function lobRefresh(){
 }
 setInterval(()=>{ try{ if(document.hidden) return; lobPublish(); if(curTab==='play'&&!(G.running&&G.role!=='attract')) lobRefresh(); }catch(e){} },14000);
 /* ---------- server presence (friends online even if a peer ping misses) ---------- */
+let fidLinked=false;
 async function presencePing(){
+  if(!fidLinked){ try{ const l=await mmRpc('player_link_fid',{p_fid:SAVE.fid}); if(l&&(l.ok||/already linked/i.test(String(l.error||'')))) fidLinked=true; }catch(e){} }
   try{ await mmRpc('presence_ping',{p_fid:SAVE.fid,p_name:frName(),p_lvl:SAVE.level,p_party:(net.leader&&net.code)?net.code:'',p_party_size:partyList().length,p_in_game:G.running&&G.role!=='attract',p_mode:String(settings.mode)}); }catch(e){}
 }
 async function presenceMerge(){
@@ -7421,8 +7627,8 @@ function stageEnter(mode){
 }
 function stageExit(){ stageCineEnd(); stage.on=false; for(const p of stage.list){ disposeModel(p); if(p.sball) scene.remove(p.sball); } stage.list=[]; stage.key=''; stageGlow.forEach(s=>s.visible=false); ballMesh.visible=true; ballBlob.visible=true; tagEls.forEach(t=>t.style.display='none'); }
 /* ===================== PARTY CARDS · LEADERBOARD · PODIUM ===================== */
-function myCard(){ const C=SAVE.career||careerBase(), g=Math.max(1,C.g), t=C.t||{}, r1=v=>Math.round(v*10)/10; return {g:C.g|0,w:C.w|0,l:C.l|0,ppg:r1((t.pts||0)/g),rpg:r1((t.reb||0)/g),apg:r1((t.ast||0)/g),spg:r1((t.stl||0)/g),bpg:r1((t.blk||0)/g),fg:t.fga?Math.round(t.fgm/t.fga*100):0,tp:t.tpa?Math.round(t.tpm/t.tpa*100):0,peak:(SAVE.rk&&SAVE.rk.peak)|0,rw:(SAVE.rk&&SAVE.rk.w)|0,rl:(SAVE.rk&&SAVE.rk.l)|0}; }
-function cleanCard(c){ c=c&&typeof c==='object'?c:{}; const n=(v,m)=>clamp(+v||0,0,m), o={}; for(const [k,m] of [['g',1e6],['w',1e6],['l',1e6],['ppg',200],['rpg',100],['apg',100],['spg',50],['bpg',50],['fg',100],['tp',100],['peak',9999],['rw',1e6],['rl',1e6]]) o[k]=Math.round(n(c[k],m)*10)/10; return o; }
+function myCard(){ const C=SAVE.career||careerBase(), g=Math.max(1,C.g), t=C.t||{}, r1=v=>Math.round(v*10)/10; return {g:C.g|0,w:C.w|0,l:C.l|0,ppg:r1((t.pts||0)/g),rpg:r1((t.reb||0)/g),apg:r1((t.ast||0)/g),spg:r1((t.stl||0)/g),bpg:r1((t.blk||0)/g),fg:t.fga?Math.round(t.fgm/t.fga*100):0,tp:t.tpa?Math.round(t.tpm/t.tpa*100):0,ft:t.fta?Math.round(t.ftm/t.fta*100):0,tov:r1((t.tov||0)/g),pts:t.pts|0,reb:t.reb|0,ast:t.ast|0,tpm:t.tpm|0,fgm:t.fgm|0,fga:t.fga|0,peak:(SAVE.rk&&SAVE.rk.peak)|0,rw:(SAVE.rk&&SAVE.rk.w)|0,rl:(SAVE.rk&&SAVE.rk.l)|0}; }
+function cleanCard(c){ c=c&&typeof c==='object'?c:{}; const n=(v,m)=>clamp(+v||0,0,m), o={}; for(const [k,m] of [['g',1e6],['w',1e6],['l',1e6],['ppg',200],['rpg',100],['apg',100],['spg',50],['bpg',50],['fg',100],['tp',100],['ft',100],['tov',100],['pts',1e7],['reb',1e7],['ast',1e7],['tpm',1e7],['fgm',1e7],['fga',1e7],['peak',9999],['rw',1e6],['rl',1e6]]) o[k]=Math.round(n(c[k],m)*10)/10; return o; }
 const inParty=()=>partyList().length>1;
 /* players you've actually met (party / online games) remember their rank */
 if(!SAVE.known||typeof SAVE.known!=='object') SAVE.known={};
@@ -7435,9 +7641,9 @@ function knownAdd(list){ let ch=0; for(const p of list||[]){ if(!p||!p.fid||p.fi
 function lbProf(r){ if(r.me) return myProfile(); if(r.reg){ const e=r.reg, eqR={...DEF_EQ,...(e.eq||{})}, lk=jerseyLookOf(eqR,e.jc,e.jt); return {...myProfile(),name:e.n,num:e.num,skin:e.skin,arch:e.arch,h:e.h,hs:'default',lvl:e.lvl,rp:e.rp,js:lk.js,jc:lk.jc,jt:lk.jt,eq:eqR,cc:null,moves:[],attr:null}; } if(r.cpu){ const c=r.prof, b={...myProfile(),name:c.name,num:c.num,skin:c.skin,arch:c.arch,h:c.h,hs:'default',lvl:c.lvl,rp:c.rp,cc:null}; const eq={...DEF_EQ}; try{ for(const k of ['jersey','shoes','hair']) if(k in DEF_EQ){ const L=ITEMS.filter(it=>it.cat===eqCat(k)).map(it=>it.id); if(L.length) eq[k]=L[igHash(c.name+k)%L.length]; } }catch(e){} b.eq=eq; const lk=jerseyLookOf(eq,null,null); b.js=lk.js; b.jt=lk.jt; b.jc=lk.js==='solid'?['#ffffff','#111111','#e23b3b','#2a62ff','#ffd23d','#1db954'][igHash(c.name)%6]:lk.jc; return b; } return r.prof; }
 function renderRanks(){ const host=$('#lbBody'); if(!host) return; refreshBoard(); const rows=lbRows(), meRow=rows.find(r=>r.me); const vis=rows;
   const badge=(rp,s)=>rankSvg(rp,s); const R=rankOf(meRow.rp);
-  host.innerHTML=`<div class="card lb-card"><div class="lb-h"><div><div class="pt-k">SEASON 1</div><div class="pt-t">LEADERBOARD</div></div><div class="lb-f"><span class="lb-cnt">${rows.length} RANKED PLAYERS</span></div></div>
+  LB_VIS=vis; host.innerHTML=`<div class="card lb-card"><div class="lb-h"><div><div class="pt-k">SEASON 1</div><div class="pt-t">LEADERBOARD</div></div><div class="lb-f"><span class="lb-cnt">${rows.length} RANKED PLAYERS</span></div></div>
     <div class="lb-me">${badge(meRow.rp,44)}<div><b>#${meRow.pos} · ${meRow.name}</b><small style="color:${RANK_T[R.tier][1]}">${R.full} · ${meRow.rp} RP</small></div></div>
-    <div class="lb-list">${vis.map(r=>{ const K=rankOf(r.rp); return `<div class="lb-row${r.me?' me':''}${r.pos<=3?' top':''}"><span class="lb-pos">${r.pos}</span>${badge(r.rp,26)}<span class="lb-n"><b>${r.name}</b><small>${r.me?'YOU':r.party?'IN YOUR PARTY':isFriend(r.fid||'')?'FRIEND':'PLAYER'} · LV ${r.lvl||1}</small></span><span class="lb-rp"><b style="color:${RANK_T[K.tier][1]}">${K.full}</b><small>${r.rp} RP</small></span></div>`; }).join('')}</div>
+    <div class="lb-list">${vis.map((r,ri)=>{ const K=rankOf(r.rp); return `<div class="lb-row${r.me?' me':''}${r.pos<=3?' top':''}" data-lbi="${ri}"><span class="lb-pos">${r.pos}</span>${badge(r.rp,26)}<span class="lb-n"><b>${r.name}</b><small>${r.me?'YOU':r.party?'IN YOUR PARTY':isFriend(r.fid||'')?'FRIEND':'PLAYER'} · LV ${r.lvl||1}</small></span><span class="lb-rp"><b style="color:${RANK_T[K.tier][1]}">${K.full}</b><small>${r.rp} RP</small></span></div>`; }).join('')}</div>
     <div class="lb-note">Top 100 ranked players, stored on the NBA4K account database. Your rank updates after each ranked game. Turn off Leaderboard in ACCOUNT settings to hide yourself.</div></div>`;
 
   const mr=host.querySelector('.lb-row.me'); if(mr) setTimeout(()=>mr.scrollIntoView({block:'center'}),30); }
@@ -7468,7 +7674,8 @@ function stageProfiles(){
     const members=partyList();
     if(settings.mtype==='cpu'){
       const wanted=Math.max(members.length,clamp(+settings.mode||1,1,5)), out=members.slice(0,5);
-      while(out.length<wanted){ const i=out.length, bot={...myProfile(),name:['ACE','JAX','RAY','SKY'][i-1]||`CPU ${i}`,num:String(10+i),eq:{...SAVE.eq}}; bot.skin=(SAVE.prof.skin+i*3)%SKINS.length; bot.arch=['slasher','shooter','lockdown','playmaker'][i%4]; out.push(bot); }
+      const need=wanted-out.length, M=myTeam();
+      if(need>0) for(const id of mtPickIds(need)){ const o=M.pl.find(x=>x.id===id); if(o) out.push({mt:mtUni(mtInfo(o)),name:o.name,lvl:mtOvr(o),arch:o.arch}); }
       return out;
     }
     return members.slice(0,5);
@@ -7478,7 +7685,7 @@ function stageProfiles(){
 }
 function stageRefresh(force){
   if(!stage.on) return;
-  const profs=stage.mode==='team'&&inParty()?partyList().slice(0,5):stage.mode==='team'?(()=>{ const P=myTeam().pl.slice(0,4).map(o=>({mt:mtInfo(o),name:o.name,lvl:mtOvr(o),arch:o.arch})); const me=myProfile(); P.splice(2,0,{mt:profToInfo(me),name:me.name,lvl:me.lvl||1,arch:me.arch,me:1}); return P; })():stageProfiles().slice(0,5), key=stage.mode+JSON.stringify(profs);
+  const profs=stage.mode==='team'&&inParty()?partyList().slice(0,5):stage.mode==='team'?(()=>{ const P=myTeam().pl.slice(0,4).map(o=>({mt:mtUni(mtInfo(o)),name:o.name,lvl:mtOvr(o),arch:o.arch})); const me=myProfile(); P.splice(2,0,{mt:profToInfo(me),name:me.name,lvl:me.lvl||1,arch:me.arch,me:1}); return P; })():stageProfiles().slice(0,5), key=stage.mode+JSON.stringify(profs);
   if(key===stage.key&&!force) return; stage.key=key; stage.partyN=stage.mode==='team'&&inParty()?profs.length:0;
   for(const p of stage.list){ disposeModel(p); if(p.sball) scene.remove(p.sball); } stage.list=[];
   const T=G.teamDefs[0];
@@ -7631,7 +7838,7 @@ function renderPlay(){
   const lead=net.leader; const btn=$('#btnPlay');
   $('#playCard').classList.toggle('locked',!lead); let hl=$('#hostLock'); if(!lead&&!hl){ hl=document.createElement('div'); hl.id='hostLock'; $('#playCard').prepend(hl); } if(hl){ hl.style.display=lead?'none':''; if(!lead){ const hn=(net.plist&&net.plist[0]&&net.plist[0].name)||'THE HOST'; hl.innerHTML=`<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>${hn} CONTROLS THE MATCH SETTINGS`; } }
   if(lead) sendHostCfg();
-  btn.disabled=!lead; btn.style.opacity=lead?1:.5; btn.innerHTML=lead?`<span class="play-mark">▶</span><span>${settings.mtype==='queue'?'FIND MATCH':settings.mtype==='ranked'?'PLAY RANKED':'PLAY NOW'}<small>${settings.mtype==='queue'?'SEARCH FOR ONLINE PLAYERS':settings.mtype==='ranked'?rankOf(SAVE.rk.rp).full+' · '+SAVE.rk.rp+' RP':'JUMP INTO THE GAME'}</small></span><span class="play-arrow">↗</span>`:`<span class="play-mark">…</span><span>WAITING FOR LEADER<small>THE PARTY LEADER STARTS THE MATCH</small></span><span class="play-arrow">⌁</span>`;
+  btn.disabled=!lead; btn.style.opacity=lead?1:.5; btn.innerHTML=lead?`<span class="play-mark">▶</span><span>${settings.mtype==='queue'?'FIND MATCH':settings.mtype==='ranked'?'PLAY RANKED':'PLAY NOW'}<small>${settings.mtype==='queue'?'SEARCH FOR ONLINE PLAYERS':settings.mtype==='ranked'?rankOf(SAVE.rk.rp).full+' · '+SAVE.rk.rp+' RP':'TIP OFF'}</small></span><span class="play-arrow">↗</span>`:`<span class="play-mark">…</span><span>WAITING FOR LEADER<small>THE PARTY LEADER STARTS THE MATCH</small></span><span class="play-arrow">⌁</span>`;
 }
 $('#camPick').addEventListener('click',e=>{ const b=e.target.closest('[data-cam]'); if(!b) return; settings.camera=b.dataset.cam; applySetting('camera'); sfx('ui'); renderPlay(); });
 $('#modes').addEventListener('click',e=>{ const b=e.target.closest('.pm'); if(!b||!net.leader) return; settings.mode=b.dataset.v; saveSettings(); sfx('ui'); renderPlay(); if(stage.on&&stage.mode==='play') stageRefresh(true); });
@@ -7776,9 +7983,19 @@ async function frAccept(id){ const r=FR.reqs.find(r=>r.id===id); if(!r) return;
   frAdd(id,r.name,r.lvl); frSend(id,{t:'facc'}); sfx('uib'); frDbSync(); }
 async function frDecline(id){ const r=FR.reqs.find(r=>r.id===id); if(r&&r.dbId) await mmRpc('friend_request_decline',{p_request_id:r.dbId}); FR.reqs=FR.reqs.filter(r=>r.id!==id); frRender(); }
 let frSearchTimer=0,frSearchSeq=0;
+// Closest match first: names that start with what was typed come before partial matches.
+function frPrefixFirst(rows,q){ const ql=q.toLowerCase(); const pre=r=>String(r.username||'').toLowerCase().startsWith(ql)?1:0; return rows.slice().sort((a,b)=>pre(b)-pre(a)); }
 function frSuggestHide(){ const box=$('#frSuggest'); if(box) box.classList.remove('show'); }
-function frSuggestRender(rows,msg){ const box=$('#frSuggest'); if(!box) return; if(!rows||!rows.length){ box._rows=[]; box._active=-1; box.innerHTML=msg?`<div class="fr-suggest-empty">${esc(msg)}</div>`:''; box.classList.toggle('show',!!msg); return; }
-  box.innerHTML=rows.map((r,i)=>{ const u=String(r.username||''), n=String(r.display_name||u), av=String(r.avatar_url||''); const safe=/^https?:\/\//i.test(av)?av:''; const pic=safe?`<img src="${esc(safe)}" alt="">`:esc((n||u||'?').slice(0,1).toUpperCase()); return `<button type="button" class="fr-suggest-row" data-frpick="${i}"><span class="fr-suggest-avatar">${pic}</span><span class="fr-suggest-meta"><b>${esc(n)}</b><small>@${esc(u)}</small></span></button>`; }).join('');
+function frSuggestPlace(){
+  const box=$('#frSuggest'), inp=$('#frAdd'); if(!box||!inp) return;
+  if(box.parentNode!==document.body) document.body.appendChild(box);
+  const r=inp.getBoundingClientRect();
+  Object.assign(box.style,{position:'fixed',left:r.left+'px',top:(r.bottom+6)+'px',width:r.width+'px',zIndex:'300'});
+}
+addEventListener('resize',()=>{ const b=$('#frSuggest'); if(b&&b.classList.contains('show')) frSuggestPlace(); });
+addEventListener('scroll',()=>{ const b=$('#frSuggest'); if(b&&b.classList.contains('show')) frSuggestPlace(); },true);
+function frSuggestRender(rows,msg){ const box=$('#frSuggest'); if(!box) return; frSuggestPlace(); if(!rows||!rows.length){ box._rows=[]; box._active=-1; box.innerHTML=msg?`<div class="fr-suggest-empty">${tlEsc(msg)}</div>`:''; box.classList.toggle('show',!!msg); return; }
+  box.innerHTML=rows.map((r,i)=>{ const u=String(r.username||''), n=String(r.display_name||u), av=String(r.avatar_url||''); const safe=/^https?:\/\//i.test(av)?av:''; const pic=safe?`<img src="${tlEsc(safe)}" alt="">`:tlEsc((n||u||'?').slice(0,1).toUpperCase()); return `<button type="button" class="fr-suggest-row" data-frpick="${i}"><span class="fr-suggest-avatar">${pic}</span><span class="fr-suggest-meta"><b>${tlEsc(n)}</b><small>@${tlEsc(u)}</small></span></button>`; }).join('');
   box._rows=rows; box._active=-1; box.classList.add('show'); }
 async function frSearchPlayers(q){
   const seq=++frSearchSeq;
@@ -7793,7 +8010,7 @@ async function frSearchPlayers(q){
         :err||'Player search is unavailable.');
     }
     const source=Array.isArray(r.players)?r.players:(Array.isArray(r.data)?r.data:[]);
-    const rows=source.filter(x=>x&&x.username&&!SAVE.friends.some(f=>nameKey(f.name)===nameKey(x.username)));
+    const rows=frPrefixFirst(source.filter(x=>x&&x.username&&!SAVE.friends.some(f=>nameKey(f.name)===nameKey(x.username))),q).slice(0,3);
     frSuggestRender(rows,rows.length?'':'No matching players found.');
   }catch(e){ if(seq===frSearchSeq) frSuggestRender([],'Could not search right now. Check your connection.'); }
 }
@@ -7801,11 +8018,12 @@ function frSearchInput(){
   const input=$('#frAdd'); if(!input) return;
   input.addEventListener('input',()=>{
     const q=input.value.trim(); clearTimeout(frSearchTimer);
-    if(q.length<2||q.startsWith('#')){ frSearchSeq++; frSuggestHide(); return; }
-    frSuggestRender([],'Searching players…');
+    if(q.length<1||q.startsWith('#')){ frSearchSeq++; frSuggestHide(); return; }
+    frSuggestRender([],'Searching players…'); $('#frStat').textContent='Searching for "'+q+'"…';
     frSearchTimer=setTimeout(()=>frSearchPlayers(q),120);
   });
 }
+async function frFindByName(name){ const q=String(name||'').trim(); if(!q) return null; const r=await mmRpc('friend_search_players',{p_query:q}); if(!r||r.ok!==true||!Array.isArray(r.players)) return null; const k=q.toLowerCase(); return r.players.find(x=>String(x.username||'').toLowerCase()===k)||null; }
 async function frRequest(raw){ const st=$('#frStat'); const s0=String(raw||'').trim(); if(!s0){ st.textContent='Type a username or #ID.'; return; }
   const upper=s0.toUpperCase(), idLike=upper.replace(/[^A-Z0-9]/g,'');
   const isId=upper.startsWith('#')||isFriend(idLike)||(SAVE.fout||[]).includes(idLike)||!!SAVE.reg[idLike];
@@ -7815,6 +8033,7 @@ async function frRequest(raw){ const st=$('#frStat'); const s0=String(raw||'').t
     return frRequestId(code);
   }
   if(!window.NBA4K_ACCOUNT||!NBA4K_ACCOUNT.uid()){ st.textContent='Log in to send an offline friend request.'; return; }
+  const hit=await frFindByName(s0); if(hit&&hit.fid){ return frRequestId(hit.fid); }
   st.textContent='Sending friend request…';
   const r=await mmRpc('friend_request_send',{p_username:s0,p_sender_fid:SAVE.fid,p_sender_name:frName(),p_sender_level:SAVE.level});
   if(!r||!r.ok){ st.textContent=(r&&r.error)||'Could not send request. Make sure the friend-request SQL is installed.'; return; }
@@ -7849,7 +8068,7 @@ function frNote(html,btns,ms){ let box=$('#frNotes'); if(!box){ box=document.cre
   const n=document.createElement('div'); n.className='frn'; n.innerHTML=`<div class="frn-t">${html}</div>`+(btns&&btns.length?`<div class="frn-b">${btns.map((b,i)=>`<button class="btn${i===0?' pri':''}" data-i="${i}">${b[0]}</button>`).join('')}</div>`:''); box.appendChild(n);
   const kill=()=>{ n.classList.add('out'); setTimeout(()=>n.remove(),300); }; n.querySelectorAll('button').forEach(b=>b.onclick=()=>{ btns[+b.dataset.i][1](); kill(); }); setTimeout(kill,ms||(btns?20000:5000)); }
 function frBadge(){ const n=FR.reqs.length+FR.invites.length, on=SAVE.friends.filter(f=>FR.st[f.id]&&FR.st[f.id].on).length; const b=$('#frBtn'); if(!b) return; b.querySelector('.frb-n').textContent=n||''; b.querySelector('.frb-n').style.display=n?'grid':'none'; b.querySelector('.frb-on').textContent=on?on+' ONLINE':'FRIENDS'; }
-function frToggle(v){ FR.open=v==null?!FR.open:v; $('#friends').classList.toggle('show',FR.open); if(FR.open){ frRender(); frRefresh(); } }
+function frToggle(v){ FR.open=v==null?!FR.open:v; $('#friends').classList.toggle('show',FR.open); if(!FR.open) frSuggestHide(); if(FR.open){ frRender(); frRefresh(); } }
 function frRecentAdd(list){ for(const p of list||[]){ if(!p||!p.fid||p.fid===SAVE.fid||isFriend(p.fid)) continue; FR.recent=FR.recent.filter(r=>r.id!==p.fid); FR.recent.unshift({id:p.fid,name:p.name,lvl:p.lvl|0}); } FR.recent=FR.recent.slice(0,8); }
 function frRender(){ frBadge(); if(!FR.open) return; const el=$('#frBody'); if(!el) return; const esc=t=>String(t).replace(/[<>&"]/g,'');
   const st=id=>FR.st[id]||{}; const label=f=>{ const s=st(f.id); if(!s.t) return '<i class="dot"></i>CHECKING…'; if(!s.on) return '<i class="dot"></i>OFFLINE'; if(s.inGame) return '<i class="dot g"></i>IN A GAME'; if(s.party&&s.size>1) return `<i class="dot o"></i>IN PARTY · ${s.size}/5`; return '<i class="dot o"></i>ONLINE'; };
@@ -7859,11 +8078,114 @@ function frRender(){ frBadge(); if(!FR.open) return; const el=$('#frBody'); if(!
   if(FR.invites.length) h+=`<div class="lbl">PARTY INVITES</div>`+FR.invites.map(v=>`<div class="frr"><div class="fra">${esc(v.name)[0]||'?'}</div><div class="frm"><b>${esc(v.name)}</b><small>INVITED YOU · ${v.code}</small></div><button class="btn pri sm" data-joincode="${v.code}" data-id="${v.id}">JOIN</button></div>`).join('');
   if(FR.reqs.length) h+=`<div class="lbl">FRIEND REQUESTS</div>`+FR.reqs.map(r=>`<div class="frr"><div class="fra">${esc(r.name)[0]||'?'}</div><div class="frm"><b>${esc(r.name)}</b><small>LV ${r.lvl||1} · ${r.id}</small></div><button class="btn pri sm" data-acc="${r.id}">ACCEPT</button><button class="btn sm" data-dec="${r.id}">✕</button></div>`).join('');
   h+=`<div class="lbl">FRIENDS · ${fr.length}</div>`;
-  h+=fr.length?fr.map(f=>{ const s=st(f.id); const canInv=s.on&&!s.inGame, canJoin=s.on&&!s.inGame&&s.party&&s.party!==net.code; return `<div class="frr${s.on?' on':''}"><div class="fra">${esc(f.name)[0]||'?'}</div><div class="frm"><b>${esc(f.name)}</b><small>${label(f)}</small></div>${canJoin?`<button class="btn sm" data-join="${f.id}">JOIN</button>`:''}${canInv?`<button class="btn pri sm" data-inv="${f.id}">INVITE</button>`:''}<button class="btn sm ghost" data-rm="${f.id}" title="Remove friend">✕</button></div>`; }).join(''):`<div class="fr-empty">No friends yet. Share your code or add theirs above.</div>`;
+  h+=fr.length?fr.map(f=>{ const s=st(f.id); const canInv=s.on&&!s.inGame, canJoin=s.on&&!s.inGame&&s.party&&s.party!==net.code; return `<div class="frr${s.on?' on':''}"><div class="fra">${esc(f.name)[0]||'?'}</div><div class="frm fr-prof" data-fprof="${esc(f.id)}"><b>${esc(f.name)}</b><small>${label(f)}</small></div>${canJoin?`<button class="btn sm" data-join="${f.id}">JOIN</button>`:''}${canInv?`<button class="btn pri sm" data-inv="${f.id}">INVITE</button>`:''}<button class="btn sm ghost" data-rm="${f.id}" title="Remove friend">✕</button></div>`; }).join(''):`<div class="fr-empty">No friends yet. Share your code or add theirs above.</div>`;
   if(SAVE.fout.length) h+=`<div class="lbl">SENT</div>`+SAVE.fout.map(id=>`<div class="frr"><div class="fra">?</div><div class="frm"><b>${id}</b><small>WAITING FOR THEM TO ACCEPT</small></div><button class="btn sm ghost" data-cancel="${id}">✕</button></div>`).join('');
   frRecentAdd(partyList()); const rec=FR.recent.filter(r=>!isFriend(r.id)&&!SAVE.fout.includes(r.id));
-  if(rec.length) h+=`<div class="lbl">RECENT PLAYERS</div>`+rec.map(r=>`<div class="frr"><div class="fra">${esc(r.name)[0]||'?'}</div><div class="frm"><b>${esc(r.name)}</b><small>LV ${r.lvl||1}</small></div><button class="btn sm" data-addid="${r.id}">ADD</button></div>`).join('');
+  if(rec.length) h+=`<div class="lbl">RECENT PLAYERS</div>`+rec.map(r=>`<div class="frr"><div class="fra">${esc(r.name)[0]||'?'}</div><div class="frm fr-prof" data-fprof="${esc(r.id)}"><b>${esc(r.name)}</b><small>LV ${r.lvl||1}</small></div><button class="btn sm" data-addid="${r.id}">ADD</button></div>`).join('');
   el.innerHTML=h; }
+
+/* ---------- coin shop: opened from the coin counter in the top bar ----------
+   Buy buttons are placeholders for now: they do nothing when pressed. */
+const CS_PACKS=[
+  {n:500,   p:'$0.99',  k:1, t:''},
+  {n:1200,  p:'$1.99',  k:2, t:'+20%'},
+  {n:2600,  p:'$3.99',  k:3, t:'+30%'},
+  {n:6500,  p:'$7.99',  k:4, t:'+40%'},
+  {n:14000, p:'$14.99', k:5, t:'BEST VALUE'},
+  {n:32000, p:'$29.99', k:5, t:'MAX'}
+];
+function csArt(k){
+  let g='';
+  for(let i=0;i<k;i++){ const y=52-i*9; g+=`<ellipse cx="32" cy="${y+8}" rx="20" ry="7" fill="#a87400"/><rect x="12" y="${y}" width="40" height="8" fill="url(#csg)"/><ellipse cx="32" cy="${y}" rx="20" ry="7" fill="url(#csg)" stroke="#8a5d00" stroke-width="1.5"/>`; }
+  return `<svg viewBox="0 0 64 64"><defs><linearGradient id="csg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d99a00"/></linearGradient></defs>${g}</svg>`;
+}
+function csRender(){
+  const el=$('#coinShop'); if(!el) return;
+  el.innerHTML=`<div class="cs-box">
+    <button class="cs-x" id="csClose" aria-label="Close">✕</button>
+    <div class="cs-top">
+      <div><div class="pt-k">WALLET</div><div class="cs-title">BUY COINS</div></div>
+      <div class="cs-bal"><span class="coin"></span>${(SAVE.coins|0).toLocaleString()}</div>
+    </div>
+    <div class="cs-grid">${CS_PACKS.map(pk=>`<div class="cs-pack${pk.t==='BEST VALUE'?' best':''}">
+      ${pk.t?`<span class="cs-tag">${pk.t}</span>`:''}
+      <div class="cs-art">${csArt(pk.k)}</div>
+      <div class="cs-amt">${pk.n.toLocaleString()}</div>
+      <div class="cs-cur">COINS</div>
+      <button class="btn cs-buy${pk.t==='BEST VALUE'?' pri':''}" type="button">${pk.p}</button>
+    </div>`).join('')}</div>
+  </div>`;
+}
+function csOpen(){ csRender(); $('#coinShop').classList.add('show'); sfx('ui'); }
+function csClose(){ const el=$('#coinShop'); if(el) el.classList.remove('show'); }
+function buildCoinShop(){
+  const sh=document.createElement('div'); sh.id='coinShop';
+  sh.addEventListener('click',e=>{ if(e.target===sh||e.target.closest('#csClose')) csClose(); });
+  document.body.appendChild(sh);
+  const pill=$('#coins')&&$('#coins').parentNode; if(!pill) return;
+  pill.id='coinPill'; pill.title='Buy coins'; pill.style.cursor='pointer';
+  pill.addEventListener('click',()=>csOpen());
+}
+buildCoinShop();
+
+/* ---------- player card from the friends list or the leaderboard ---------- */
+let LB_VIS=null, pcFor='';
+function openProfCard(p){
+  let el=$('#profCard');
+  if(!el){ el=document.createElement('div'); el.id='profCard'; el.addEventListener('click',e=>{ if(e.target===el||e.target.closest('#pcClose')){ el.classList.remove('show'); pcFor=''; } }); document.body.appendChild(el); }
+  const c=cleanCard(p.card), S=p.srv||null, ver=!p.unverified, me=!!p.me, has=c.g>0;
+  const K=rankOf(p.rp|0), P=rankOf(c.peak|0);
+  const rw=S?(S.wins|0):(c.rw|0), rl=S?(S.losses|0):(c.rl|0), lvl=(S&&S.level)?S.level:(p.lvl||1);
+  const tile=(v,l)=>`<div class="pc-tile"><b>${v}</b><small>${l}</small></div>`;
+  const when=p.upd?new Date(p.upd).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'';
+  const rankTxt=ver?K.full:'NOT VERIFIED';
+  const rankCol=ver?RANK_T[K.tier][1]:'#9aa4b5';
+  let foot;
+  if(me) foot='Your live stats';
+  else if(ver) foot='Rank, record and level come from the server'+(when?' · per-game stats from your last match with them ('+when+')':' · per-game stats from matches with them');
+  else foot='Their rank is not on the server yet. Ask them to open the game online once.';
+  el.innerHTML=`<div class="pc-box">
+    <button class="pc-x" id="pcClose" aria-label="Close">✕</button>
+    <div class="pc-head">
+      ${ver?rankSvg(p.rp|0,64,true):'<div class="pc-nosvg">?</div>'}
+      <div class="pc-id">
+        <div class="pc-name">${tlEsc(p.name||'PLAYER')}${me?' <small>YOU</small>':''}</div>
+        <div class="pc-sub">#${p.num|0} · ${tlEsc((ARCH[p.arch]||ARCH.slasher).n)} · LV ${lvl}</div>
+        <div class="pc-rank" style="color:${rankCol}">${rankTxt}${ver?` <span>${p.rp|0} RP</span>`:''}</div>
+      </div>
+    </div>
+    <div class="pc-row3">
+      <div><small>RANKED W-L</small><b>${ver?rw+'-'+rl:'—'}</b></div>
+      <div><small>LEVEL</small><b>${lvl}</b></div>
+      <div><small>PEAK</small><b>${ver&&!S?P.full:'—'}</b></div>
+    </div>
+    ${has?`<div class="pc-sec">PER GAME</div>
+    <div class="pc-grid">${tile(c.ppg,'PTS')}${tile(c.rpg,'REB')}${tile(c.apg,'AST')}${tile(c.spg,'STL')}${tile(c.bpg,'BLK')}${tile(c.tov,'TOV')}</div>
+    <div class="pc-sec">SHOOTING</div>
+    <div class="pc-grid">${tile(c.fg+'%','FG')}${tile(c.tp+'%','3PT')}${tile(c.ft+'%','FT')}${tile(c.w|0,'WINS')}${tile(c.l|0,'LOSSES')}${tile(c.pts|0,'TOTAL PTS')}</div>`:`<div class="pc-empty">No match stats yet. They appear after you play a match with this player.</div>`}
+    <div class="pc-foot">${foot}</div>
+  </div>`;
+  el.classList.add('show');
+}
+async function openFriendProf(id){
+  const f=SAVE.friends.find(x=>x.id===id)||{}, e=SAVE.reg[id]||null, kp=(SAVE.known[id]&&SAVE.known[id].prof)||null;
+  const base=e?{name:e.n,num:e.num|0,skin:e.skin|0,arch:e.arch,h:e.h,lvl:e.lvl|0,rp:e.rp|0,upd:e.t}:kp?{...kp}:{name:f.name||'PLAYER',num:0,skin:0,arch:'slasher',h:2,lvl:f.lvl|0,rp:0};
+  const card=(e&&e.card)||(kp&&kp.card)||null;
+  pcFor=id;
+  openProfCard({...base,card,unverified:true});
+  const r=await mmRpc('player_profile',{p_fid:id});
+  if(pcFor!==id) return;
+  if(!r||r.ok!==true) return;
+  openProfCard({...base,name:r.display_name||base.name,rp:r.rp|0,lvl:r.level|0,srv:{wins:r.wins|0,losses:r.losses|0,level:r.level|0},card,upd:e&&e.t});
+}
+document.addEventListener('click',e=>{
+  const row=e.target.closest&&e.target.closest('.lb-row[data-lbi]'); if(!row||!LB_VIS) return;
+  const r=LB_VIS[+row.dataset.lbi]; if(!r) return;
+  pcFor='';
+  if(r.me){ openProfCard({...myProfile(),card:myCard(),rp:(SAVE.rk&&SAVE.rk.rp)|0,me:true}); return; }
+  const g=r.reg||{};
+  openProfCard({name:r.name,num:g.num|0,skin:g.skin|0,arch:g.arch,h:g.h,lvl:r.lvl|0,rp:r.rp|0,srv:{wins:g.rw|0,losses:g.rl|0,level:r.lvl|0},card:null});
+});
 function buildFriendsUI(){
   const tr=$('.tright'); const b=document.createElement('button'); b.id='frBtn'; b.className='pill frb'; b.innerHTML='<svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span class="frb-on">FRIENDS</span><i class="frb-n"></i>'; tr.insertBefore(b,tr.firstChild); b.onclick=()=>{ sfx('ui'); frToggle(); };
   const d=document.createElement('div'); d.id='friends'; d.innerHTML=`<div class="fr-head"><div><div class="pt-k">SOCIAL</div><div class="pt-t">FRIENDS</div></div><button class="btn sm" id="frClose">✕</button></div>
@@ -7876,14 +8198,11 @@ function buildFriendsUI(){
     const box=$('#frSuggest'), rows=box&&box._rows||[];
     if(e.key==='ArrowDown'&&box&&box.classList.contains('show')&&rows.length){ e.preventDefault(); const next=Math.min((box._active==null?-1:box._active)+1,rows.length-1); box._active=next; box.querySelectorAll('.fr-suggest-row').forEach((b,i)=>b.classList.toggle('active',i===next)); return; }
     if(e.key==='ArrowUp'&&box&&box.classList.contains('show')&&rows.length){ e.preventDefault(); const next=Math.max((box._active==null?0:box._active)-1,0); box._active=next; box.querySelectorAll('.fr-suggest-row').forEach((b,i)=>b.classList.toggle('active',i===next)); return; }
-    if(e.key==='Enter'){
-      if(box&&box.classList.contains('show')&&rows.length){ const r=rows[box._active>=0?box._active:0]; $('#frAdd').value=r.username; frSuggestHide(); $('#frStat').textContent=`Selected ${r.display_name||r.username} (@${r.username}). Press ADD to send a request.`; }
-      else { frSuggestHide(); frRequest(e.target.value); }
-    }
+    if(e.key==='Enter'){ frSuggestHide(); frRequest(e.target.value); }
     if(e.key==='Escape') frSuggestHide(); e.stopPropagation();
   });
   frSearchInput(); $('#frSuggest').addEventListener('click',e=>{ const b=e.target.closest('[data-frpick]'); if(!b) return; const r=$('#frSuggest')._rows[Number(b.dataset.frpick)]; if(!r) return; $('#frAdd').value=r.username; frSuggestHide(); $('#frStat').textContent=`Selected ${r.display_name||r.username} (@${r.username}). Press ADD to send a request.`; });
-  $('#frBody').addEventListener('click',e=>{ const t=e.target.closest('button'); if(!t) return; const D=t.dataset;
+  $('#frBody').addEventListener('click',e=>{ const pf=e.target.closest('[data-fprof]'); if(pf&&!e.target.closest('button')){ openFriendProf(pf.dataset.fprof); return; } const t=e.target.closest('button'); if(!t) return; const D=t.dataset;
     if(D.acc) frAccept(D.acc); else if(D.dec) frDecline(D.dec); else if(D.inv) frInvite(D.inv); else if(D.join) frJoin(D.join); else if(D.rm) frRemove(D.rm); else if(D.joincode) frJoinCode(D.joincode,D.id); else if(D.addid) frRequestId(D.addid); else if(D.cancel){ SAVE.fout=SAVE.fout.filter(x=>x!==D.cancel); persist(); frRender(); } });
 }
 /* ===================== PLAYER REGISTRY (spreads peer to peer) · UNIQUE NAMES · LOOKUP ===================== */
@@ -7922,7 +8241,7 @@ function chatSend(m){ m=String(m||'').trim().slice(0,120); if(!m) return; if(net
 
 function renderParty(){
   const list=partyList(); setText($('#pCount'),list.length+' / 5');
-  const vis=$('#pPriv'); if(vis){ vis.textContent=PARTY_PUBLIC?'PUBLIC · CLICK TO GO PRIVATE':'PRIVATE · CLICK TO GO PUBLIC'; vis.classList.toggle('public',PARTY_PUBLIC); vis.disabled=!net.leader||!net.code; vis.title=net.leader?'Choose whether strangers can find this party in Public Lobbies. Party codes still work when private.':'Only the party leader can change visibility.'; }
+  const vis=$('#pPriv'); if(vis){ vis.textContent=PARTY_PUBLIC?'PUBLIC':'PRIVATE'; vis.classList.toggle('public',PARTY_PUBLIC); vis.disabled=!net.leader||!net.code; vis.title=net.leader?'Choose whether strangers can find this party in Public Lobbies. Party codes still work when private.':'Only the party leader can change visibility.'; }
   if(net.leader){ const was=net._psz||1; if(list.length>1&&was<=1&&settings.mtype!=='private'){ settings.mtype='private'; saveSettings(); setTimeout(()=>{ try{ renderPlay(); }catch(e){} },0); } net._psz=list.length; }
   const meName=SAVE.prof.name;
   const T0=TEAMS[+settings.team0]||TEAMS[0];

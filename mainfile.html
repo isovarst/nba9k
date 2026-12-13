@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>NBA4K</title>
-<link rel="icon" type="image/png" href="https://cdn.pixabay.com/photo/2021/07/23/19/51/basketball-6488065_1280.png">
+<link rel="icon" type="image/png" href="https://raw.githubusercontent.com/isovarst/nba9k/main/NBA4K%20Crown%20Basketball%20Logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -22,7 +22,7 @@ input{font:inherit;color:inherit}
 .scr{position:fixed;inset:0;z-index:10;display:none}
 .scr.show{display:block}
 .wm{font-family:var(--disp);font-weight:800;font-style:italic;letter-spacing:-.005em;line-height:.86;display:inline-flex;align-items:center;gap:.14em}
-.wm i{display:inline-block;width:.72em;height:.72em;border-radius:50%;background:radial-gradient(circle at 35% 28%,#ffb15f,#f07825 58%,#a94313);position:relative;box-shadow:0 0 .45em rgba(255,120,40,.38);vertical-align:-.04em;overflow:hidden}.wm i:before,.wm i:after{content:"";position:absolute;inset:-10%;border:1.5px solid rgba(22,13,8,.88);border-radius:50%}.wm i:before{transform:rotate(42deg) scaleX(.42)}.wm i:after{transform:rotate(-42deg) scaleX(.42)}
+.wm .brand-img{width:1.65em;height:1.65em;object-fit:contain;display:inline-block;flex:none;vertical-align:middle} #top .wm{width:170px;height:58px;flex:0 0 170px;justify-content:flex-start} #top .wm .brand-img{width:170px!important;height:58px!important;max-width:none;object-fit:contain;flex:none}.wm i{display:inline-block;width:.72em;height:.72em;border-radius:50%;background:radial-gradient(circle at 35% 28%,#ffb15f,#f07825 58%,#a94313);position:relative;box-shadow:0 0 .45em rgba(255,120,40,.38);vertical-align:-.04em;overflow:hidden}.wm i:before,.wm i:after{content:"";position:absolute;inset:-10%;border:1.5px solid rgba(22,13,8,.88);border-radius:50%}.wm i:before{transform:rotate(42deg) scaleX(.42)}.wm i:after{transform:rotate(-42deg) scaleX(.42)}
 .wm i::before,.wm i::after{content:'';position:absolute;inset:0;border-radius:50%;border:.045em solid rgba(20,8,2,.7)}
 .wm i::before{clip-path:inset(0 48% 0 48%)}
 .wm i::after{clip-path:inset(48% 0 48% 0)}
@@ -752,7 +752,7 @@ body.touch.ingame #touch{display:block}
 .pt-actions{display:flex;gap:8px;margin-top:10px}.pt-actions .btn{flex:1;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:8px}.pt-actions svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .pt-join{display:flex;gap:8px;margin-top:8px}.pt-join input{flex:1;min-width:0;height:44px;border-radius:12px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.1);color:#fff;font:800 18px var(--disp);letter-spacing:.3em;text-align:center;text-transform:uppercase}.pt-join input::placeholder{letter-spacing:.14em;font-size:13px;color:#6b7385}.pt-join .btn{height:44px;border-radius:12px;padding:0 18px}
 .pt-lob{margin-top:10px}.pt-lob-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}.pt-lob-h .lbl{margin:0}#pLobList{display:flex;flex-direction:column;gap:4px;max-height:138px;overflow:auto}#pLobList .frr{padding:5px 7px}#pLobList .btn.sm{padding:5px 10px;font-size:11px}
-#party .stat{margin-top:10px;font-size:11px;color:#8e98ad}
+#party .stat{margin-top:10px;font-size:11px;color:#8e98ad}#pPriv{cursor:pointer;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#cbd2e0;border-radius:999px;padding:6px 9px;font:800 9px var(--disp);letter-spacing:.12em}#pPriv.public{color:#3dffa8;border-color:rgba(61,255,168,.35);background:rgba(61,255,168,.08)}#pPriv:disabled{opacity:.45;cursor:default}
 .ntag{display:flex;align-items:center;gap:7px;background:rgba(9,12,19,.78)!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:999px!important;padding:4px 12px 4px 4px!important;font-size:14px!important}
 .ntag .lv{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#ff8a35;color:#111;font:800 12px var(--disp)}
 .ntag small{font-size:9px;letter-spacing:.14em;color:#9aa3b4;margin-left:2px}
@@ -1066,7 +1066,7 @@ body.emopen .ntag,body.emopen .edgeInd{display:none!important}
 #acct{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;padding:24px;overflow:auto;background:radial-gradient(ellipse at 50% 38%,#161d30,#07090f 72%)}
 #acct.show{display:flex}
 #acct .acc-box{width:min(100%,430px)}
-.acc-wm{font-family:var(--disp);font-weight:800;font-size:46px;letter-spacing:.02em;line-height:1}
+.acc-wm{display:flex;align-items:center;justify-content:flex-start;min-height:88px;font-family:var(--disp);font-weight:800;font-size:46px;letter-spacing:.02em;line-height:1}.acc-wm img{display:block;width:88px;height:88px;object-fit:contain;flex:none}
 .acc-wm span{color:var(--accent)}
 .acc-kick{font-family:var(--disp);font-size:12px;font-weight:700;letter-spacing:.22em;color:var(--mint);margin:10px 0 24px}
 .acc-h{font-family:var(--disp);font-size:36px;font-weight:800;line-height:1.05;margin:0}
@@ -1104,6 +1104,7 @@ body.emopen .ntag,body.emopen .edgeInd{display:none!important}
 .acc-del{color:var(--red)!important;border-color:rgba(255,77,94,.45)!important}
 .acc-danger{margin-top:8px;border-top:1px solid rgba(255,77,94,.18)}
 </style>
+<link rel="preload" as="image" href="https://raw.githubusercontent.com/isovarst/nba9k/main/NBA4K%20Crown%20Basketball%20Logo.png">
 </head>
 <body>
 <canvas id="game"></canvas>
@@ -1112,7 +1113,7 @@ body.emopen .ntag,body.emopen .edgeInd{display:none!important}
 
 <div id="acct" aria-live="polite">
   <div class="acc-box">
-    <div class="acc-wm">🏀 NBA<span>4K</span></div>
+    <div class="acc-wm"><img src="https://raw.githubusercontent.com/isovarst/nba9k/main/NBA4K%20Crown%20Basketball%20Logo.png" alt="NBA4K game icon"></div>
     <div class="acc-kick">YOUR NEXT RUN STARTS HERE</div>
     <h1 class="acc-h" id="agTitle">Create your account</h1>
     <p class="acc-sub" id="agSub">Pick your username and get on the court.</p>
@@ -1143,27 +1144,27 @@ body.emopen .ntag,body.emopen .edgeInd{display:none!important}
   </div>
 </div>
 <div id="boot" class="scr show" style="display:flex">
-  <div class="wm"><svg class="ball-icon" viewBox="0 0 48 48" aria-hidden="true"><defs><radialGradient id="ballIconGrad" cx="32%" cy="25%"><stop offset="0" stop-color="#ffbd7d"/><stop offset=".58" stop-color="#ff8735"/><stop offset="1" stop-color="#c64f18"/></radialGradient></defs><circle cx="24" cy="24" r="21" fill="url(#ballIconGrad)"/><g fill="none" stroke="#24140c" stroke-width="2.2" stroke-linecap="round"><path d="M3.5 24h41M24 3.5v41M8.8 8.8c10 6 20.4 24.4 30.4 30.4M39.2 8.8C29.2 14.8 18.8 33.2 8.8 39.2"/></g></svg>NBA4K</div>
+  <div class="wm"><img class="brand-img" src="https://raw.githubusercontent.com/isovarst/nba9k/main/NBA4K%20Crown%20Basketball%20Logo.png" alt="NBA4K"></div>
   <div class="pbar"><i id="bootBar"></i></div>
   <div id="bootTip">Loading</div>
 </div>
 
 <div id="splash" class="scr">
   <div class="splash-bg shot-a"></div><div class="splash-bg shot-b"></div><div class="splash-bg shot-c"></div>
-  <div class="c"><div class="wm"><svg class="ball-icon" viewBox="0 0 48 48" aria-hidden="true"><defs><radialGradient id="ballIconGrad" cx="32%" cy="25%"><stop offset="0" stop-color="#ffbd7d"/><stop offset=".58" stop-color="#ff8735"/><stop offset="1" stop-color="#c64f18"/></radialGradient></defs><circle cx="24" cy="24" r="21" fill="url(#ballIconGrad)"/><g fill="none" stroke="#24140c" stroke-width="2.2" stroke-linecap="round"><path d="M3.5 24h41M24 3.5v41M8.8 8.8c10 6 20.4 24.4 30.4 30.4M39.2 8.8C29.2 14.8 18.8 33.2 8.8 39.2"/></g></svg>NBA4K</div><div class="sub">STREET · PARK · ARENA</div></div>
+  <div class="c"><div class="wm"><img class="brand-img" src="https://raw.githubusercontent.com/isovarst/nba9k/main/NBA4K%20Crown%20Basketball%20Logo.png" alt="NBA4K"></div><div class="sub">STREET · PARK · ARENA</div></div>
   <div class="press" id="pressTxt">PRESS ANY KEY</div>
   <div class="ver">SEASON 1 · ORIGINAL GAME</div>
 </div>
 
 <div id="top" class="hide">
-  <div class="wm"><svg class="ball-icon" viewBox="0 0 48 48" aria-hidden="true"><defs><radialGradient id="ballIconGrad" cx="32%" cy="25%"><stop offset="0" stop-color="#ffbd7d"/><stop offset=".58" stop-color="#ff8735"/><stop offset="1" stop-color="#c64f18"/></radialGradient></defs><circle cx="24" cy="24" r="21" fill="url(#ballIconGrad)"/><g fill="none" stroke="#24140c" stroke-width="2.2" stroke-linecap="round"><path d="M3.5 24h41M24 3.5v41M8.8 8.8c10 6 20.4 24.4 30.4 30.4M39.2 8.8C29.2 14.8 18.8 33.2 8.8 39.2"/></g></svg>NBA4K</div>
+  <div class="wm"><img class="brand-img" src="https://raw.githubusercontent.com/isovarst/nba9k/main/NBA4K%20Basketball%20Crown%20Logo.png" alt="NBA4K"></div>
   <div class="tabs"><button data-tab="play" class="on"><svg viewBox="0 0 24 24"><path d="M4 20V4m0 16h16M7 16l4-5 3 2 5-7"/></svg>PLAY</button><button data-tab="pass"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>PASS</button><button data-tab="career"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>CAREER</button><button data-tab="ranks"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>RANKS</button><button data-tab="team"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20a6 6 0 0 1 12 0M10 20a6 6 0 0 1 12 0"/></svg>MY TEAM</button><button data-tab="shop"><svg viewBox="0 0 24 24"><path d="M3 7h18l-2 13H5zM8 7a4 4 0 0 1 8 0"/></svg>SHOP</button><button data-tab="locker"><svg viewBox="0 0 24 24"><path d="M4 7h16v13H4zM8 7V4h8v3M8 12h8"/></svg>LOCKER</button><button data-tab="insta"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor"/></svg>INSTAGRAM</button><button data-tab="player"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>MY PLAYER</button><button data-tab="settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3"/><path d="M14 2v4M8 10v4M16 18v4"/></svg>SETTINGS</button></div>
   <div class="tright"><div class="lvl" id="lvl"><span id="lvlN">1</span></div><div class="pill"><span class="coin"></span><span id="coins">0</span></div></div>
 </div>
 
 <div class="tab show" id="tab-play">
   <div class="card" id="party">
-    <div class="pt-head"><div><div class="pt-k">SQUAD</div><div class="pt-t">PARTY</div></div><div class="pt-cnt"><b id="pCount">1 / 5</b><span id="pPriv">PRIVATE</span></div></div>
+    <div class="pt-head"><div><div class="pt-k">SQUAD</div><div class="pt-t">PARTY</div></div><div class="pt-cnt"><b id="pCount">1 / 5</b><button id="pPriv" type="button" title="Toggle whether this party appears in the public lobby browser">PRIVATE · CLICK TO GO PUBLIC</button></div></div>
     <div id="pList"></div>
     <div id="pCodeBox" class="hide"><div><small>PARTY CODE</small><div class="pcode" id="pCode">·····</div></div><button class="pt-copy" id="pCopy" title="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div>
     <div class="pt-actions"><button class="btn pri" id="btnInvite"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M19 8v6M22 11h-6"/></svg><span id="btnInvT">CREATE PARTY</span></button><button class="btn" id="btnLeave" hidden>LEAVE</button></div>
@@ -7084,7 +7085,7 @@ function partyLeave(silent){
   try{ if(net.leader&&net.code) mmRpc('lobby_close',{p_code:net.code}); }catch(e){}
   if(net.leader){ for(const m of net.members) safeSend(m.conn,{t:'end'}); }
   try{ net.leaderConn&&net.leaderConn.close(); }catch(e){} try{ net.peer&&net.peer.destroy(); }catch(e){}
-  net.peer=null; net.leader=true; net.code=''; net.members=[]; net.plist=null; net.leaderConn=null; net.clients=[]; net.hostConn=null; net._cfgJ='';
+  net.peer=null; net.leader=true; net.code=''; PARTY_PUBLIC=false; net.members=[]; net.plist=null; net.leaderConn=null; net.clients=[]; net.hostConn=null; net._cfgJ='';
   if(net.ownCfg){ Object.assign(settings,net.ownCfg); net.ownCfg=null; saveSettings(); } // back to your own match settings
   if(!silent){ renderParty(); partyStat('Invite friends with a code to play together.'); stageRefresh(); }
 }
@@ -7136,7 +7137,19 @@ function hostGame(cfg,humans){
    The server also refuses to match two accounts from the same browser/device
    (and, in 1v1, the same public IP), so you can never play yourself. */
 const MM={active:false,mode:0,size:0,timer:0,role:'',hostCode:'',joined:false,done:false,hostWait:0};
-function mmRpc(name,args){ try{ if(window.NBA4K_ACCOUNT&&window.NBA4K_ACCOUNT.rpc) return window.NBA4K_ACCOUNT.rpc(name,args||{}); }catch(e){} return Promise.resolve({ok:false,error:'offline'}); }
+function mmRpc(name,args){
+  try{
+    if(window.NBA4K_ACCOUNT&&window.NBA4K_ACCOUNT.rpc){
+      const call=Promise.resolve().then(()=>window.NBA4K_ACCOUNT.rpc(name,args||{}));
+      let timer=0;
+      const timeout=new Promise(resolve=>{ timer=setTimeout(()=>resolve({ok:false,error:'Matchmaking request timed out. Retrying…'}),9000); });
+      return Promise.race([call,timeout])
+        .catch(e=>({ok:false,error:String(e&&e.message||e||'Network error')}))
+        .finally(()=>clearTimeout(timer));
+    }
+  }catch(e){ return Promise.resolve({ok:false,error:String(e&&e.message||e||'Network error')}); }
+  return Promise.resolve({ok:false,error:'Account service is unavailable.'});
+}
 function mmMissing(r){ return /schema cache|Could not find the function|does not exist|function .* does not exist|match_queue/i.test(String((r&&r.error)||'')); }
 function mmClear(){ clearInterval(MM.timer); clearTimeout(MM.hostWait); MM.timer=0; MM.hostWait=0; MM.active=false; MM.role=''; MM.joined=false; }
 function mmStatus(t){ try{ const e=$('#qStat'); if(e) e.textContent=t; }catch(e){} }
@@ -7157,9 +7170,16 @@ async function startQueue(){
   try{ r=await mmRpc('queue_enter',{p_mode:n,p_size:size,p_code:net.code,p_rating:(SAVE.rk&&SAVE.rk.rp)|0,p_device:DEVICE_ID}); }catch(e){}
   if(!MM.active||MM.done) return;
   if(!r||!r.ok){
-    mmClear(); MM.done=false;
-    if(!mmMissing(r)) mmStatus(((r&&r.error)||'Matchmaking is offline.')+' Trying the open lobbies…');
-    return legacyQueueStart(n);
+    if(mmMissing(r)){
+      mmClear(); MM.done=false;
+      mmStatus('Using the compatibility queue…');
+      return legacyQueueStart(n);
+    }
+    mmStatus(((r&&r.error)||'Matchmaking connection interrupted.')+' Retrying…');
+    // The request may have reached Supabase even if its reply was lost.
+    // Poll first; an idle response safely re-enters without creating a second ticket.
+    MM.timer=setInterval(mmPoll,1400);
+    return;
   }
   mmApply(r,true);
   if(!MM.active||MM.done) return;
@@ -7211,9 +7231,10 @@ async function mmPoll(){
   if(!MM.active||MM.done||mmBusy) return;
   mmBusy=true;
   let r=null;
-  try{ r=await mmRpc('queue_poll',{p_mode:MM.mode}); }catch(e){}
+  try{ r=await mmRpc('queue_poll',{p_mode:MM.mode}); }catch(e){ r={ok:false,error:String(e&&e.message||e)}; }
   mmBusy=false;
   if(MM.active&&!MM.done&&r&&r.ok) mmApply(r,false);
+  else if(MM.active&&!MM.done&&r&&!r.ok) mmStatus((r.error||'Connection interrupted.')+' Still trying to reconnect…');
 }
 function mmJoinHost(){
   const code=MM.hostCode;
@@ -7265,14 +7286,15 @@ function legacyQueueStart(n){
   })();
 }
 /* ---------- public lobby browser (server-backed, works across networks) ---------- */
-let lobBusy=false;
+let lobBusy=false, PARTY_PUBLIC=false;
 async function lobPublish(){
   try{
     if(!net.leader||!net.code||MM.active) return;
+    if(!PARTY_PUBLIC){ await mmRpc('lobby_close',{p_code:net.code}); return; }
     const list=partyList(), playing=G.running&&G.role!=='attract';
     await mmRpc('lobby_publish',{
       p_code:net.code,p_mode:+settings.mode||1,p_size:list.length,p_players:list.length,
-      p_name:SAVE.prof.name,p_status:playing?'playing':'open',p_rating:(SAVE.rk&&SAVE.rk.rp)|0
+      p_name:SAVE.prof.name,p_status:playing?'playing':'open',p_rating:(SAVE.rk&&SAVE.rk.rp)|0,p_public:true
     });
   }catch(e){}
 }
@@ -7345,7 +7367,7 @@ function cancelQueue(){ try{ mmFinish(); }catch(e){} const q=net.q; if(q){ q.can
 function queueVsCpu(){ const q=net.q; const n=q?q.n:+settings.mode; cancelQueue(); hostGame(queueCfg(n),[{team:0,conn:null,prof:myProfile()},...net.members.map(m=>({team:0,conn:m.conn,prof:m.prof}))]); }
 let qTick=0;
 function showQueue(n,stageName){ $('#queue').classList.add('show'); setText($('#qMode'),`${n}V${n} · ${stageName==='joining'?'PARTY':'QUEUE'}`); $('#qCpu').disabled=true; $('#qCpu').style.opacity=.4; $('#qCpu').style.display=net.leader?'':'none'; renderQueueSlots(n); clearInterval(qTick); const t0=performance.now();
-  qTick=setInterval(()=>{ const s=(performance.now()-t0)/1000; setText($('#qTime'),`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`); if(s>12&&net.leader){ $('#qCpu').disabled=false; $('#qCpu').style.opacity=1; } if(s>75&&net.q&&net.q.stage==='host'&&!net.q.matched) queueVsCpu(); },250); }
+  qTick=setInterval(()=>{ const s=(performance.now()-t0)/1000; setText($('#qTime'),`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`); if(s>12&&net.leader){ $('#qCpu').disabled=false; $('#qCpu').style.opacity=1; } if(s>75&&net.q&&net.q.stage==='host'&&!net.q.matched) mmStatus('Still searching for an opponent… You can keep waiting or cancel.'); },250); }
 function hideQueue(){ $('#queue').classList.remove('show'); clearInterval(qTick); }
 function renderQueueSlots(nn){ const n=nn||(net.q&&net.q.n)||+settings.mode; const mine=partyList(), theirs=(net.q&&net.q.joiners)||[];
   const slot=(p)=>p?`<div class="qslot" style="background:${SKINS[p.skin]};color:#000">${p.name[0]}</div>`:'<div class="qslot">·</div>';
@@ -7900,6 +7922,7 @@ function chatSend(m){ m=String(m||'').trim().slice(0,120); if(!m) return; if(net
 
 function renderParty(){
   const list=partyList(); setText($('#pCount'),list.length+' / 5');
+  const vis=$('#pPriv'); if(vis){ vis.textContent=PARTY_PUBLIC?'PUBLIC · CLICK TO GO PRIVATE':'PRIVATE · CLICK TO GO PUBLIC'; vis.classList.toggle('public',PARTY_PUBLIC); vis.disabled=!net.leader||!net.code; vis.title=net.leader?'Choose whether strangers can find this party in Public Lobbies. Party codes still work when private.':'Only the party leader can change visibility.'; }
   if(net.leader){ const was=net._psz||1; if(list.length>1&&was<=1&&settings.mtype!=='private'){ settings.mtype='private'; saveSettings(); setTimeout(()=>{ try{ renderPlay(); }catch(e){} },0); } net._psz=list.length; }
   const meName=SAVE.prof.name;
   const T0=TEAMS[+settings.team0]||TEAMS[0];
@@ -7926,6 +7949,7 @@ $('#pCopy').addEventListener('click',()=>{ try{ navigator.clipboard.writeText(ne
 $('#btnLeave').addEventListener('click',()=>{ sfx('ui'); partyLeave(); });
 $('#btnJoin').addEventListener('click',()=>{ sfx('uib'); partyJoin($('#joinCode').value); });
 $('#pLobRe').addEventListener('click',()=>{ sfx('ui'); lobRefresh(); });
+$('#pPriv').addEventListener('click',async()=>{ if(!net.leader||!net.code) return; PARTY_PUBLIC=!PARTY_PUBLIC; renderParty(); await lobPublish(); partyStat(PARTY_PUBLIC?'Your party is public and can appear in the lobby browser.':'Your party is private. Friends can still join with your code.'); if(PARTY_PUBLIC) lobRefresh(); });
 $('#joinCode').addEventListener('keydown',e=>{ if(e.key==='Enter') partyJoin(e.target.value); });
 $('#qCancel').addEventListener('click',()=>{ sfx('ui'); cancelQueue(); });
 $('#qCpu').addEventListener('click',()=>{ sfx('uib'); queueVsCpu(); });

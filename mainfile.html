@@ -1212,6 +1212,21 @@ body.emopen .ntag,body.emopen .edgeInd{display:none!important}
 #pPriv{font-size:10px!important;padding:5px 10px!important}
 #party .stat{font-size:11px!important;color:#7c8597!important}
 #pLobBox{border-top:1px solid rgba(255,255,255,.06);padding-top:10px}
+
+/* ===== in-game chat ===== */
+#gChat{position:fixed;left:50%;bottom:28px;width:min(620px,62vw);transform:translate(-50%,16px);opacity:0;pointer-events:none;transition:opacity .22s ease,transform .28s cubic-bezier(.2,.8,.2,1);z-index:70}
+#gChat.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.gc-bar{display:flex;align-items:center;gap:8px;height:50px;padding:5px 5px 5px 16px;border-radius:6px;background:rgba(44,48,58,.94);border:1px solid rgba(255,255,255,.1);box-shadow:0 14px 40px rgba(0,0,0,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#gcIn{flex:1;min-width:0;height:100%;background:transparent;border:0;outline:none;color:#fff;font:600 15px var(--body)}
+#gcIn::placeholder{color:#8a92a3;font-weight:500}
+#gcSend{flex:none;width:40px;height:40px;border-radius:4px;border:0;background:#fff;color:#0b0e15;display:grid;place-items:center;cursor:pointer;transition:transform .12s ease,opacity .12s ease}
+#gcSend:hover{transform:scale(1.06)}
+#gcSend svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#gcBubbles{position:fixed;inset:0;pointer-events:none;z-index:45;overflow:hidden}
+.gc-b{position:absolute;transform:translate(-50%,-100%);max-width:220px;padding:6px 10px;border-radius:4px;background:#fff;color:#0b0e15;font:600 13px/1.3 var(--body);box-shadow:0 6px 18px rgba(0,0,0,.35);opacity:0;transition:opacity .25s ease;word-break:break-word;white-space:normal;text-align:center}
+.gc-b::after{content:'';position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fff}
+.gc-b.in{opacity:1}
+.gc-b.out{opacity:0}
 </style>
 <link rel="preload" as="image" href="https://raw.githubusercontent.com/isovarst/nba9k/main/NBA4K%20Crown%20Basketball%20Logo.png">
 </head>
@@ -4362,6 +4377,7 @@ function releaseShot(p,mIn){
   const err=Math.abs(m-0.85), green=err<=gw, q=clamp(1-err/0.32,0,1);
   const grade=green?'PERFECT':err<=gw*1.9?(m<0.85?'SLIGHTLY EARLY':'SLIGHTLY LATE'):err>0.16?(m<0.85?'VERY EARLY':'VERY LATE'):(m<0.85?'EARLY':'LATE');
   const res=fireShot(p,{kind:a.type==='ft'?'ft':'jump',green,q,gw,fade:a.fade,spd0:a.spd0,cs:a.cs});
+  if(green&&p.ctrl&&chatPrefs.greenOn) chatAutoReact(p,'green');
   if(green&&res&&!ball.trail){ const tr=rankTrail(p); if(tr) ball.trail=tr; }
   if(a.type!=='ft'&&res&&res.make&&p.ctrl&&G.role!=='guest'&&G.phase==='live'&&chance(0.5)&&(green||isThree(p.x,p.z,attackSign(p.team))||hoopDist(p)>6.6)){ emit('cine',{ck:'shot',gi:p.gi,hz:hoopZ(p.team),g:green?1:0,three:isThree(p.x,p.z,attackSign(p.team))?1:0}); }
   if(p.ctrl&&res) emitTo(p.ctrl,'rel',{m,g:green&&res.aim!=='AIMED LEFT'&&res.aim!=='AIMED RIGHT'&&res.aim!=='AIMED HIGH'&&res.aim!=='AIMED LOW',gr:grade,cov:res.cov,pct:Math.round(res.prob*100),aim:res.aim});
@@ -4903,7 +4919,7 @@ function momentumCheck(p){ if((p.momCD||0)>G.time||p.y>0) return; const sl=Math.
   const ql=Math.hypot(q.mvx||0,q.mvz||0); const withYou=ql>1.4?((q.mvx||0)*ux+(q.mvz||0)*uz)/ql:0; if(withYou<0.75||ql<2.2) return; if((p.mvHist||[]).length>=4) return;
   p.momCD=G.time+1.1; const qv=Math.max(ql,sl*0.75); q.momLock={vx:ux*qv,vz:uz*qv,t:0.45+Math.min(0.4,(sl-3.3)*0.12)};
   let ch=clamp((sl-3.2)*0.16+(p.r.hnd-0.7)*0.6+(step?0.16:0)+withYou*0.12-(q.r.def-0.7)*0.4,0.04,0.75)*(q.ctrl?0.45:1)*(p.ctrl?1:0.3)*0.6;
-  if(Math.random()<ch){ ankleFall(p,q,ux,uz,qv); emit('toast',{text:'ANKLES BROKEN',size:'lg',tc:'#ff8a35',sub:'MOMENTUM · '+q.info.name+' KEPT GOING'}); emit('hype',{v:1}); emit('sfx',{n:'cheer',v:1}); crowdReact&&crowdReact(1,p.team); if(p.ctrl){ emitTo(p.ctrl,'feed',{t:'MOMENTUM ANKLE BREAKER',v:40}); chal('ankles',1); } }
+  if(Math.random()<ch){ ankleFall(p,q,ux,uz,qv); emit('toast',{text:'ANKLES BROKEN',size:'lg',tc:'#ff8a35',sub:'MOMENTUM · '+q.info.name+' KEPT GOING'}); emit('hype',{v:1}); emit('sfx',{n:'cheer',v:1}); crowdReact&&crowdReact(1,p.team); if(p.ctrl){ emitTo(p.ctrl,'feed',{t:'MOMENTUM ANKLE BREAKER',v:40}); chal('ankles',1); chatAutoReact(p,'ankle'); } }
   else if(p.ctrl) emitTo(p.ctrl,'feed',{t:'HE BIT ON THE MOMENTUM',v:8}); }
 function ankleCheck(p,base){ p._ankQ={base,t:G.time+0.13,ox:p.vx,oz:p.vz,combo:!!p.comboNow}; }
 function ankleResolve(p){ const Q=p._ankQ; p._ankQ=null; if(!Q||ball.owner!==p||G.phase!=='live') return;
@@ -4929,8 +4945,8 @@ function ankleResolve(p){ const Q=p._ankQ; p._ankQ=null; if(!Q||ball.owner!==p||
   if(rankedVsHuman) ch *= lerp(0.35,1.0,sk); // bronze should rarely get ankles broken
   const dx=ql>0.9?q.vx/ql:-nx, dz=ql>0.9?q.vz/ql:-nz;
   if(Math.random()<ch){ const hard=commit>0.88&&qspd>2.8&&chance(p.ctrl?0.4:0.22);
-    if(hard){ const st=ankleFall(p,q,dx,dz,ql); emit('toast',{text:st==='k_pants'?'PANTSED':st==='k_cooked'?'COOKED':st==='k_mixtape'?'MIXTAPE':st==='k_dog'?'DOG WALKED':'ANKLES BROKEN',size:'lg',tc:st==='k_pants'?'#ff7ab8':'#ff8a35',sub:q.info.name+(st==='k_pants'?' LOST HIS SHORTS':' HIT THE FLOOR')}); emit('sfx',{n:'cheer',v:1.1}); emit('hype',{v:1}); crowdReact&&crowdReact(1,p.team); if(p.ctrl){ emitTo(p.ctrl,'feed',{t:'ANKLE BREAKER',v:50}); chal('ankles',1); } }
-    else { q.action={type:'stumble',t:0,T:0.85}; q.momLock={vx:dx*Math.max(2,ql),vz:dz*Math.max(2,ql),t:0.5}; emit('toast',{text:'ANKLES!',tc:G.teamDefs[p.team].c,sub:p.info.name}); emit('sfx',{n:'cheer',v:.8}); emit('hype',{v:.9}); if(p.ctrl) emitTo(p.ctrl,'feed',{t:'SHOOK HIM',v:30}); }
+    if(hard){ const st=ankleFall(p,q,dx,dz,ql); emit('toast',{text:st==='k_pants'?'PANTSED':st==='k_cooked'?'COOKED':st==='k_mixtape'?'MIXTAPE':st==='k_dog'?'DOG WALKED':'ANKLES BROKEN',size:'lg',tc:st==='k_pants'?'#ff7ab8':'#ff8a35',sub:q.info.name+(st==='k_pants'?' LOST HIS SHORTS':' HIT THE FLOOR')}); emit('sfx',{n:'cheer',v:1.1}); emit('hype',{v:1}); crowdReact&&crowdReact(1,p.team); if(p.ctrl){ emitTo(p.ctrl,'feed',{t:'ANKLE BREAKER',v:50}); chal('ankles',1); chatAutoReact(p,'ankle'); } }
+    else { q.action={type:'stumble',t:0,T:0.85}; q.momLock={vx:dx*Math.max(2,ql),vz:dz*Math.max(2,ql),t:0.5}; emit('toast',{text:'ANKLES!',tc:G.teamDefs[p.team].c,sub:p.info.name}); emit('sfx',{n:'cheer',v:.8}); emit('hype',{v:.9}); if(p.ctrl){ emitTo(p.ctrl,'feed',{t:'SHOOK HIM',v:30}); chatAutoReact(p,'ankle'); } }
   } else if(commit>0.5&&!q.momLock){ q.momLock={vx:dx*Math.max(1.6,ql*0.8),vz:dz*Math.max(1.6,ql*0.8),t:0.28}; if(p.ctrl) emitTo(p.ctrl,'feed',{t:'BEAT HIM · GO',v:8}); }
 }
 function ankleCheckOld(p,base){
@@ -6516,7 +6532,10 @@ function crowdTick(dt){ if(!G.running||G.role==='attract') return; const C=G.cro
   else if(C.next<=0&&G.phase==='live'&&ball.owner&&ball.owner.team===1&&(late||diff<=6||chance(0.3))){ C.chant=4.2; C.next=rand(18,34); const L=['DE-FENSE!','LET\'S GO '+G.teamDefs[0].name+'!','DE-FENSE!','AIRBALL...']; feed(pick(L.slice(0,3)),0); }
   else if(C.next<=0) C.next=rand(8,14);
   crowdU.uHome.value=C.home; crowdU.uAway.value=C.away; crowdU.uChant.value=C.chant>0?Math.min(1,C.chant):0; }
-function startCine(kind,shooterGi,hz,vgi,ev){ if((settings.cine==='off'&&G.role==='local')||G.role==='attract') return; const sh=G.players[shooterGi]; if(!sh) return; if(G.cine&&G.cine.kind==='poster'&&kind==='dunk') return;
+function chatPick(list,random){ const a=Array.isArray(list)&&list.length?list:['NICE!']; return a[random?Math.floor(Math.random()*a.length):0]; }
+function chatFxSend(p,txt){ if(!p||!txt) return; if(!txt||txt.length>120) return; if(G.role==='guest'){ if(net.hostConn) safeSend(net.hostConn,{t:'gchat',m:txt}); } else if(G.role==='host') netBroadcast({t:'gchat',gi:p.gi,m:txt}); gcShow(p,txt); }
+function chatAutoReact(p,kind){ if(!p||!p.ctrl||!chatPrefs) return; const enabled=kind==='green'?chatPrefs.greenOn:chatPrefs.ankleOn; if(!enabled) return; const reaction=chatPick(chatPrefs[kind],chatPrefs.random); if(reaction) chatFxSend(p,reaction); if(chatPrefs.presetsOn){ const preset=chatPick(chatPrefs.presets,true); if(preset) chatFxSend(p,preset); } }
+function startCine(kind,shooterGi,hz,vgi,ev){ const sh=G.players[shooterGi]; if(!sh||G.role==='attract') return; if(settings.cine==='off'&&G.role==='local') return; if(G.cine&&G.cine.kind==='poster'&&kind==='dunk') return;
   const vic=vgi!=null?G.players[vgi]:null;
   const NV={shot:4,dunk:4,poster:2}[kind]||1; G.lastVar=G.lastVar||{}; let vr=(Math.random()*NV)|0; if(NV>1&&vr===G.lastVar[kind]) vr=(vr+1)%NV; if(kind==='shot') vr=2; if(kind==='dunk') vr=5; G.lastVar[kind]=vr; // the only 3-point cutscene kept: baseline corner on the arc, net-level swish, crane down onto the celly
   if(G.cine&&G.cine.dog) dogCleanup(G.cine);
@@ -6995,7 +7014,7 @@ function tlRows(){
       let act='';
       if(fid&&!isMe&&fid!==SAVE.fid){
         const sent=(SAVE.fout||[]).includes(fid);
-        if(isFriend(fid)) act=`<span class="tl-fr">FRIEND</span><button data-act="inv" data-id="${tlEsc(fid)}"${tlCanInvite()?'':' disabled'}>INVITE</button>`;
+        if(isFriend(fid)) act=`<span class="tl-fr">FRIEND</span>${invWaiting(fid)?'<span class="tl-fr">INVITED ✓</span>':`<button data-act="inv" data-id="${tlEsc(fid)}"${tlCanInvite()?'':' disabled'}>INVITE</button>`}`;
         else act=`<button data-act="add" data-id="${tlEsc(fid)}"${sent?' disabled':''}>${sent?'SENT':'ADD FRIEND'}</button>`;
       }
       h+=`<tr class="${isMe?'me':''}"><td class="nm">#${tlEsc(inf.num)} <b>${tlEsc(inf.name||'PLAYER')}</b>${human?'':' <small>CPU</small>'}</td><td><b>${tlOvr(inf)}</b></td><td style="color:${K?RANK_T[K.tier][1]:'inherit'}">${K?tlEsc(K.full):'CPU'}</td><td>${human?(inf.lvl||1):'—'}</td><td><b>${st.pts|0}</b></td><td>${st.reb|0}</td><td>${st.ast|0}</td><td>${st.stl|0}</td><td>${st.blk|0}</td><td>${st.fgm|0}/${st.fga|0}</td><td>${st.pf|0}</td><td>${act}</td></tr>`;
@@ -7012,12 +7031,7 @@ function tlUpdate(){
     tlRender();
   } else if(el.classList.contains('show')){ el.classList.remove('show'); el.innerHTML=''; tlLast=''; }
 }
-async function tlInvite(id){
-  if(!tlCanInvite()||!isFriend(id)){ toast('INVITES NEED YOUR OWN PARTY',{size:'sm'}); return; }
-  const ok=await ensureLeaderPeer();
-  if(!ok||!net.code){ toast('COULD NOT OPEN A PARTY',{size:'sm'}); return; }
-  frSend(id,{t:'inv',code:net.code},d=>toast(d?'PARTY INVITE SENT':'THEY SEEM TO BE OFFLINE',{size:'sm'}));
-}
+async function tlInvite(id){ if(!tlCanInvite()||!isFriend(id)){ toast('INVITES NEED YOUR OWN PARTY',{size:'sm'}); return; } inviteFriend(id); }
 {
   const tlEl=$('#tabList');
   tlEl.addEventListener('click',e=>{
@@ -7220,6 +7234,9 @@ function onConnData(conn,d){
   if(d.t==='i'&&cl&&G.role==='host'){ feedCtrl(cl.ctrl,{mx:clamp(+d.x||0,-1,1),mz:clamp(+d.z||0,-1,1),b:d.b|0,fy:typeof d.fy==='number'?d.fy:null,fp:+d.fp||0,pt:typeof d.pt==='number'?d.pt:-1},typeof d.rm==='number'?d.rm:null); return; }
   if(d.t==='hello'){ if(net.members.length>=4||G.running&&G.role!=='attract'){ safeSend(conn,{t:'full'}); setTimeout(()=>conn.close(),300); return; } net.members.push({conn,prof:sanitizeProf(d.prof)}); renderParty(); partyBroadcast(); sfx('ui'); return; }
   if(d.t==='lem'){ const id=String(d.id||''); if(id!=='__stop'&&!EMO_ALL[id]) return; if(net.leader){ const m=net.members.find(m=>m.conn===conn); if(!m) return; const k=m.prof.fid||m.prof.name; lemApply(k,id); for(const x of net.members) if(x!==m) safeSend(x.conn,{t:'lem',id,k}); } else lemApply(String(d.k||''),id); return; }
+  if(d.t==='gchat'){ const txt=String(d.m||'').replace(/[\u0000-\u001f]/g,' ').trim().slice(0,120); if(!txt) return;
+    if(G.role==='host'){ const c0=net.clients.find(c=>c.conn===conn); const p=c0&&c0.ctrl&&c0.ctrl.player; if(!p) return; const now=performance.now(); if(c0.gcT&&now-c0.gcT<600) return; c0.gcT=now; gcShow(p,txt); for(const c of net.clients) if(c.conn!==conn) safeSend(c.conn,{t:'gchat',gi:p.gi,m:txt}); return; }
+    if(G.role==='guest'&&net.hostConn===conn) gcShow(G.players.find(q=>q.gi===(d.gi|0)),txt); return; }
   if(d.t==='chat'){ const msg=String(d.m||'').slice(0,120); if(net.leader){ const m=net.members.find(m=>m.conn===conn); if(!m) return; const n=m.prof.name; chatPush(n,msg); for(const x of net.members) safeSend(x.conn,{t:'chat',n,m:msg}); } else chatPush(String(d.n||'?').slice(0,14),msg); if(!G.running||G.role==='attract') sfx('ui'); else toast(String(d.n||'PARTY')+': '+msg,{size:'sm'}); return; }
   if(d.t==='prof'){ const m=net.members.find(m=>m.conn===conn); if(m){ m.prof=sanitizeProf(d.prof); renderParty(); partyBroadcast(); } return; }
   if(d.t==='qjoin'||d.t==='qmember'){ queueIncoming(conn,d); return; }
@@ -7950,7 +7967,7 @@ function frData(conn,d){ if(!d||typeof d!=='object') return; const id=String(d.f
     if(!FR.reqs.some(r=>r.id===id)) FR.reqs.push({id,name,lvl:d.lvl|0}); safeSend(conn,{t:'ok'}); frNote(`<b>${name}</b> sent you a friend request`,[['ACCEPT',()=>frAccept(id)],['DECLINE',()=>frDecline(id)]]); sfx('call'); frRender(); return; }
   if(d.t==='facc'){ frAdd(id,name,d.lvl); safeSend(conn,{t:'ok'}); frNote(`<b>${name}</b> accepted your friend request`); return; }
   if(d.t==='fdel'){ SAVE.friends=SAVE.friends.filter(f=>f.id!==id); persist(); frRender(); return; }
-  if(d.t==='inv'){ const code=String(d.code||'').toUpperCase().slice(0,5); if(code.length!==5) return; safeSend(conn,{t:'ok'}); if(!isFriend(id)) return; FR.invites=FR.invites.filter(v=>v.id!==id); FR.invites.push({id,name,code,t:Date.now()});
+  if(d.t==='inv'){ const code=String(d.code||'').toUpperCase().slice(0,5); if(code.length!==5) return; const acc=isFriend(id); safeSend(conn,{t:'ok',accepted:acc}); if(!acc) return; FR.invites=FR.invites.filter(v=>v.id!==id); FR.invites.push({id,name,code,t:Date.now()});
     frNote(`<b>${name}</b> invited you to their party`,[['JOIN',()=>frJoinCode(code,id)],['LATER',()=>{}]],12000); sfx('call'); frRender(); return; }
   if(d.t==='joinme'){ safeSend(conn,{t:'joinok',...frMyState()}); return; } }
 function frAdd(id,name,lvl){ SAVE.fout=SAVE.fout.filter(x=>x!==id); FR.reqs=FR.reqs.filter(r=>r.id!==id); if(!isFriend(id)) SAVE.friends.push({id,name,lvl:lvl|0,added:Date.now()}); persist(); frRender(); setTimeout(()=>frPing(SAVE.friends.find(f=>f.id===id)),300); }
@@ -8061,7 +8078,20 @@ function frRefresh(){
 setInterval(()=>{ if(!G.running||G.role==='attract') frRefresh(); },30000);
 /* presence is server-side, so it still works when the P2P ping cannot get through */
 setInterval(()=>{ try{ presencePing(); setTimeout(()=>{ try{ presenceMerge(); }catch(e){} },1500); }catch(e){} },30000);
-async function frInvite(id){ sfx('uib'); const ok=await ensureLeaderPeer(); if(!ok||!net.code){ $('#frStat').textContent='Could not create a party.'; return; } frSend(id,{t:'inv',code:net.code},d=>{ $('#frStat').textContent=d?'Invite sent.':'They seem to be offline.'; }); renderParty(); }
+const INV_WAIT=60000;
+function invWaiting(id){ return !!(FR.sent&&FR.sent[id]&&Date.now()-FR.sent[id]<INV_WAIT); }
+function invNote(text,bad){ toast(text,{size:'sm',tc:bad?'#ff5d6c':'#3dffa8'}); const s=$('#frStat'); if(s) s.textContent=text; }
+async function inviteFriend(id){
+  const f=SAVE.friends.find(x=>x.id===id); const nm=(f&&f.name)||'FRIEND';
+  const ok=await ensureLeaderPeer(); if(!ok||!net.code){ invNote('COULD NOT OPEN A PARTY',true); return; }
+  FR.sent=FR.sent||{}; FR.sent[id]=Date.now(); invNote('INVITED '+nm,false); renderParty(); frRender(); setTimeout(()=>frRender(),INV_WAIT+200);
+  frSend(id,{t:'inv',code:net.code},d=>{
+    if(d&&d.t==='ok'&&d.accepted!==false){ invNote(nm+' GOT YOUR INVITE',false); return; }
+    delete FR.sent[id]; frRender();
+    invNote(d&&d.t==='ok'?nm+' ISN\'T TAKING INVITES FROM YOU':nm+' IS OFFLINE',true);
+  },8000);
+}
+async function frInvite(id){ sfx('uib'); return inviteFriend(id); }
 function frJoinCode(code,id){ if(G.running&&G.role!=='attract'){ toast('FINISH YOUR GAME FIRST',{size:'sm'}); return; } FR.invites=FR.invites.filter(v=>v.id!==id); showTab('play'); partyJoin(code); frToggle(false); frRender(); }
 function frJoin(id){ const s=FR.st[id]; if(s&&s.party) frJoinCode(s.party,id); }
 function frNote(html,btns,ms){ let box=$('#frNotes'); if(!box){ box=document.createElement('div'); box.id='frNotes'; document.body.appendChild(box); }
@@ -8078,11 +8108,11 @@ function frRender(){ frBadge(); if(!FR.open) return; const el=$('#frBody'); if(!
   if(FR.invites.length) h+=`<div class="lbl">PARTY INVITES</div>`+FR.invites.map(v=>`<div class="frr"><div class="fra">${esc(v.name)[0]||'?'}</div><div class="frm"><b>${esc(v.name)}</b><small>INVITED YOU · ${v.code}</small></div><button class="btn pri sm" data-joincode="${v.code}" data-id="${v.id}">JOIN</button></div>`).join('');
   if(FR.reqs.length) h+=`<div class="lbl">FRIEND REQUESTS</div>`+FR.reqs.map(r=>`<div class="frr"><div class="fra">${esc(r.name)[0]||'?'}</div><div class="frm"><b>${esc(r.name)}</b><small>LV ${r.lvl||1} · ${r.id}</small></div><button class="btn pri sm" data-acc="${r.id}">ACCEPT</button><button class="btn sm" data-dec="${r.id}">✕</button></div>`).join('');
   h+=`<div class="lbl">FRIENDS · ${fr.length}</div>`;
-  h+=fr.length?fr.map(f=>{ const s=st(f.id); const canInv=s.on&&!s.inGame, canJoin=s.on&&!s.inGame&&s.party&&s.party!==net.code; return `<div class="frr${s.on?' on':''}"><div class="fra">${esc(f.name)[0]||'?'}</div><div class="frm fr-prof" data-fprof="${esc(f.id)}"><b>${esc(f.name)}</b><small>${label(f)}</small></div>${canJoin?`<button class="btn sm" data-join="${f.id}">JOIN</button>`:''}${canInv?`<button class="btn pri sm" data-inv="${f.id}">INVITE</button>`:''}<button class="btn sm ghost" data-rm="${f.id}" title="Remove friend">✕</button></div>`; }).join(''):`<div class="fr-empty">No friends yet. Share your code or add theirs above.</div>`;
+  h+=fr.length?fr.map(f=>{ const s=st(f.id); const canInv=s.on&&!s.inGame, canJoin=s.on&&!s.inGame&&s.party&&s.party!==net.code; return `<div class="frr${s.on?' on':''}"><div class="fra">${esc(f.name)[0]||'?'}</div><div class="frm fr-prof" data-fprof="${esc(f.id)}"><b>${esc(f.name)}</b><small>${label(f)}</small></div>${canJoin?`<button class="btn sm" data-join="${f.id}">JOIN</button>`:''}${canInv?(invWaiting(f.id)?'<button class="btn sm" disabled>INVITED ✓</button>':`<button class="btn pri sm" data-inv="${f.id}">INVITE</button>`):''}<button class="btn sm ghost" data-rm="${f.id}" title="Remove friend">✕</button></div>`; }).join(''):`<div class="fr-empty">No friends yet. Share your code or add theirs above.</div>`;
   if(SAVE.fout.length) h+=`<div class="lbl">SENT</div>`+SAVE.fout.map(id=>`<div class="frr"><div class="fra">?</div><div class="frm"><b>${id}</b><small>WAITING FOR THEM TO ACCEPT</small></div><button class="btn sm ghost" data-cancel="${id}">✕</button></div>`).join('');
   frRecentAdd(partyList()); const rec=FR.recent.filter(r=>!isFriend(r.id)&&!SAVE.fout.includes(r.id));
   if(rec.length) h+=`<div class="lbl">RECENT PLAYERS</div>`+rec.map(r=>`<div class="frr"><div class="fra">${esc(r.name)[0]||'?'}</div><div class="frm fr-prof" data-fprof="${esc(r.id)}"><b>${esc(r.name)}</b><small>LV ${r.lvl||1}</small></div><button class="btn sm" data-addid="${r.id}">ADD</button></div>`).join('');
-  el.innerHTML=h; }
+  if(el.dataset.h!==h){ el.dataset.h=h; el.innerHTML=h; } }
 
 /* ---------- coin shop: opened from the coin counter in the top bar ----------
    Buy buttons are placeholders for now: they do nothing when pressed. */
@@ -8624,14 +8654,72 @@ const SET_DEF={
  GAMEPLAY:[['landmark','Ball landing marker','A ring on the floor where a loose ball or long rebound is going to come down',['on','off'],['ON','OFF']],['movesui','Controls panel','A small panel on the side showing the moves and keys you can use right now (offense or defense)',['on','off'],['ON','OFF']],['warmup','5v5 warmups','Free shootaround plus optional drills before tip-off (Enter to skip)',['on','off'],['ON','OFF']],['opener','Game opener','Shoot for ball in 1v1-3v3, jump ball in 5v5',['on','off'],['ON','OFF']],['mapvote','Map vote online','Everyone votes on 4 random maps before online games',['on','off'],['ON','OFF']],['funev','Fun events','Money balls and surprises',['on','off'],['ON','OFF']],['fullscreen','Fullscreen key lock','Goes fullscreen when you click in so Ctrl+W and other browser shortcuts cannot close the tab',['on','off'],['ON','OFF']],['meter','Shot meter','',['on','off'],['ON','OFF']],['feedback','Shot feedback','Release timing and coverage text',['on','off'],['ON','OFF']],['speed','Game speed','',['normal','fast'],['NORMAL','FAST']],['slowmo','Slow-mo dunks','',['on','off'],['ON','OFF']],['shake','Screen shake','',['on','off'],['ON','OFF']],['mitt','Make it, take it','Half court: the scoring team keeps the ball',['on','off'],['ON','OFF']],['fouls','Fouls & free throws','',['on','off'],['ON','OFF']],['stamina','Stamina','Sprinting tires players out',['on','off'],['ON','OFF']],['hints','Control hints','',['on','off'],['ON','OFF']],['tags','Name tags','',['on','off'],['ON','OFF']]],
  CAMERA:[['camera','Camera style','2K broadcast camera, or a 3rd person camera that sits behind your player',['2k','gta'],['2K','3RD PERSON']],['cine','Cutscenes','Threes, greens, dunks, posterizers, ankle breakers and celebrations (everyone online sees them)',['on','off'],['ON','OFF']]],
  AUDIO:[['master','Master volume','',[0,100,1,'%']],['sfx','Effects','',[0,100,1,'%']],['crowdvol','Crowd','',[0,100,1,'%']],['rumble','Controller vibration','',['on','off'],['ON','OFF']]],
+ CHAT:'chat',
  ACCOUNT:'account',
  PLAYBOOK:'designer',
  CONTROLS:'binds'
 };
 let setSec='GRAPHICS';
+const CHAT_PREF_KEY='nba4k_chat_preferences_v1';
+const CHAT_DEFAULTS={
+  presets:['Good game!','Nice shot!','My bad.','Let’s go!','Great pass!','That was clean.','Lock in!','You got this.'],
+  green:['GREEN!','TOO EASY.','CASH.','PERFECT RELEASE.','THAT’S MONEY.'],
+  ankle:['ANKLE BREAKER!','WHERE YOU GOING?','SIT DOWN.','COOKED.','TOO SHAKY.'],
+  presetsOn:false,greenOn:true,ankleOn:true,random:true
+};
+let chatPrefs=(()=>{try{return {...CHAT_DEFAULTS,...JSON.parse(localStorage.getItem(CHAT_PREF_KEY)||'{}')};}catch(e){return {...CHAT_DEFAULTS};}})();
+function saveChatPrefs(){ try{localStorage.setItem(CHAT_PREF_KEY,JSON.stringify(chatPrefs));}catch(e){} }
+function chatEsc(v){return String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function chatToggle(key,label,desc){
+  const on=!!chatPrefs[key];
+  return `<div class="chat-pref-row"><div class="chat-pref-copy"><b>${label}</b><span>${desc}</span></div><button type="button" class="chat-switch ${on?'active':''}" data-chatflag="${key}" aria-pressed="${on}"><span></span></button></div>`;
+}
+function chatMessageGroup(key,title,desc){
+  const items=Array.isArray(chatPrefs[key])?chatPrefs[key]:[];
+  return `<section class="chat-pref-group"><div class="chat-group-head"><div><b>${title}</b><span>${desc}</span></div><button type="button" class="chat-add-btn" data-chat-add="${key}"><i>＋</i> ADD CHAT</button></div><div class="chat-message-list">${items.map((msg,i)=>`<div class="chat-message-item"><span class="chat-message-index">${String(i+1).padStart(2,'0')}</span><input maxlength="90" value="${chatEsc(msg)}" placeholder="Type a chat message…" data-chat-list="${key}" data-chat-index="${i}"><button type="button" class="chat-remove-btn" data-chat-remove="${key}" data-chat-index="${i}" aria-label="Remove message">×</button></div>`).join('')||'<div class="chat-empty">No messages yet. Add one to build your list.</div>'}</div><div class="chat-count">${items.length} / 20 MESSAGES</div></section>`;
+}
+function renderChatSettings(){
+  const enabledReactions=chatPrefs.greenOn||chatPrefs.ankleOn;
+  const category=(key,title,desc,enabled)=>{
+    const items=Array.isArray(chatPrefs[key])?chatPrefs[key]:[];
+    return `<section class="chat-category ${enabled?'is-enabled':''}">
+      <div class="chat-category-top">
+        <div class="chat-category-info"><div class="chat-category-title">${title}</div><div class="chat-category-desc">${desc}</div></div>
+        <button type="button" class="chat-switch ${enabled?'active':''}" data-chatflag="${key==='presets'?'presetsOn':key==='green'?'greenOn':'ankleOn'}" aria-pressed="${enabled}" aria-label="${enabled?'Disable':'Enable'} ${title}"><span></span></button>
+      </div>
+      ${enabled?`<div class="chat-editor">
+        <div class="chat-editor-heading"><span>YOUR MESSAGES</span><span>${items.length} of 20</span></div>
+        <div class="chat-message-list">${items.map((msg,i)=>`<div class="chat-message-item"><span class="chat-message-index">${i+1}</span><input maxlength="90" value="${chatEsc(msg)}" placeholder="Write a short message…" data-chat-list="${key}" data-chat-index="${i}"><button type="button" class="chat-remove-btn" data-chat-remove="${key}" data-chat-index="${i}" aria-label="Remove message" title="Remove message">×</button></div>`).join('')||'<div class="chat-empty">Your list is empty. Add a message to get started.</div>'}</div>
+        <div class="chat-editor-bottom"><button type="button" class="chat-add-btn" data-chat-add="${key}" ${items.length>=20?'disabled':''}><span>＋</span> Add message</button><span class="chat-limit">Up to 20 messages · 90 characters each</span></div>
+      </div>`:''}
+    </section>`;
+  };
+  $('#setBody').innerHTML=`<style>
+  .chat-settings{display:grid;gap:12px;padding:2px 0 10px;max-width:780px}
+  .chat-intro{padding:4px 2px 8px}.chat-intro h3{font-size:17px;letter-spacing:-.025em;margin:0 0 5px;font-weight:850}.chat-intro p{font-size:12px;line-height:1.55;color:var(--muted,#9299a8);margin:0;max-width:570px}
+  .chat-key-hint{display:inline-flex;align-items:center;gap:7px;margin-top:10px;color:var(--muted,#9299a8);font-size:11px}.chat-key-hint kbd{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:23px;padding:0 7px;border:1px solid var(--bd);border-radius:6px;background:var(--s2);color:var(--txt,#fff);font:800 12px var(--body);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+  .chat-category{overflow:hidden;border:1px solid var(--bd);border-radius:14px;background:var(--s1,rgba(255,255,255,.025))}
+  .chat-category-top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 16px}.chat-category-info{min-width:0}.chat-category-title{font-size:13px;font-weight:850;letter-spacing:.005em}.chat-category-desc{font-size:11px;line-height:1.45;color:var(--muted,#9299a8);margin-top:4px;max-width:570px}
+  .chat-switch{width:46px;height:27px;flex:0 0 46px;border:1px solid rgba(255,255,255,.16);border-radius:99px;background:rgba(255,255,255,.13);padding:3px;cursor:pointer;transition:background .18s,border-color .18s;display:flex;align-items:center}.chat-switch span{width:19px;height:19px;border-radius:50%;background:#fff;box-shadow:0 1px 5px #0008;transform:translateX(0);transition:transform .18s}.chat-switch.active{background:#35c878;border-color:#35c878}.chat-switch.active span{transform:translateX(19px)}
+  .chat-editor{border-top:1px solid var(--bd);padding:13px 16px 14px}.chat-editor-heading{display:flex;align-items:center;justify-content:space-between;color:var(--muted,#9299a8);font-size:9px;font-weight:850;letter-spacing:.11em;margin-bottom:9px}.chat-message-list{display:grid;gap:7px}.chat-message-item{display:flex;align-items:center;gap:9px;min-width:0}.chat-message-index{display:flex;align-items:center;justify-content:center;width:22px;height:22px;flex:0 0 22px;border-radius:7px;background:var(--s2);color:var(--muted,#9299a8);font-size:10px;font-weight:800}.chat-message-item input{min-width:0;flex:1;height:38px;border:1px solid var(--bd);border-radius:9px;background:var(--s2);color:var(--txt,#fff);padding:0 11px;font:600 12px var(--body);outline:none}.chat-message-item input:focus{border-color:rgba(53,200,120,.65);box-shadow:0 0 0 2px rgba(53,200,120,.1)}
+  .chat-remove-btn{width:34px;height:34px;border:1px solid var(--bd);border-radius:9px;background:transparent;color:var(--muted,#9299a8);font-size:20px;line-height:1;cursor:pointer}.chat-remove-btn:hover{background:rgba(255,80,80,.12);border-color:rgba(255,80,80,.4);color:#ff7777}.chat-empty{padding:14px;text-align:center;border:1px dashed var(--bd);border-radius:9px;color:var(--muted,#9299a8);font-size:11px}
+  .chat-editor-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}.chat-add-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--bd);background:var(--s2);color:var(--txt,#fff);border-radius:9px;padding:8px 11px;font:750 11px var(--body);cursor:pointer}.chat-add-btn span{font-size:16px;line-height:10px;color:#53d58b}.chat-add-btn:hover{border-color:rgba(53,200,120,.5)}.chat-add-btn:disabled{opacity:.4;cursor:not-allowed}.chat-limit{font-size:10px;color:var(--muted,#9299a8)}
+  .chat-extra{padding:13px 15px;border:1px solid var(--bd);border-radius:13px;background:var(--s1,rgba(255,255,255,.025))}.chat-extra-title{font-size:12px;font-weight:850}.chat-extra-desc{font-size:10px;color:var(--muted,#9299a8);margin-top:3px;line-height:1.45}.chat-choice{display:flex;gap:7px;margin-top:11px}.chat-choice button{border:1px solid var(--bd);background:var(--s2);color:var(--muted,#9299a8);border-radius:8px;padding:7px 11px;font:800 10px var(--body);cursor:pointer}.chat-choice button.selected{border-color:rgba(53,200,120,.55);background:rgba(53,200,120,.12);color:#6cdda0}
+  .chat-footer-note{font-size:10px;line-height:1.5;color:var(--muted,#9299a8);padding:0 2px}
+  @media(max-width:560px){.chat-category-top{padding:13px}.chat-editor{padding:11px 13px}.chat-editor-bottom{align-items:flex-start;flex-direction:column}.chat-limit{padding-left:2px}}
+  </style><div class="chat-settings">
+    <div class="chat-intro"><h3>Chat settings</h3><p>Choose which messages appear during games. Turn on a category to edit its messages. Everything saves automatically.</p><div class="chat-key-hint"><kbd>/</kbd> Opens your quick chat messages</div></div>
+    ${category('presets','Quick chat messages','Automatically sends a random saved message when a green or ankle-breaker reaction happens.',!!chatPrefs.presetsOn)}
+    ${category('green','Green shot reactions','Automatically sends a random reaction immediately on every perfect release, even if the shot misses.',!!chatPrefs.greenOn)}
+    ${category('ankle','Ankle-breaker reactions','Automatically sends a random reaction immediately when you break a defender’s ankles.',!!chatPrefs.ankleOn)}
+    ${enabledReactions?`<div class="chat-extra"><div class="chat-extra-title">Message order</div><div class="chat-extra-desc">Choose how the game picks a reaction from your enabled lists.</div><div class="chat-choice"><button type="button" data-chat-random="1" class="${chatPrefs.random?'selected':''}">Random order</button><button type="button" data-chat-random="0" class="${!chatPrefs.random?'selected':''}">Always use first</button></div></div>`:''}
+    <div class="chat-footer-note">Your chat setup is saved on this device. Each message can be up to 90 characters, with up to 20 messages in each category.</div>
+  </div>`;
+}
 function renderSettings(){
   $('#setNav').innerHTML='<div class="lbl">SETTINGS</div>'+Object.keys(SET_DEF).map(k=>`<button class="cat${k===setSec?' on':''}" data-s="${k}"><span><b>${k}</b></span></button>`).join('');
   const d=SET_DEF[setSec]; let h='';
+  if(d==='chat'){ renderChatSettings(); return; }
   if(d==='designer'){ renderDesigner(); return; }
   if(d==='account'){ renderAccount(); return; }
   if(d==='binds'){ h=ACTIONS.map(([k,n])=>`<div class="srow"><div class="l"><b>${n}</b></div><div class="c" style="justify-content:flex-end"><button class="kb${rebinding===k?' wait':''}" data-bind="${k}">${rebinding===k?'PRESS A KEY':keyName(settings.binds[k])}</button></div></div>`).join('')+
@@ -8650,7 +8738,17 @@ function applySetting(k){ saveSettings();
   if(k==='camera'){ if(settings.camera==='2k'&&document.pointerLockElement) document.exitPointerLock(); setText($('#camLbl'),camLabel()); }
 }
 $('#setNav').addEventListener('click',e=>{ const b=e.target.closest('.cat'); if(!b) return; setSec=b.dataset.s; sfx('ui'); renderSettings(); });
-$('#setBody').addEventListener('click',e=>{ const kb=e.target.closest('[data-bind]'); if(kb){ rebinding=kb.dataset.bind; renderSettings(); return; } const b=e.target.closest('.seg button'); if(!b) return; const k=b.parentElement.dataset.k; settings[k]=b.dataset.v; sfx('ui'); applySetting(k); renderSettings(); });
+$('#setBody').addEventListener('click',e=>{
+  const toggle=e.target.closest('[data-chatflag]');
+  if(toggle){ const key=toggle.dataset.chatflag; chatPrefs[key]=!chatPrefs[key]; saveChatPrefs(); renderChatSettings(); return; }
+  const add=e.target.closest('[data-chat-add]');
+  if(add){ const key=add.dataset.chatAdd; if(chatPrefs[key].length<20){ chatPrefs[key].push(''); saveChatPrefs(); renderChatSettings(); const inputs=Array.from($('#setBody').querySelectorAll('input[data-chat-list]')).filter(x=>x.dataset.chatList===key); const last=inputs[inputs.length-1]; if(last){last.focus();last.setSelectionRange(last.value.length,last.value.length);} } return; }
+  const remove=e.target.closest('[data-chat-remove]');
+  if(remove){ const key=remove.dataset.chatRemove; chatPrefs[key].splice(+remove.dataset.chatIndex,1); saveChatPrefs(); renderChatSettings(); return; }
+  const random=e.target.closest('[data-chat-random]');
+  if(random){ chatPrefs.random=random.dataset.chatRandom==='1'; saveChatPrefs(); renderChatSettings(); return; }
+  const kb=e.target.closest('[data-bind]'); if(kb){ rebinding=kb.dataset.bind; renderSettings(); return; } const b=e.target.closest('.seg button'); if(!b) return; const k=b.parentElement.dataset.k; settings[k]=b.dataset.v; sfx('ui'); applySetting(k); renderSettings(); });
+$('#setBody').addEventListener('input',e=>{ const inp=e.target.closest('input[data-chat-list]'); if(!inp) return; const key=inp.dataset.chatList, idx=+inp.dataset.chatIndex; chatPrefs[key][idx]=inp.value.slice(0,90); saveChatPrefs(); const count=inp.closest('.chat-pref-group')?.querySelector('.chat-count'); if(count) count.textContent=chatPrefs[key].length+' / 20 MESSAGES'; });
 $('#setBody').addEventListener('input',e=>{ const k=e.target.dataset.k; if(!k) return; settings[k]=+e.target.value; e.target.nextElementSibling.textContent=settings[k]+(SET_DEF[setSec].find(x=>x[0]===k)[3][3]); applySetting(k); });
 /* ===================== ACCOUNT · TOP 100 LEADERBOARD (Supabase) ===================== */
 let ACCT_BOARD=[], boardT=0;
@@ -9695,6 +9793,35 @@ $('#btnStudio').addEventListener('click',openAnimator);
 /* ================= boot ================= */
 syncCustomPlays(); settings.plays=settings.plays.map(id=>(['pnr','iso','horns'].includes(id)||PLAYS[id]?.custom)?id:'pnr'); saveSettings(); QP=qualityPreset(); applyQuality(); FX.setScale();
 setupTouch(); try{ buildFriendsUI(); }catch(e){ console.error('friends',e); } renderTop(); renderParty();
+/* ===== in-game chat: press / to type, a short bubble appears over the player ===== */
+const GC={open:false,last:0,bub:[]};
+function gcLive(){ return !!(G.running&&G.role!=='attract'&&G.phase!=='over'); }
+function gcOpen(){
+  if(gcLive()){ if(GC.open) return; GC.open=true; if(document.pointerLockElement){ tlUnlock=true; try{ document.exitPointerLock(); }catch(e){} } keys.clear(); $('#gcIn').value=''; $('#gChat').classList.add('show'); setTimeout(()=>$('#gcIn').focus(),0); return; }
+  if(curTab!=='play') return; $('#pChat').classList.add('on'); setTimeout(()=>$('#pChatIn').focus(),0);
+}
+function gcClose(){ if(!GC.open) return; GC.open=false; $('#gChat').classList.remove('show'); $('#gcIn').blur(); }
+function gcShow(p,txt){ if(!p||!G.running||!txt) return; const mine=GC.bub.filter(x=>x.p===p); while(mine.length>=4){ const old=mine.shift(); old.el.remove(); GC.bub.splice(GC.bub.indexOf(old),1); }
+  const el=document.createElement('div'); el.className='gc-b'; el.textContent=txt; $('#gcBubbles').appendChild(el); GC.bub.push({p,el,t:performance.now(),out:false}); requestAnimationFrame(()=>el.classList.add('in')); }
+function gcSend(){
+  const i=$('#gcIn'); const m=String(i.value||'').replace(/[\u0000-\u001f]/g,' ').trim().slice(0,120); i.value=''; gcClose(); if(!m) return;
+  const now=performance.now(); if(now-GC.last<600){ toast('SLOW DOWN',{size:'sm'}); return; } GC.last=now;
+  const me=myPlayer(); if(!me) return;
+  if(G.role==='guest'){ if(net.hostConn) safeSend(net.hostConn,{t:'gchat',m}); } else if(G.role==='host') netBroadcast({t:'gchat',gi:me.gi,m});
+  gcShow(me,m);
+}
+function gcLoop(){ requestAnimationFrame(gcLoop); if(GC.open&&!gcLive()) gcClose(); if(!GC.bub.length) return; const now=performance.now();
+  for(let i=GC.bub.length-1;i>=0;i--){ const b=GC.bub[i], age=now-b.t; if(age>4300||!G.players.includes(b.p)){ b.el.remove(); GC.bub.splice(i,1); } else if(age>3500&&!b.out){ b.out=true; b.el.classList.add('out'); } }
+  const groups=new Map(); for(const b of GC.bub){ if(!groups.has(b.p)) groups.set(b.p,[]); groups.get(b.p).push(b); }
+  for(const [p,list] of groups){ const [x,y,vis]=project(p.x,p.y+2.7*(p.sc||1),p.z); let acc=0;
+    for(let k=list.length-1;k>=0;k--){ const b=list[k]; b.el.style.left=x+'px'; b.el.style.top=(y-acc)+'px'; b.el.style.display=vis?'':'none'; acc+=b.el.offsetHeight+6; } } }
+requestAnimationFrame(gcLoop);
+addEventListener('keydown',e=>{ if(e.key==='/'&&!e.repeat&&!GC.open&&!(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))){ e.preventDefault(); gcOpen(); } });
+$('#gcIn').addEventListener('keydown',e=>{ e.stopPropagation(); if(e.key==='Enter'){ e.preventDefault(); gcSend(); } else if(e.key==='Escape'){ e.preventDefault(); gcClose(); } });
+$('#gcIn').addEventListener('keyup',e=>e.stopPropagation());
+$('#gcSend').addEventListener('click',()=>gcSend());
+['pointerdown','pointerup','mousedown','mouseup','click'].forEach(t=>$('#gChat').addEventListener(t,e=>e.stopPropagation()));
+addEventListener('pointerdown',e=>{ if(GC.open&&!(e.target&&e.target.closest&&e.target.closest('#gChat'))){ gcClose(); e.stopPropagation(); e.preventDefault(); } },true);
 $('#pChatIn').addEventListener('keydown',e=>{ e.stopPropagation(); if(e.key==='Enter'){ chatSend(e.target.value); e.target.value=''; } });
 setTimeout(()=>{ try{ frStart(); }catch(e){} },1800); try{ navGroup(); }catch(e){} setTimeout(()=>{ try{ nameBoot(); }catch(e){} },2500); setTimeout(()=>{ try{ refreshBoard(); }catch(e){} },2600);
 await Promise.race([document.fonts?document.fonts.ready:Promise.resolve(),new Promise(r=>setTimeout(r,1800))]);
@@ -9750,5 +9877,7 @@ window.addEventListener('beforeunload',()=>{ try{ partyLeave(true); }catch(e){} 
 })();
 </script>
 
+<div id="gChat"><div class="gc-bar"><input id="gcIn" maxlength="120" placeholder="Type a message · Enter to send" autocomplete="off" spellcheck="false"><button id="gcSend" type="button" title="Send (Enter)"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></div></div>
+<div id="gcBubbles"></div>
 </body>
 </html>

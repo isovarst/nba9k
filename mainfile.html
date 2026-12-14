@@ -1271,6 +1271,77 @@ button,.btn{touch-action:manipulation}
 }
 </style>
 <link rel="preload" as="image" href="https://raw.githubusercontent.com/isovarst/nba9k/main/NBA4K%20Crown%20Basketball%20Logo.png">
+
+<style id="nba4k-mobile-global-ui">
+/* All-screen mobile layout. Every override is gated by the mobile device class. */
+@media (hover:none) and (pointer:coarse){
+ body.mobile{--mobile-gutter:10px;--mobile-top:58px}
+ body.mobile .scr{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;padding:calc(10px + env(safe-area-inset-top)) var(--mobile-gutter) calc(18px + env(safe-area-inset-bottom))}
+ body.mobile .scr .card,body.mobile .scr .panel,body.mobile .scr [class*="Card"]{max-width:100%;min-width:0}
+ body.mobile .tab{top:var(--mobile-top);left:0;right:0;bottom:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;padding:10px var(--mobile-gutter) calc(18px + env(safe-area-inset-bottom))}
+ body.mobile #top{left:0;right:0;top:0;z-index:50;padding-left:calc(10px + env(safe-area-inset-left));padding-right:calc(10px + env(safe-area-inset-right));overflow:hidden}
+ body.mobile #top .wm{flex:0 0 auto;width:auto;max-width:25vw;height:auto}
+ body.mobile #top .wm .brand-img{width:auto!important;height:34px!important;max-width:25vw;object-fit:contain}
+ body.mobile .tabs{min-width:0;flex:1 1 auto;gap:clamp(4px,1.5vw,10px)}
+ body.mobile .tabs button{flex:0 0 auto;white-space:nowrap}
+ body.mobile .tright{flex:0 0 auto;gap:5px;min-width:0}
+ body.mobile .pill{height:32px;padding:0 8px;font-size:13px}
+ body.mobile #party{display:none!important}
+ body.mobile #playCard{position:relative;inset:auto;width:100%;max-width:560px;max-height:none;overflow:visible;margin:0 auto;padding:12px}
+ body.mobile #tab-play{overflow-y:auto;padding:8px 0 calc(24px + env(safe-area-inset-bottom))}
+ body.mobile #tab-play #playCard{margin:8px auto}
+ body.mobile #tab-player #mpCard,body.mobile #pbCard{position:relative;inset:auto;width:100%;max-width:680px;max-height:none;overflow:visible;margin:8px auto}
+ body.mobile #tab-locker{overflow-y:auto}
+ body.mobile #tab-locker .card,body.mobile #tab-locker [class*="card"],body.mobile #lockCats,body.mobile #lockGrid,body.mobile #lockHint{max-width:100%;min-width:0}
+ body.mobile #tab-settings{overflow:hidden;padding:0}
+ body.mobile #tab-settings #setNav{position:absolute;left:8px;top:calc(8px + env(safe-area-inset-top));bottom:calc(8px + env(safe-area-inset-bottom));width:clamp(105px,29vw,150px);overflow-y:auto}
+ body.mobile #tab-settings #setBody{position:absolute;left:calc(clamp(105px,29vw,150px) + 16px);right:8px;top:calc(8px + env(safe-area-inset-top));bottom:calc(8px + env(safe-area-inset-bottom));width:auto;max-width:none;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+ body.mobile #tab-settings .srow{min-width:0;max-width:100%;flex-wrap:wrap}
+ body.mobile #tab-settings .srow .l{min-width:0;max-width:100%}
+ body.mobile #tab-settings .srow .c{min-width:0;max-width:100%;flex-wrap:wrap}
+ body.mobile #tab-settings input,body.mobile #tab-settings select,body.mobile #tab-settings textarea{max-width:100%}
+ body.mobile #friends{width:min(94vw,400px);padding:calc(14px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom))}
+ body.mobile #queue,body.mobile #rankBox,body.mobile #rkLadder,body.mobile #rkAnim,body.mobile #over,body.mobile #pause{max-width:100vw}
+ body.mobile #pause .pwrap{width:min(94vw,560px);max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;flex-direction:column;gap:10px}
+ body.mobile #pause .pv{width:100%;max-width:100%}
+ body.mobile #over .ov{width:min(94vw,620px);max-height:calc(100dvh - 24px);overflow:auto}
+ body.mobile #win .w-title{left:4vw;top:5vh;transform:none;max-width:90vw}
+ body.mobile #win .w-panel{left:3vw;right:3vw;top:auto;bottom:calc(3vh + env(safe-area-inset-bottom));width:auto;max-height:58dvh;overflow:auto;transform:translateY(20px);padding:14px}
+ body.mobile #win.in .w-panel{animation:wPanelM .7s ease 1.25s forwards}
+ body.mobile .rkl{width:94vw;max-height:88dvh;overflow:auto;padding:14px}
+ body.mobile #animator.show{overflow:auto}
+ body.mobile #animator .an-bar{height:auto;min-height:48px;flex-wrap:wrap;padding:6px;gap:5px}
+ body.mobile #animator .an-view{left:0;right:0;top:100px;bottom:220px}
+ body.mobile #animator .an-props{display:none}
+ body.mobile #animator .an-dock{height:220px}
+ body.mobile #animator #anName{width:110px;max-width:28vw}
+ body.mobile .an-help{left:8px;right:8px;top:106px;width:auto;max-height:40dvh}
+ body.mobile #frNotes{right:8px;bottom:calc(8px + env(safe-area-inset-bottom));width:min(92vw,340px)}
+ body.mobile .btn{max-width:100%;white-space:normal}
+ body.mobile .seg,body.mobile .pc-opt{min-width:0;max-width:100%}
+ body.mobile .pc-modes,body.mobile .modes{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.mobile .pc-types{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.mobile .pc-match{grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr)}
+ body.mobile .pc-courts,body.mobile .courts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.mobile .rk-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.mobile .fr-add{flex-wrap:wrap}
+ body.mobile .fr-add input{min-width:0;width:100%}
+ body.mobile .scr .btn,body.mobile .scr button{min-height:44px}
+}
+@media (hover:none) and (pointer:coarse) and (orientation:landscape){
+ body.mobile{--mobile-top:48px}
+ body.mobile #top{height:48px}
+ body.mobile #tab-settings #setNav,body.mobile #tab-settings #setBody{top:6px;bottom:6px}
+ body.mobile #win .w-panel{max-height:48dvh}
+ body.mobile #animator .an-view{top:90px;bottom:180px}
+ body.mobile #animator .an-dock{height:180px}
+}
+@media (hover:none) and (pointer:coarse) and (orientation:portrait){
+ body.mobile #tab-play .pc-modes{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.mobile #tab-play .pc-types{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.mobile #tab-play .pc-courts{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
 </head>
 <body>
 <canvas id="game"></canvas>
@@ -7125,10 +7196,10 @@ function readDevices(){
 function setupTouch(){
   const syncViewport=()=>{const vv=window.visualViewport;const w=vv?vv.width:window.innerWidth;const h=vv?vv.height:window.innerHeight;document.documentElement.style.setProperty('--app-vw',Math.max(1,w)+'px');document.documentElement.style.setProperty('--app-vh',Math.max(1,h)+'px');};
   syncViewport();addEventListener('resize',syncViewport,{passive:true});addEventListener('orientationchange',()=>requestAnimationFrame(syncViewport),{passive:true});if(window.visualViewport){visualViewport.addEventListener('resize',syncViewport,{passive:true});visualViewport.addEventListener('scroll',syncViewport,{passive:true});}document.addEventListener('fullscreenchange',()=>requestAnimationFrame(syncViewport));
-  const mobile=()=>window.matchMedia('(hover:none) and (pointer:coarse)').matches||window.matchMedia('(max-width:820px)').matches||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
-  const applyDevice=()=>{const on=mobile();document.body.classList.toggle('mobile',on);if(on)document.body.classList.add('touch');};
+  const mobile=()=>/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||window.matchMedia('(hover:none) and (pointer:coarse)').matches;
+  const applyDevice=()=>{const on=mobile();document.body.classList.toggle('mobile',on);if(on)document.body.classList.add('touch');else document.body.classList.remove('touch');};
   applyDevice();addEventListener('resize',applyDevice,{passive:true});addEventListener('orientationchange',()=>setTimeout(applyDevice,120),{passive:true});
-  addEventListener('touchstart',()=>document.body.classList.add('touch','mobile'),{passive:true,once:true});
+  addEventListener('touchstart',()=>document.body.classList.add('touch'),{passive:true,once:true});
   const zone=$('#stickZone'),stick=$('#stick'),knob=$('#knob');let sid=null,sx=0,sy=0;
   zone.addEventListener('pointerdown',e=>{if(!document.body.classList.contains('mobile')||sid!==null)return;e.preventDefault();sid=e.pointerId;sx=e.clientX;sy=e.clientY;stick.style.left=(sx-58)+'px';stick.style.top=(sy-58)+'px';stick.style.bottom='auto';try{zone.setPointerCapture(sid);}catch(_){}});
   zone.addEventListener('pointermove',e=>{if(e.pointerId!==sid)return;let dx=(e.clientX-sx)/50,dy=(e.clientY-sy)/50;const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m;}touchState.mx=dx;touchState.my=-dy;knob.style.transform=`translate(${dx*34}px,${dy*34}px)`;});
@@ -8759,8 +8830,8 @@ function renderChatSettings(){
   @media(max-width:560px){.chat-category-top{padding:13px}.chat-editor{padding:11px 13px}.chat-editor-bottom{align-items:flex-start;flex-direction:column}.chat-limit{padding-left:2px}}
   
 /* NBA4K MOBILE SUPPORT UPDATE */
-@media (hover:none) and (pointer:coarse), (max-width:820px){
- html,body{width:100%;height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+@media (hover:none) and (pointer:coarse){
+ html:has(body.mobile),body.mobile{width:100%;height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
  body.mobile #top{height:58px;padding:0 12px;gap:10px} body.mobile #top .wm{font-size:22px;white-space:nowrap}
  body.mobile .tabs{gap:7px;overflow-x:auto;overflow-y:hidden;max-width:100%;scrollbar-width:none;white-space:nowrap} body.mobile .tabs::-webkit-scrollbar{display:none}
  body.mobile .tabs button{font-size:12px;padding:9px 10px;flex:0 0 auto} body.mobile #party{display:none!important}

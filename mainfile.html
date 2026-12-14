@@ -1227,6 +1227,48 @@ body.emopen .ntag,body.emopen .edgeInd{display:none!important}
 .gc-b::after{content:'';position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fff}
 .gc-b.in{opacity:1}
 .gc-b.out{opacity:0}
+
+/* NBA4K RESPONSIVE VIEWPORT / WINDOWED UI FIX */
+:root{--app-vh:100dvh;--app-vw:100vw;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
+html,body{min-width:0;min-height:0}
+.scr{height:var(--app-vh);max-height:var(--app-vh)}
+#tab-settings{height:var(--app-vh);min-height:0;overflow:hidden}
+#tab-settings #setNav{max-height:calc(var(--app-vh) - 112px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#tab-settings #setBody{max-height:calc(var(--app-vh) - 112px);min-height:0;overscroll-behavior:contain;scrollbar-width:thin}
+#tab-settings #setNav,#tab-settings #setBody{scrollbar-gutter:stable}
+button,.btn{touch-action:manipulation}
+@media(max-width:1100px),(max-height:760px){
+ #top{gap:clamp(8px,1.5vw,20px);padding-left:clamp(10px,2vw,24px);padding-right:clamp(10px,2vw,24px)}
+ #top .wm{flex-basis:clamp(110px,15vw,170px);width:clamp(110px,15vw,170px)}
+ #top .wm .brand-img{width:100%!important;height:100%!important;object-fit:contain}
+ #tab-settings #setNav{left:clamp(10px,2vw,24px);width:clamp(130px,19vw,210px);top:clamp(10px,2vh,16px);bottom:calc(12px + var(--safe-b));padding:12px}
+ #tab-settings #setBody{left:calc(clamp(130px,19vw,210px) + clamp(24px,4vw,42px));right:clamp(10px,2vw,24px);width:auto;max-width:none;top:clamp(10px,2vh,16px);bottom:calc(12px + var(--safe-b));padding:clamp(10px,1.6vw,18px)}
+ #tab-settings .srow{gap:10px;padding:10px 0}
+ #tab-settings .srow .c{width:min(42%,260px);flex:0 1 260px}
+ #tab-settings .srow .l{min-width:0}
+}
+@media(max-width:760px){
+ #tab-settings #setNav{left:8px;width:clamp(112px,29vw,145px);top:calc(58px + var(--safe-t));bottom:calc(8px + var(--safe-b));padding:8px}
+ #tab-settings #setBody{left:calc(clamp(112px,29vw,145px) + 16px);right:8px;top:calc(58px + var(--safe-t));bottom:calc(8px + var(--safe-b));padding:10px}
+ #tab-settings .srow{align-items:flex-start;flex-direction:column;gap:7px}
+ #tab-settings .srow .c{width:100%;max-width:none;flex:0 0 auto;flex-wrap:wrap}
+ #tab-settings .srow .c>*{max-width:100%}
+ #tab-settings .chat-category-top{align-items:flex-start}
+ #tab-settings .chat-category-desc{overflow-wrap:anywhere}
+ #setClose{right:8px;top:8px;z-index:4}
+}
+@media(max-height:620px){
+ #tab-settings #setNav,#tab-settings #setBody{top:8px;bottom:8px;max-height:calc(var(--app-vh) - 16px)}
+ #tab-settings #setNav{padding:8px}
+ #tab-settings #setBody{padding:10px}
+ #tab-settings .srow{padding:7px 0}
+ #pause .pwrap{max-height:calc(var(--app-vh) - 16px);overflow-y:auto}
+ #over .ov{max-height:calc(var(--app-vh) - 16px);overflow-y:auto}
+}
+@media(max-width:760px) and (max-height:620px){
+ #tab-settings #setNav{top:8px;bottom:8px}
+ #tab-settings #setBody{top:8px;bottom:8px}
+}
 </style>
 <link rel="preload" as="image" href="https://raw.githubusercontent.com/isovarst/nba9k/main/NBA4K%20Crown%20Basketball%20Logo.png">
 </head>
@@ -1408,8 +1450,11 @@ body.emopen .ntag,body.emopen .edgeInd{display:none!important}
   <div id="stick"><div id="knob"></div></div>
   <div id="tbtns">
     <button class="tb" data-b="8">SPIN</button><button class="tb" data-b="16">STEP</button><button class="tb" data-b="512">OOP</button>
-    <button class="tb" data-b="4">MOVE</button><button class="tb" data-b="256">FAKE</button><button class="tb" data-b="2">PASS</button>
+    <button class="tb" data-b="4">STEAL</button><button class="tb" data-b="256">FAKE</button><button class="tb" data-b="2">PASS</button>
     <button class="tb big" data-b="1">SHOOT</button><button class="tb" data-b="32">SPRINT</button>
+    <button class="tb" data-b="64">BTB</button><button class="tb" data-b="128">HESI</button><button class="tb" data-b="2048">HANDS</button>
+    <button class="tb" data-b="16384">JUMP</button><button class="tb" data-b="4096">SCREEN</button><button class="tb" data-b="1024">EMOTE</button>
+    <button class="tb wide" data-b="32768">PLAYS / DUNK</button>
   </div>
 </div>
 
@@ -7078,16 +7123,22 @@ function readDevices(){
   return {mx:wx,mz:wz,b,fy:fpActive()?fp.yaw:null,fp:fp.pitch,pt:PS.sel};
 }
 function setupTouch(){
-  addEventListener('touchstart',()=>document.body.classList.add('touch'),{passive:true,once:true});
-  const zone=$('#stickZone'), stick=$('#stick'), knob=$('#knob'); let sid=null, sx=0, sy=0;
-  zone.addEventListener('pointerdown',e=>{ sid=e.pointerId; sx=e.clientX; sy=e.clientY; stick.style.left=(sx-62)+'px'; stick.style.top=(sy-62)+'px'; stick.style.bottom='auto'; zone.setPointerCapture(sid); });
-  zone.addEventListener('pointermove',e=>{ if(e.pointerId!==sid) return; let dx=(e.clientX-sx)/50, dy=(e.clientY-sy)/50; const m=Math.hypot(dx,dy); if(m>1){ dx/=m; dy/=m; } touchState.mx=dx; touchState.my=-dy; knob.style.transform=`translate(${dx*36}px,${dy*36}px)`; });
-  const end=e=>{ if(e.pointerId!==sid) return; sid=null; touchState.mx=touchState.my=0; knob.style.transform=''; };
-  zone.addEventListener('pointerup',end); zone.addEventListener('pointercancel',end);
-  $$('.tb').forEach(btn=>{ const bit=+btn.dataset.b; const up=()=>{ touchState.b&=~bit; btn.classList.remove('on'); };
-    btn.addEventListener('pointerdown',e=>{ e.preventDefault(); touchState.b|=bit; btn.classList.add('on'); btn.setPointerCapture(e.pointerId); });
-    btn.addEventListener('pointerup',up); btn.addEventListener('pointercancel',up); });
-  $('#pauseBtn').addEventListener('click',()=>{ if(G.running&&G.role!=='attract') togglePause(); });
+  const syncViewport=()=>{const vv=window.visualViewport;const w=vv?vv.width:window.innerWidth;const h=vv?vv.height:window.innerHeight;document.documentElement.style.setProperty('--app-vw',Math.max(1,w)+'px');document.documentElement.style.setProperty('--app-vh',Math.max(1,h)+'px');};
+  syncViewport();addEventListener('resize',syncViewport,{passive:true});addEventListener('orientationchange',()=>requestAnimationFrame(syncViewport),{passive:true});if(window.visualViewport){visualViewport.addEventListener('resize',syncViewport,{passive:true});visualViewport.addEventListener('scroll',syncViewport,{passive:true});}document.addEventListener('fullscreenchange',()=>requestAnimationFrame(syncViewport));
+  const mobile=()=>window.matchMedia('(hover:none) and (pointer:coarse)').matches||window.matchMedia('(max-width:820px)').matches||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  const applyDevice=()=>{const on=mobile();document.body.classList.toggle('mobile',on);if(on)document.body.classList.add('touch');};
+  applyDevice();addEventListener('resize',applyDevice,{passive:true});addEventListener('orientationchange',()=>setTimeout(applyDevice,120),{passive:true});
+  addEventListener('touchstart',()=>document.body.classList.add('touch','mobile'),{passive:true,once:true});
+  const zone=$('#stickZone'),stick=$('#stick'),knob=$('#knob');let sid=null,sx=0,sy=0;
+  zone.addEventListener('pointerdown',e=>{if(!document.body.classList.contains('mobile')||sid!==null)return;e.preventDefault();sid=e.pointerId;sx=e.clientX;sy=e.clientY;stick.style.left=(sx-58)+'px';stick.style.top=(sy-58)+'px';stick.style.bottom='auto';try{zone.setPointerCapture(sid);}catch(_){}});
+  zone.addEventListener('pointermove',e=>{if(e.pointerId!==sid)return;let dx=(e.clientX-sx)/50,dy=(e.clientY-sy)/50;const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m;}touchState.mx=dx;touchState.my=-dy;knob.style.transform=`translate(${dx*34}px,${dy*34}px)`;});
+  const end=e=>{if(e.pointerId!==sid)return;sid=null;touchState.mx=touchState.my=0;knob.style.transform='';};
+  zone.addEventListener('pointerup',end);zone.addEventListener('pointercancel',end);zone.addEventListener('lostpointercapture',end);
+  $$('.tb').forEach(btn=>{const bit=+btn.dataset.b;const up=()=>{touchState.b&=~bit;btn.classList.remove('on');};btn.addEventListener('contextmenu',e=>e.preventDefault());btn.addEventListener('pointerdown',e=>{e.preventDefault();touchState.b|=bit;btn.classList.add('on');try{btn.setPointerCapture(e.pointerId);}catch(_){}});btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',up);btn.addEventListener('lostpointercapture',up);});
+  $('#pauseBtn').addEventListener('click',()=>{if(G.running&&G.role!=='attract')togglePause();});
+  const fs=document.createElement('button');fs.type='button';fs.id='mobileFullscreen';fs.className='btn';fs.textContent='FULLSCREEN';fs.style.cssText='display:none;width:100%;margin-top:6px';const pc=$('#pauseCtl');if(pc)pc.appendChild(fs);
+  fs.addEventListener('click',()=>{if(!document.fullscreenElement){const q=document.documentElement.requestFullscreen?.({navigationUI:'hide'});if(q)q.catch(()=>{});}else{const q=document.exitFullscreen?.();if(q)q.catch(()=>{});}});
+  const rf=()=>{fs.style.display=document.body.classList.contains('mobile')?'block':'none';fs.textContent=document.fullscreenElement?'EXIT FULLSCREEN':'FULLSCREEN';};rf();addEventListener('resize',rf,{passive:true});document.addEventListener('fullscreenchange',rf);
 }
 
 /* ================= HUD ================= */
@@ -8664,7 +8715,7 @@ const CHAT_DEFAULTS={
   presets:['Good game!','Nice shot!','My bad.','Let’s go!','Great pass!','That was clean.','Lock in!','You got this.'],
   green:['GREEN!','TOO EASY.','CASH.','PERFECT RELEASE.','THAT’S MONEY.'],
   ankle:['ANKLE BREAKER!','WHERE YOU GOING?','SIT DOWN.','COOKED.','TOO SHAKY.'],
-  presetsOn:false,greenOn:true,ankleOn:true,random:true
+  presetsOn:false,greenOn:false,ankleOn:false,random:true
 };
 let chatPrefs=(()=>{try{return {...CHAT_DEFAULTS,...JSON.parse(localStorage.getItem(CHAT_PREF_KEY)||'{}')};}catch(e){return {...CHAT_DEFAULTS};}})();
 function saveChatPrefs(){ try{localStorage.setItem(CHAT_PREF_KEY,JSON.stringify(chatPrefs));}catch(e){} }
@@ -8706,7 +8757,42 @@ function renderChatSettings(){
   .chat-extra{padding:13px 15px;border:1px solid var(--bd);border-radius:13px;background:var(--s1,rgba(255,255,255,.025))}.chat-extra-title{font-size:12px;font-weight:850}.chat-extra-desc{font-size:10px;color:var(--muted,#9299a8);margin-top:3px;line-height:1.45}.chat-choice{display:flex;gap:7px;margin-top:11px}.chat-choice button{border:1px solid var(--bd);background:var(--s2);color:var(--muted,#9299a8);border-radius:8px;padding:7px 11px;font:800 10px var(--body);cursor:pointer}.chat-choice button.selected{border-color:rgba(53,200,120,.55);background:rgba(53,200,120,.12);color:#6cdda0}
   .chat-footer-note{font-size:10px;line-height:1.5;color:var(--muted,#9299a8);padding:0 2px}
   @media(max-width:560px){.chat-category-top{padding:13px}.chat-editor{padding:11px 13px}.chat-editor-bottom{align-items:flex-start;flex-direction:column}.chat-limit{padding-left:2px}}
-  </style><div class="chat-settings">
+  
+/* NBA4K MOBILE SUPPORT UPDATE */
+@media (hover:none) and (pointer:coarse), (max-width:820px){
+ html,body{width:100%;height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+ body.mobile #top{height:58px;padding:0 12px;gap:10px} body.mobile #top .wm{font-size:22px;white-space:nowrap}
+ body.mobile .tabs{gap:7px;overflow-x:auto;overflow-y:hidden;max-width:100%;scrollbar-width:none;white-space:nowrap} body.mobile .tabs::-webkit-scrollbar{display:none}
+ body.mobile .tabs button{font-size:12px;padding:9px 10px;flex:0 0 auto} body.mobile #party{display:none!important}
+ body.mobile .scr{overflow-y:auto;overscroll-behavior:contain;padding:14px 10px calc(20px + env(safe-area-inset-bottom))}
+ body.mobile #playCard{width:min(94vw,460px);max-height:calc(100dvh - 100px);overflow-y:auto} body.mobile #lockGrid{width:min(94vw,430px);max-height:65dvh;overflow:auto}
+ body.mobile .igrid{grid-template-columns:repeat(2,minmax(0,1fr))} body.mobile input,body.mobile select,body.mobile textarea{font-size:16px!important;min-height:42px}
+ body.mobile button{touch-action:manipulation;min-height:40px} body.mobile #hud{inset:0;pointer-events:none}
+ body.mobile #pauseBtn{top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));left:auto;width:46px;height:42px;z-index:9;font-size:20px;pointer-events:auto}
+ body.mobile #fps{top:calc(10px + env(safe-area-inset-top));left:10px;font-size:10px} body.mobile #ctlTag,body.mobile #movesUI{display:none!important}
+ body.mobile #touch{z-index:8;inset:0;pointer-events:none} body.mobile.ingame #touch{display:block}
+ body.mobile #stickZone{width:48vw;height:58dvh;bottom:0;left:0;touch-action:none}
+ body.mobile #stick{width:116px;height:116px;left:22px;bottom:calc(24px + env(safe-area-inset-bottom));border-width:2px;pointer-events:none}
+ body.mobile #knob{left:32px;top:32px;width:48px;height:48px}
+ body.mobile #tbtns{right:calc(8px + env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));width:min(52vw,300px);grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-height:48dvh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:3px;pointer-events:auto}
+ body.mobile #tbtns::-webkit-scrollbar{display:none} body.mobile .tb{height:clamp(42px,7.2vh,58px);min-height:42px;padding:3px 2px;border-radius:12px;font-size:clamp(10px,2.5vw,13px);letter-spacing:.02em;touch-action:none;user-select:none;-webkit-user-select:none}
+ body.mobile .tb.big{grid-column:span 2;font-size:18px} body.mobile .tb.wide{grid-column:span 3}
+ body.mobile #pause{z-index:14} body.mobile #pause .pwrap{width:min(94vw,560px);max-height:90dvh;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+ body.mobile #pause .pv{width:100%} body.mobile #pause .pv .h2{font-size:42px} body.mobile #pause .pctl{max-height:35dvh;overflow:auto}
+ body.mobile #over .ov{width:100%;max-height:92dvh;overflow:auto;padding:16px} body.mobile .ovt{font-size:clamp(38px,10vw,64px)}
+ body.mobile .ovteam b{font-size:clamp(30px,8vw,48px)} body.mobile .scr .btn,body.mobile .scr button{min-height:44px}
+}
+@media (max-width:600px) and (orientation:portrait){
+ body.mobile #top{height:52px} body.mobile #top .wm{font-size:18px} body.mobile #top .tabs button{font-size:10px;padding:8px 7px}
+ body.mobile #tbtns{width:55vw;max-height:43dvh;grid-template-columns:repeat(3,minmax(0,1fr))} body.mobile .tb{height:42px;min-height:40px;font-size:10px}
+ body.mobile #stick{width:104px;height:104px;left:15px} body.mobile #knob{left:28px;top:28px;width:44px;height:44px}
+}
+@media (max-height:430px) and (orientation:landscape){
+ body.mobile #top{height:42px} body.mobile #tbtns{max-height:62dvh;grid-template-columns:repeat(4,minmax(0,1fr));width:min(45vw,360px)}
+ body.mobile .tb.big{grid-column:span 2} body.mobile .tb.wide{grid-column:span 4} body.mobile #stick{width:96px;height:96px}
+ body.mobile #knob{left:26px;top:26px;width:40px;height:40px}
+}
+</style><div class="chat-settings">
     <div class="chat-intro"><h3>Chat settings</h3><p>Choose which messages appear during games. Turn on a category to edit its messages. Everything saves automatically.</p><div class="chat-key-hint"><kbd>/</kbd> Opens your quick chat messages</div></div>
     ${category('presets','Quick chat messages','Automatically sends a random saved message when a green or ankle-breaker reaction happens.',!!chatPrefs.presetsOn)}
     ${category('green','Green shot reactions','Automatically sends a random reaction immediately on every perfect release, even if the shot misses.',!!chatPrefs.greenOn)}

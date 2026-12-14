@@ -4290,12 +4290,11 @@ function humanCheck(c){ const C=G.check, p=c.player; if(p&&p.goto){ c.pAcc=c.rAc
 /* ================= events ================= */
 function emit(k,data={}){ const e=Object.assign({k},data); handleEvent(e); if(G.role==='host') netBroadcast(Object.assign({t:'e'},e)); }
 function emitTo(ctrl,k,data){ if(ctrl.kind==='local') handleEvent(Object.assign({k},data)); else if(ctrl.client&&G.role==='host') netSendTo(ctrl.client,Object.assign({t:'e',k},data)); }
-/* online pause: whoever opens the menu pauses the game for everybody */
-function netPause(on){ const me=String(SAVE.prof.name||'PLAYER'); if(G.role==='host') setNetPause(on,me); else if(G.role==='guest'&&net.hostConn) safeSend(net.hostConn,{t:'pz',on:on?1:0,by:me}); }
-function setNetPause(on,by){ if(G.role!=='host') return; if(!on&&G.netPause&&G.netPause.by!==by&&by!==String(SAVE.prof.name||'PLAYER')) return; G.netPause=on?{by,t:performance.now()}:null; G.paused=!!on; emit('npause',{on:on?1:0,by}); }
-function npzBanner(on,by){ let el=document.getElementById('npz'); if(!el){ el=document.createElement('div'); el.id='npz'; document.body.appendChild(el); } el.innerHTML='<b>GAME PAUSED</b><span>'+String(by||'').slice(0,14)+' OPENED THE MENU</span>'; el.classList.toggle('show',!!on&&!$('#pause').classList.contains('show')); }
-setInterval(()=>{ if(G.role==='host'&&G.netPause&&performance.now()-G.netPause.t>90000) setNetPause(false,G.netPause.by); },2000);
-function handleEvent(e){ if(e.k==='pstats'){ if(G.role==='guest'&&Array.isArray(e.a)) for(const r of e.a){ const p=G.players[r[0]]; if(!p) continue; const s2=pst(p); ['pts','reb','ast','stl','blk','fgm','fga','tpm','tpa','ftm','fta','tov'].forEach((k,i)=>s2[k]=r[i+1]|0); } return; } if(e.k==='emote'){ applyEmote(G.players[e.gi],e.id); return; } if(e.k==='stk'){ showSticker(G.players[e.gi],e.id); return; } if(e.k==='npause'){ G.netPause=e.on?{by:e.by}:null; if(G.role==='host') G.paused=!!e.on; npzBanner(e.on,e.by); return; }
+/* Online pause menus are local UI only. Never pause or broadcast a network match. */
+function netPause(on){ /* intentionally disabled: online simulation must keep running */ }
+function setNetPause(on,by){ G.netPause=null; if(G.role==='host') G.paused=false; }
+function npzBanner(on,by){ let el=document.getElementById('npz'); if(el) el.classList.remove('show'); }
+function handleEvent(e){ if(e.k==='pstats'){ if(G.role==='guest'&&Array.isArray(e.a)) for(const r of e.a){ const p=G.players[r[0]]; if(!p) continue; const s2=pst(p); ['pts','reb','ast','stl','blk','fgm','fga','tpm','tpa','ftm','fta','tov'].forEach((k,i)=>s2[k]=r[i+1]|0); } return; } if(e.k==='emote'){ applyEmote(G.players[e.gi],e.id); return; } if(e.k==='stk'){ showSticker(G.players[e.gi],e.id); return; } if(e.k==='npause'){ G.netPause=null; if(G.role==='host') G.paused=false; npzBanner(false); return; }
   switch(e.k){
     case 'toast': toast(e.text,e); announce(e.text); try{ hlEvent(e.text,e.sub); }catch(_){} break;
     case 'sfx': sfx(e.n,e.v); if(e.n==='whistle') refWhistle(); break;
@@ -7230,7 +7229,7 @@ function onConnData(conn,d){
   if(d.t==='needstart'){ if(G.running&&G.role==='host'){ const cl=net.clients.find(c=>c.conn===conn); if(cl) safeSend(conn,{t:'start',cfg:G.cfg,ci:G.ctrls.indexOf(cl.ctrl)}); } return; }
   if(d.t==='vv'&&net.vote){ net.vote.votes.set(conn,clamp(d.i|0,0,3)); voteRefresh(); return; }
   if(d.t==='em'&&cl&&G.role==='host'&&cl.ctrl&&cl.ctrl.player&&typeof d.id==='string'&&EMO_ALL[d.id]){ const p=cl.ctrl.player; if(d.id.startsWith('s_')) emit('stk',{gi:p.gi,id:d.id}); else emit('emote',{gi:p.gi,id:d.id}); return; }
-  if(d.t==='pz'&&cl&&G.role==='host'){ setNetPause(!!d.on,String(d.by||'PLAYER').slice(0,14)); return; }
+  if(d.t==='pz'&&cl&&G.role==='host'){ /* Ignore legacy pause packets; online games never pause. */ return; }
   if(d.t==='i'&&cl&&G.role==='host'){ feedCtrl(cl.ctrl,{mx:clamp(+d.x||0,-1,1),mz:clamp(+d.z||0,-1,1),b:d.b|0,fy:typeof d.fy==='number'?d.fy:null,fp:+d.fp||0,pt:typeof d.pt==='number'?d.pt:-1},typeof d.rm==='number'?d.rm:null); return; }
   if(d.t==='hello'){ if(net.members.length>=4||G.running&&G.role!=='attract'){ safeSend(conn,{t:'full'}); setTimeout(()=>conn.close(),300); return; } net.members.push({conn,prof:sanitizeProf(d.prof)}); renderParty(); partyBroadcast(); sfx('ui'); return; }
   if(d.t==='lem'){ const id=String(d.id||''); if(id!=='__stop'&&!EMO_ALL[id]) return; if(net.leader){ const m=net.members.find(m=>m.conn===conn); if(!m) return; const k=m.prof.fid||m.prof.name; lemApply(k,id); for(const x of net.members) if(x!==m) safeSend(x.conn,{t:'lem',id,k}); } else lemApply(String(d.k||''),id); return; }
@@ -8859,7 +8858,7 @@ function toLobby(msg){ poopLingerEnd(); stageCineEnd(); if(G.cine&&G.cine.ps) pr
   stage.court=''; stageEnter('play'); showTab('play'); renderParty(); renderTop(); if(msg) partyStat(msg);
 }
 function fillPause(){ const MAP=(MAPS.find(m=>m[0]===G.court)||['','COURT'])[1]; const mode=G.training?'TRAINING':G.coach?'COACH 5V5':G.ffa?'FREE FOR ALL':G.n+'V'+G.n; setText($('#pSub'),mode+' · '+MAP+' · '+G.teamDefs[0].ab+' '+G.score[0]+' - '+G.score[1]+' '+G.teamDefs[1].ab); $('#pauseCtl').innerHTML='<div class="lbl">CONTROLS</div>'+$('#hint').innerHTML; }
-function togglePause(){ try{ fillPause(); }catch(e){} if(G.role==='guest'||G.role==='host'){ const on=!$('#pause').classList.contains('show'); $('#pause').classList.toggle('show',on); netPause(on); } else { G.paused=!G.paused; $('#pause').classList.toggle('show',G.paused); }
+function togglePause(){ try{ fillPause(); }catch(e){} if(G.role==='guest'||G.role==='host'){ const on=!$('#pause').classList.contains('show'); G.paused=false; G.netPause=null; $('#pause').classList.toggle('show',on); } else { G.paused=!G.paused; $('#pause').classList.toggle('show',G.paused); }
   setText($('#camLbl'),camLabel()); $('#btnRestart').style.display=G.role==='local'?'':'none'; if($('#pause').classList.contains('show')&&document.pointerLockElement) document.exitPointerLock(); }
 const camLabel=()=>({gta:'3RD PERSON · GTA',"2k":'3RD PERSON · 2K',first:'1ST PERSON'})[settings.camera]||'3RD PERSON';
 function cycleCamera(){ const o=['2k','gta']; settings.camera=o[(o.indexOf(settings.camera)+1)%o.length]; applySetting('camera'); toast('CAMERA · '+camLabel(),{size:'sm'}); if(settings.camera==='first') toast('CLICK TO LOOK AROUND',{size:'sm',sub:'FIRST PERSON'}); }

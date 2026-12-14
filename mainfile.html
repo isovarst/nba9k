@@ -1342,6 +1342,21 @@ button,.btn{touch-action:manipulation}
  body.mobile #tab-play .pc-courts{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style>
+<style id="gpc-global-css">
+.tabs button[data-tab="insta"],#tab-insta{display:none!important}
+.gp-on{outline:2px solid #ffb36c!important;outline-offset:3px;box-shadow:0 0 0 6px rgba(255,179,108,.18)!important;border-radius:inherit}
+#gpCur{display:none;position:fixed;left:0;top:0;width:18px;height:18px;margin:-9px 0 0 -9px;pointer-events:none;z-index:2147483000;will-change:transform}
+#gpCur.on{display:block}
+#gpCur .gc-body{width:100%;height:100%;animation:gcBreath 2s ease-in-out infinite}
+#gpCur .gc-core{width:100%;height:100%;border-radius:50%;background:rgba(255,255,255,.5);box-shadow:0 0 10px rgba(255,255,255,.3);transition:transform .22s cubic-bezier(.2,.8,.2,1),background .22s,box-shadow .22s}
+#gpCur.hov .gc-core{transform:scale(1.6);background:rgba(255,179,108,.5);box-shadow:0 0 14px rgba(255,179,108,.45)}
+#gpCur.press .gc-core{transform:scale(.7)}
+#gpCur.hov.press .gc-core{transform:scale(1.15)}
+@keyframes gcBreath{0%,100%{transform:scale(1)}50%{transform:scale(.88)}}
+.gp-hov{outline:2px solid rgba(255,179,108,.85)!important;outline-offset:2px}
+body.gpc,body.gpc *{cursor:none!important}
+
+</style>
 </head>
 <body>
 <canvas id="game"></canvas>
@@ -3826,7 +3841,7 @@ function ankPose(p,a,M,sc){ const D=ANK[a.ank]; if(!D) return; const t=Math.min(
     if(t>=3.85) shortsAlpha(M,clamp((t-3.85)/0.7,0,1)); else shortsAlpha(M,1); } }
 const AI_ANK=['k_rag','k_roll','k_splits','k_spin','k_face','k_buckle'];
 /* one place that decides how a broken defender goes down, from the attacker's equipped ankle breaker */
-function ankleFall(p,q,dx,dz,sp){ try{ if(p.ctrl&&p.ctrl.kind==='local'&&G.role!=='attract') SAVE.igAnk=(SAVE.igAnk|0)+1; }catch(e){} let st=(p.info&&p.info.human?(p.eq||DEF_EQ).ankle:pick(AI_ANK))||'k_rag'; if((st==='k_pants'||st==='k_cooked')&&!p.info.human) st='k_roll';
+function ankleFall(p,q,dx,dz,sp){ try{ if(p.ctrl&&p.ctrl.kind==='local'&&G.role!=='attract') SAVE.igAnk=(SAVE.igAnk|0)+1; hapMine(p,'ankle'); }catch(e){} let st=(p.info&&p.info.human?(p.eq||DEF_EQ).ankle:pick(AI_ANK))||'k_rag'; if((st==='k_pants'||st==='k_cooked')&&!p.info.human) st='k_roll';
   const rx=Math.cos(q.face), rz=-Math.sin(q.face), sd=dx*rx+dz*rz; q.holdBall=false;
   if(st==='k_rag'){ knockDown(q,{x:q.x-dx,z:q.z-dz},2.3,Math.max(2,sp*0.85)); }
   else if(st==='k_mixtape'){ q.face=Math.atan2(-dx,-dz); q.action={type:'stumble',t:0,T:MIX_T/1.3,rate:1.3,rag:true,ank:'k_mixtape',landed:false}; q.vx=dx*Math.max(1.5,sp)*0.55; q.vz=dz*Math.max(1.5,sp)*0.55; emit('sfx',{n:'block',v:.8}); }
@@ -4525,7 +4540,7 @@ function foulCheck(p,kind){
   if(G.teamDefs[best.team].def==='press') ch*=1.25;
   return Math.random()<ch?best:null;
 }
-function swat(blocker,dx,dz){ if(blocker&&G.phase==='live') pst(blocker).blk++;
+function swat(blocker,dx,dz){ if(blocker&&G.phase==='live') pst(blocker).blk++; hapMine(blocker,'block');
   ball.vx=-dx*rand(2,4)+rand(-2,2); ball.vz=-dz*rand(2,4)+rand(-2,2); ball.vy=rand(1,3);
   if(ball.shot&&ball.shot.shooter) ball.shot.shooter.hot=0;
   ball.shot=null; ball.mode='free'; ball.owner=null; ball.grabT=G.time+0.15; ball.lastTeam=blocker.team; ball.poke=-1; ball.trail=null; emit('trail',{});
@@ -4593,7 +4608,7 @@ function fireShot(p,info){
   ball.grabT=Infinity; ball.lastTeam=p.team; ball.lastTouch=p; ball.poke=-1; ball.scored=false; ball.passer=null;
   if(!make&&contest>0.4&&info.kind!=='ft'){ const hd=G.teams[1-p.team].find(q=>q.ctrl&&Math.hypot(q.x-p.x,q.z-p.z)<2.3); if(hd) ball.shot.lockBy=hd; } // your contest forced the miss
   ballMesh.material=ballMat((p.eq||DEF_EQ).ball);
-  if(info.green){ const id=(p.eq||DEF_EQ).green; const cols=PAL[GKEY[id]||'emerald']; emit('fx',{f:'green',id,x:sx,y:sy+0.1,z:sz}); emit('trail',{c:cols}); emit('sfx',{n:'green',v:1}); }
+  if(info.green){ const id=(p.eq||DEF_EQ).green; const cols=PAL[GKEY[id]||'emerald']; emit('fx',{f:'green',id,x:sx,y:sy+0.1,z:sz}); emit('trail',{c:cols}); emit('sfx',{n:'green',v:1}); hapMine(p,'green'); }
   if(foul){ coachCall('sfoul',foul.team,'SHOOTING FOUL'); emit('sfx',{n:'whistle'}); emit('toast',{text:'SHOOTING FOUL',size:'sm',sub:foul.info.name}); G.stats[foul.team].pf++; personalFoul(foul); }
   else { const blk=checkBlock(p,info.kind,sy); if(blk) swat(blk,dx,dz); }
   if(info.kind==='ft'&&G.ft&&G.ft.left<=1){ G.phase='live'; }
@@ -5154,7 +5169,7 @@ function switchDefender(c){
 function personalFoul(p){ if(p&&!p.ctrl&&!p.action&&p.y<=0&&chance(0.7)) p.action={type:'react',t:0,T:1.4,style:chance(0.55)?'protest':'head'}; if(!p||!G.full) return; const st=pst(p); st.pf=(st.pf||0)+1; if(st.pf===5) emit('toast',{text:'FOUL TROUBLE',size:'sm',sub:p.info.name+' HAS 5 FOULS',tc:'#ffc23d'}); if(st.pf>=6&&!p.fouledOut){ p.fouledOut=true; emit('toast',{text:'FOULED OUT',size:'md',tc:'#ff4d5e',sub:p.info.name+' · 6 PERSONAL FOULS'}); if(G.bench&&!p.ctrl){ const bn=G.bench[p.team].slice().sort((a,b)=>(a.fat||0)-(b.fat||0))[0]; if(bn){ const f=[null,null]; f[p.team]={out:p,inn:bn}; G.foulSub=f; } } } }
 function pst(p){ return p.st||(p.st={pts:0,reb:0,ast:0,stl:0,blk:0,fgm:0,fga:0,tpm:0,tpa:0,ftm:0,fta:0,tov:0}); }
 function gainBall(p,how){
-  const rimHit=!!(ball.shot&&(ball.shot.rim>0||ball.shot.kind==='ft')); ball.gainHow=how; p.followT=0; p.callBall=0;
+  const rimHit=!!(ball.shot&&(ball.shot.rim>0||ball.shot.kind==='ft')); ball.gainHow=how; if(how==='steal') hapMine(p,'steal'); else if(how==='rebound'||how==='pass') hapMine(p,'catch'); p.followT=0; p.callBall=0;
   if(how==='rebound'&&(p.info.arch==='big'||nearestOpp(p).d<1.6)) p.chinT=G.time+0.9;
   if(how==='rebound'&&ball.shot&&ball.shot.team===p.team&&!p.ctrl&&p.ai&&hoopDist(p)<2.9){
     p.ai.pbN=(p.ai.pbN||0)+1;
@@ -5820,7 +5835,7 @@ function updateDunk(p,a,dt){
         if(G.role!=='guest'){ const vq=a.victim; if(vq&&poster&&(p.ctrl||vq.ctrl)) emit('cine',{ck:'poster',gi:p.gi,hz:a.hz,vgi:vq.gi}); else if(p.ctrl) emit('cine',{ck:'dunk',gi:p.gi,hz:a.hz}); } /* it went in: now roll the cutscene */
         ball.shot={team:p.team,pts:2,shooter:p,clearOk:!G.needsClear,kind:'dunk',style:a.style,poster,oop:a.oop,rim:1,board:0,foul:a.foul,passer:a.oop?ball.passer:null};
         ball.grabT=Infinity; ball.lastTeam=p.team; ball.scored=false;
-        const id=(p.eq||DEF_EQ).dunk; emit('fx',{f:'dunk',id,x:0,y:RIM_Y,z:a.hz}); emit('sfx',{n:'slam',v:1}); emit('shake',{v:.3}); emit('net',{h:a.hz>0?0:1,v:.7,r:1});
+        const id=(p.eq||DEF_EQ).dunk; emit('fx',{f:'dunk',id,x:0,y:RIM_Y,z:a.hz}); hapMine(p,'dunk'); emit('sfx',{n:'slam',v:1}); emit('shake',{v:.3}); emit('net',{h:a.hz>0?0:1,v:.7,r:1});
         if(id!=='d_classic'||poster) emit('slow',{v:0.55}); if(poster) emit('shake',{v:.7}); spendStam(p,0.03);
       } else a.hang=1;
     }
@@ -6318,7 +6333,7 @@ function updateBall(dt){
   if(ball.y<=BALL_R+0.001){ ball.vx*=1-dt*0.9; ball.vz*=1-dt*0.9; }
 }
 function touched(){ if(ball.grabT===Infinity) ball.grabT=G.time+0.02; }
-function floorHit(){ const sh=ball.shot; if(!sh||sh.res||ball.scored) return;
+function floorHit(){ const sh=ball.shot; if(!sh||sh.res||ball.scored) return; hapMine(sh.shooter,'miss');
   if(sh.kind==='ft'){ ftMissed(); return; }
   if(sh.foul&&G.phase==='live'){ sh.res=1; G.phase='dead'; const p=sh.shooter; deadThen(()=>startFT(p,sh.pts),1.0); return; }
   resolveMiss(false); }
@@ -6377,7 +6392,7 @@ function awardBasket(sh,teamOverride){
   if(G.phase==='sfb'&&G.sfb){ if(ball.scored) return; ball.scored=true; sh.res=1; G.sfb.made=true; sfbStat(sh); return; }
   if(G.phase==='dead'&&!G.buzzer&&!(sh&&sh.foul)) { if(ball.scored&&sh&&sh.res) return; }
   if(G.money&&sh&&sh.kind!=='ft'){ sh.pts=(sh.pts||2)+1; G.money=false; chal('money',1); setTimeout(()=>emit('toast',{text:'MONEY!',size:'sm',tc:'#ffd54a',sub:'+1 BONUS'}),900); }
-  const team=teamOverride??sh.team, pts=sh.pts||2; sh.res=1; ball.scored=true;
+  const team=teamOverride??sh.team, pts=sh.pts||2; sh.res=1; ball.scored=true; hapMine(sh.shooter,'make');
   crowdReact(pts>=3?0.7:sh.kind==='dunk'?0.85:0.4,team);
   { const R2=G.run||(G.run={team:-1,pts:0,said:0}); if(R2.team===team) R2.pts+=pts; else { if(R2.pts>=7) emit('toast',{text:'RUN OVER',size:'sm',sub:G.teamDefs[team].name+' STOP THE BLEEDING'}); G.run={team,pts,said:0}; } const R3=G.run; G.mom=clamp((G.mom||0)*0.8+(team?-0.25:0.25),-1,1); if(R3.pts>=7&&R3.pts-R3.said>=4){ R3.said=R3.pts; emit('toast',{text:R3.pts+'-0 RUN',size:'md',tc:G.teamDefs[team].c,sub:G.teamDefs[team].name+' HAVE ALL THE MOMENTUM'}); crowdReact(0.8,team); } }
   if(sh.shooter&&sh.shooter.info){ const f=sh.shooter.info; f.form=clamp((f.form||0)+0.006,-0.1,0.1); }
@@ -6621,7 +6636,7 @@ function step(dt){ G._dt=dt;
   if(ball.selfOop&&!ball.owner){ const so=ball.selfOop, p=so.p; if(G.time-so.t>3) ball.selfOop=null; else if(p&&p.y<=0&&!p.action&&ball.vy<0&&Math.hypot(ball.x-p.x,ball.z-p.z)<1.4&&ball.y<3.6&&ball.y>2.2) doJump(p); }
   for(const p of G.players){ updateAction(p,dt); movePlayer(p,dt); }
   separate();
-  for(const p of G.players){ if(ball.owner===p&&!p.holdBall&&(!p.action||(p.action.type==='hesi'&&p.action.t>p.action.T*0.5))){ const prev=p.drib; p.drib=(p.drib+dt/dribPeriod(p))%1; if(prev<0.5&&p.drib>=0.5) emit('sfx',{n:'bounce',v:.45}); } }
+  for(const p of G.players){ if(ball.owner===p&&!p.holdBall&&(!p.action||(p.action.type==='hesi'&&p.action.t>p.action.T*0.5))){ const prev=p.drib; p.drib=(p.drib+dt/dribPeriod(p))%1; if(prev<0.5&&p.drib>=0.5){ emit('sfx',{n:'bounce',v:.45}); hapMine(p,'dribble',0.6); } } }
   updateBall(dt);
   if(G.phase==='live'){ tryPickups(); rules(dt); }
   if(G.phase==='dead'&&G.review){ /* video review in progress */ }
@@ -6658,7 +6673,7 @@ function startCine(kind,shooterGi,hz,vgi,ev){ const sh=G.players[shooterGi]; if(
   const lab=kind==='poster'?['POSTERIZED',sh.info.name+' ON '+(vic?vic.info.name:'')]:kind==='ankle'?['ANKLE BREAKER',sh.info.name]:kind==='shot'?[ev&&ev.g?(ev.three?'GREEN · FROM DEEP':'GREEN'):(ev&&ev.three?'SPLASH':'BUCKET'),sh.info.name]:kind==='dunk'?['SLAM',sh.info.name]:kind==='pants'?['PANTSED',sh.info.name+' PANTSED '+(vic?vic.info.name:'')]:kind==='prop'?[(PROPC[ev&&ev.st]||{n:'ANKLE BREAKER'}).n,sh.info.name+(vic?' ON '+vic.info.name:'')]:kind==='cooked'||kind==='mixtape'?null:kind==='celeb'?[(ITEM[(sh.eq||DEF_EQ).celeb]||{n:'CELEBRATION'}).n==='MY CELEBRATION'&&sh.info.cc?sh.info.cc.name:(ITEM[(sh.eq||DEF_EQ).celeb]||{n:'CELEBRATION'}).n,sh.info.name+(vic&&vic!==sh?' ON '+vic.info.name:'')]:null; cineCaption(lab);
   if(G.role==='local'&&kind!=='tip'&&kind!=='celeb'&&kind!=='pants'&&kind!=='mixtape'&&kind!=='prop') G.slow=Math.max(G.slow,kind==='poster'?2.6:kind==='ankle'?1.4:kind==='dunk'?1.8:2.4); }
 function cineCaption(lab){ let el=document.getElementById('cineCap'); if(!el){ el=document.createElement('div'); el.id='cineCap'; document.getElementById('hud').appendChild(el); } if(!lab){ el.className=''; return; } el.innerHTML='<b>'+lab[0]+'</b><span>'+lab[1]+'</span>'; el.className=''; void el.offsetWidth; el.className='show'; }
-function updateCamera(dt){
+function updateCamera(dt){ camera.up.set(0,1,0);
   if(G.showcase){ showcaseCam(dt); return; }
   updateCameraBase(dt);
   const C=G.cine; if(C&&!G.running){ G.cine=null; document.body.classList.remove('cine'); phoneCam('off'); }
@@ -7040,21 +7055,61 @@ function updateMarkers(){
   else visLabel.style.display='none';
 }
 /* ================= audio ================= */
-let AC=null, master=null, sfxBus=null, crowdBus=null, verb=null, verbSend=null, noiseBuf=null, crowdGain=null;
+let AC=null, master=null, sfxBus=null, crowdBus=null, verb=null, verbSend=null, noiseBuf=null, crowdGain=null, ambBus=null;
 function initAudio(){
   if(AC){ if(AC.state==='suspended') AC.resume(); return; }
-  try{ AC=new (window.AudioContext||window.webkitAudioContext)();
+  try{ AC=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
     const comp=AC.createDynamicsCompressor(); comp.threshold.value=-14; comp.knee.value=8; comp.ratio.value=4; comp.attack.value=0.003; comp.release.value=0.18; comp.connect(AC.destination);
-    master=AC.createGain(); master.connect(comp); sfxBus=AC.createGain(); sfxBus.connect(master); crowdBus=AC.createGain(); crowdBus.connect(master);
+    master=AC.createGain(); master.connect(comp); sfxBus=AC.createGain(); sfxBus.connect(master); crowdBus=AC.createGain(); crowdBus.connect(master); ambBus=AC.createGain(); ambBus.connect(master);
     noiseBuf=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate); const d=noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
     // short arena reverb from a generated impulse
     const len=AC.sampleRate*1.6, ir=AC.createBuffer(2,len,AC.sampleRate); for(let c=0;c<2;c++){ const x=ir.getChannelData(c); for(let i=0;i<len;i++) x[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.2); }
     verb=AC.createConvolver(); verb.buffer=ir; verbSend=AC.createGain(); verbSend.gain.value=0.22; verbSend.connect(verb); verb.connect(master);
     setVolumes();
-    crowdGain=AC.createGain(); crowdGain.gain.value=0; crowdGain.connect(crowdBus);
+    crowdGain=AC.createGain(); crowdGain.gain.value=0; crowdGain.connect(crowdBus); sndAmbience();
   }catch(e){ AC=null; }
 }
-function setVolumes(){ if(!AC) return; master.gain.value=settings.master/100*0.9; sfxBus.gain.value=settings.sfx/100; crowdBus.gain.value=settings.crowdvol/100; if(verbSend) verbSend.gain.value=(G.court==='indoor'||stage.on)?0.24:0.08; }
+function setVolumes(){ if(!AC) return; master.gain.value=settings.master/100*0.9; sfxBus.gain.value=settings.sfx/100; crowdBus.gain.value=settings.crowdvol/100; ambBus.gain.value=settings.crowdvol/100; if(verbSend) verbSend.gain.value=(G.court==='indoor'||stage.on)?0.24:0.08; }
+/* ===== sound files from GitHub. Missing or failed files fall back to the built-in synth sound. ===== */
+const SND_BASE='https://raw.githubusercontent.com/isovarst/nba9k/main/';
+const SND_FILES={staticCrowd:'StaticCrowd.mp3',crowdBoo:'CrowdBoo.mp3',crowdClap:'CrowdClap.mp3',dribble:'Dribble.mp3',catch:'Catch.mp3',swish:'2692534a-94c1-4a7f-bcbc-8923e89fb6a7.mp3',lobby:'LobbyMusic.mp3'};
+const SND_LOOPS={staticCrowd:1,lobby:1};
+const SND={buf:{},p:{},st:{},bad:{}};
+/* trims encoder silence, levels every file to the same peak, and (for loops) blends the seam so there is no gap */
+function sndFix(buf,loop){ const ch=buf.numberOfChannels, sr=buf.sampleRate, d0=buf.getChannelData(0); let a=0,b=buf.length-1; const th=0.002;
+  while(a<b&&Math.abs(d0[a])<th) a++; while(b>a&&Math.abs(d0[b])<th) b--;
+  const n=b-a+1; let peak=0; for(let c=0;c<ch;c++){ const x=buf.getChannelData(c); for(let i=a;i<=b;i++){ const v=Math.abs(x[i]); if(v>peak) peak=v; } }
+  const f=peak>0?Math.min(4,0.5/peak):1, X=loop?Math.min(Math.floor(sr*1.0),n>>2):0, m=n-X, out=AC.createBuffer(ch,m,sr), fade=Math.min(Math.floor(sr*0.004),m>>3);
+  for(let c=0;c<ch;c++){ const x=buf.getChannelData(c), y=out.getChannelData(c);
+    for(let i=0;i<m;i++){ let v=x[a+i]; if(loop&&i<X){ const w=i/X; v=x[a+n-X+i]*(1-w)+x[a+i]*w; } y[i]=v*f; }
+    if(!loop) for(let i=0;i<fade;i++){ y[i]*=i/fade; y[m-1-i]*=i/fade; } }
+  return out; }
+function sndLoad(k){ if(SND.buf[k]) return Promise.resolve(SND.buf[k]); if(SND.bad[k]||!AC) return Promise.resolve(null); if(SND.p[k]) return SND.p[k];
+  SND.p[k]=fetch(SND_BASE+SND_FILES[k]).then(r=>{ if(!r.ok) throw new Error('http '+r.status); return r.arrayBuffer(); })
+    .then(bytes=>new Promise((res,rej)=>AC.decodeAudioData(bytes,res,rej))).then(d=>{ SND.buf[k]=sndFix(d,!!SND_LOOPS[k]); return SND.buf[k]; })
+    .catch(()=>{ SND.bad[k]=1; return null; });
+  return SND.p[k]; }
+function sndLoop(k,vol,bus){ return sndLoad(k).then(d=>{ if(!d||!AC||SND.st[k]) return SND.st[k]||null; const s=AC.createBufferSource(); s.buffer=d; s.loop=true; const g=AC.createGain(); g.gain.value=vol; s.connect(g); g.connect(bus); s.start(); SND.st[k]={s,g}; return SND.st[k]; }); }
+/* ===== one-shot hits: envelope, filter and room reverb, all tracked so a quit can stop them ===== */
+const IG_ENABLED=false; // Instagram tab is hidden for players (code kept)
+SND.live=new Set(); SND.lastB=0;
+function envWet(){ return (G.court==='indoor'||(G.court||'').startsWith('hs_')||stage.on)?0.22:0.07; }
+function sndHit(k,o){ if(!AC) return false; const d=SND.buf[k]; if(!d){ if(SND.bad[k]) return false; sndLoad(k); return true; }
+  const t=AC.currentTime, s=AC.createBufferSource(); s.buffer=d; s.playbackRate.value=o.rate||1; s.detune.value=o.detune||0;
+  const g=AC.createGain(), vol=o.vol==null?0.5:o.vol, dur=o.dur||0; g.gain.setValueAtTime(vol,t);
+  if(dur){ const fd=o.fade||Math.min(0.12,dur*0.3); g.gain.setValueAtTime(vol,t+Math.max(0,dur-fd)); g.gain.linearRampToValueAtTime(0.0001,t+dur); }
+  let node=s; if(o.cut){ const lp=AC.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=o.cut; lp.Q.value=0.5; s.connect(lp); node=lp; }
+  node.connect(g); out(g,o.bus||sfxBus,o.wet||0);
+  s.start(t); if(dur) s.stop(t+dur+0.03); SND.live.add(s); s.onended=()=>SND.live.delete(s); return true; }
+function sndPlay(k,vol,rate,detune,bus){ return sndHit(k,{vol,rate,detune,bus}); }
+/* a quit (or going back to the lobby) stops the crowd, the hits and the match noises. Static crowd and lobby music keep playing. */
+function sndQuit(){ if(!AC) return; SND.live.forEach(s=>{ try{ s.stop(); }catch(e){} }); SND.live.clear();
+  const t=AC.currentTime; for(const b of [sfxBus,crowdBus]){ if(!b) continue; b.gain.cancelScheduledValues(t); b.gain.setTargetAtTime(0,t,0.015); } setTimeout(setVolumes,300); }
+function sndAmbience(){ if(!AC) return; Object.keys(SND_FILES).forEach(k=>{ if(!SND_LOOPS[k]) sndLoad(k); }); sndLoop('staticCrowd',0.04,ambBus); sndLoop('lobby',0,master); }
+function sndTick(){ if(!AC) return; const inMatch=G.running&&G.role!=='attract'; const L=SND.st.lobby, S=SND.st.staticCrowd, t=AC.currentTime;
+  if(L) L.g.gain.setTargetAtTime(inMatch?0:0.3,t,0.4);
+  if(S) S.g.gain.setTargetAtTime(inMatch?0.25+0.25*(G.hype||0):0.04,t,0.6); }
+setInterval(sndTick,250);
 function envl(g,t0,a,peak,d){ g.gain.setValueAtTime(0.0001,t0); g.gain.exponentialRampToValueAtTime(Math.max(peak,0.0002),t0+a); g.gain.exponentialRampToValueAtTime(0.0001,t0+a+d); }
 function out(node,bus,wet){ node.connect(bus||sfxBus); if(wet&&verbSend){ const s=AC.createGain(); s.gain.value=wet; node.connect(s); s.connect(verbSend); } }
 function tone(type,f0,f1,dur,vol,delay=0,bus,wet=0,att=0.003){ const t=AC.currentTime+delay, o=AC.createOscillator(), g=AC.createGain(); o.type=type; o.frequency.setValueAtTime(f0,t); if(f1&&f1!==f0) o.frequency.exponentialRampToValueAtTime(f1,t+dur); envl(g,t,att,vol,dur); o.connect(g); out(g,bus,wet); o.start(t); o.stop(t+dur+0.05); }
@@ -7062,19 +7117,19 @@ function noise(dur,vol,ft,freq,q=1,delay=0,att=0.002,bus,wet=0,f1){ const t=AC.c
 function sfx(n,v=1){
   if(!AC||(G.role==='attract'&&!stage.on&&!n.startsWith('ui'))) return; v=clamp(v,0,1.5); const j=rand(0.94,1.06);
   switch(n){
-    case 'bounce': noise(0.006,0.5*v,'highpass',2500,0.7); tone('sine',175*j,58,0.09,0.75*v,0,0,0.25); noise(0.045,0.28*v,'bandpass',520*j,1.6,0,0.002,0,0.2); break;
-    case 'swish': noise(0.26,0.42*v,'bandpass',2400,1.2,0,0.012,0,0.15,6200); noise(0.12,0.22*v,'highpass',7500,0.8,0.04,0.004,0,0.1); break;
+    case 'bounce': { const now=performance.now()/1000, gap=now-SND.lastB; SND.lastB=now; const f=clamp(v,0,1), fast=gap<0.32; if(sndHit('dribble',{vol:(0.15+0.55*f)*(fast?0.85:1),rate:(0.98-0.18*f)*(fast?1.06:1)*rand(0.98,1.02),detune:rand(-40,40),dur:fast?0.3:0.5,cut:1500+7000*f,wet:envWet()})) break; } noise(0.006,0.5*v,'highpass',2500,0.7); tone('sine',175*j,58,0.09,0.75*v,0,0,0.25); noise(0.045,0.28*v,'bandpass',520*j,1.6,0,0.002,0,0.2); break;
+    case 'swish': if(sndPlay('swish',0.9*v,rand(0.97,1.03),rand(-40,40))) break; noise(0.26,0.42*v,'bandpass',2400,1.2,0,0.012,0,0.15,6200); noise(0.12,0.22*v,'highpass',7500,0.8,0.04,0.004,0,0.1); break;
     case 'rim': [640,1118,1793,2612,3517].forEach((f,i)=>tone('sine',f*j,f*j*0.995,0.55-i*0.08,0.14*v/(1+i*0.6),0,0,0.35)); noise(0.03,0.32*v,'highpass',3200,0.9,0,0.001,0,0.3); break;
     case 'board': noise(0.05,0.4*v,'lowpass',900,0.8,0,0.001,0,0.3); tone('triangle',230*j,140,0.09,0.3*v,0,0,0.3); noise(0.015,0.2*v,'highpass',4000,1); break;
     case 'slam': tone('sine',95,38,0.4,0.95*v,0,0,0.4); noise(0.22,0.5*v,'lowpass',1400,0.7,0,0.002,0,0.4); [640,1118,1793,2612].forEach((f,i)=>tone('sine',f,f*0.99,0.8,0.12*v/(1+i*0.5),0.01,0,0.4)); noise(0.3,0.25*v,'bandpass',3000,0.8,0.05,0.01,0,0.2,7000); break;
     case 'squeak': if(G.court==='indoor'||G.court==='gym'||(G.court||'').startsWith('hs_')){ const t=AC.currentTime, o=AC.createOscillator(), g=AC.createGain(), lfo=AC.createOscillator(), lg=AC.createGain(), bp=AC.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=2600; bp.Q.value=3; o.type='sawtooth'; o.frequency.setValueAtTime(1700*j,t); o.frequency.exponentialRampToValueAtTime(2900*j,t+0.08); lfo.frequency.value=48; lg.gain.value=120; lfo.connect(lg); lg.connect(o.frequency); envl(g,t,0.004,0.06*v,0.08); o.connect(bp); bp.connect(g); out(g,0,0.2); o.start(t); lfo.start(t); o.stop(t+0.12); lfo.stop(t+0.12); } break;
     case 'whistle': { const t=AC.currentTime; for(const f of [2950,3110]){ const o=AC.createOscillator(), g=AC.createGain(), l=AC.createOscillator(), lg=AC.createGain(); o.frequency.value=f; l.frequency.value=28; lg.gain.value=0.035; l.connect(lg); lg.connect(g.gain); envl(g,t,0.01,0.06*v,0.38); o.connect(g); out(g,0,0.35); o.start(t); l.start(t); o.stop(t+0.45); l.stop(t+0.45); } break; }
     case 'buzzer': tone('square',196,196,0.95,0.08*v,0,0,0.3,0.01); tone('sawtooth',198,198,0.95,0.05*v,0,0,0.3,0.01); break;
-    case 'clap': noise(0.06,0.18*v,'bandpass',1400,1.1,0,0.05,crowdBus,0.2); noise(0.06,0.12*v,'highpass',2600,0.8,0.01,0.05,crowdBus,0.2); break;
+    case 'clap': if(sndHit('crowdClap',{vol:0.4*v,rate:rand(0.96,1.04),detune:rand(-60,60),dur:0.3,fade:0.14,bus:crowdBus,wet:envWet()*0.5})) break; noise(0.06,0.18*v,'bandpass',1400,1.1,0,0.05,crowdBus,0.2); noise(0.06,0.12*v,'highpass',2600,0.8,0.01,0.05,crowdBus,0.2); break;
     case 'groan': { const t=AC.currentTime; for(let i=0;i<5;i++) tone('sawtooth',rand(150,230),rand(110,160),1.2,0.03*v,rand(0,0.15),crowdBus,0.3); noise(1.4,0.12*v,'lowpass',500,0.6,0,0.8,crowdBus,0.3); break; }
-    case 'cheer': noise(2.6,0.34*v,'bandpass',900,0.5,0,0.35,crowdBus,0.3); noise(2.0,0.2*v,'bandpass',2300,0.7,0.1,0.25,crowdBus,0.3); for(let i=0;i<6;i++) tone('sine',rand(380,700),rand(500,900),rand(0.4,0.9),0.018*v,rand(0,0.8),crowdBus,0.4,0.08); break;
-    case 'boo': noise(1.8,0.24*v,'lowpass',420,0.7,0,0.3,crowdBus,0.3); for(let i=0;i<5;i++) tone('sawtooth',rand(95,130),rand(85,110),1.2,0.012*v,rand(0,0.3),crowdBus,0.3,0.2); break;
-    case 'catch': noise(0.02,0.35*v,'bandpass',1400,1.2); tone('sine',240,140,0.05,0.25*v); break;
+    case 'cheer': break; // crowd cheering removed
+    case 'boo': if(sndHit('crowdBoo',{vol:0.3*v,rate:rand(0.97,1.03),dur:1.1,fade:0.4,bus:crowdBus,wet:envWet()})) break; noise(1.8,0.24*v,'lowpass',420,0.7,0,0.3,crowdBus,0.3); for(let i=0;i<5;i++) tone('sawtooth',rand(95,130),rand(85,110),1.2,0.012*v,rand(0,0.3),crowdBus,0.3,0.2); break;
+    case 'catch': if(sndHit('catch',{vol:0.3*v,rate:rand(0.96,1.04),detune:rand(-40,40),wet:envWet()})) break; noise(0.02,0.35*v,'bandpass',1400,1.2); tone('sine',240,140,0.05,0.25*v); break;
     case 'block': tone('sine',150,60,0.16,0.7*v,0,0,0.3); noise(0.08,0.45*v,'bandpass',1200,0.9,0,0.001,0,0.3); break;
     case 'green': [1046,1318,1568,2093,2637].forEach((f,i)=>{ tone('triangle',f,f,0.5,0.06,i*0.045,0,0.5); tone('sine',f*2,f*2,0.3,0.02,i*0.045,0,0.5); }); noise(0.4,0.06,'highpass',8000,0.7,0,0.05,0,0.4); break;
     case 'ui': tone('sine',1320,1760,0.04,0.05); noise(0.01,0.04,'highpass',5000,1); break;
@@ -7083,6 +7138,68 @@ function sfx(n,v=1){
     case 'buy': [784,988,1318,1568].forEach((f,i)=>tone('triangle',f,f,0.25,0.07,i*0.06,0,0.4)); break;
   }
 }
+/* ===== controller vibration: short, sharp pulses for your own moments (green, make, dunk, block, steal, ankle, dribble) ===== */
+const HAP_P={green:[0.9,0.5,110],make:[0.45,0.2,90],dunk:[1,0.7,260],miss:[0.25,0.1,120],block:[0.75,0.4,120],steal:[0.5,0.3,100],ankle:[0.85,0.55,230],catch:[0.12,0.06,50],dribble:[0.14,0.06,40]};
+const HAP={t:{}};
+function hapPulse(k,s){ if(settings.rumble!=='on') return; const P=HAP_P[k]; if(!P||!navigator.getGamepads) return;
+  const now=performance.now(), gap=k==='dribble'?90:k==='catch'?80:60; if(now-(HAP.t[k]||0)<gap) return; HAP.t[k]=now;
+  const m=clamp(s==null?1:s,0,1.5);
+  for(const gp of navigator.getGamepads()){ const a=gp&&gp.vibrationActuator; if(!a||!a.playEffect) continue;
+    try{ const pr=a.playEffect('dual-rumble',{startDelay:0,duration:P[2],strongMagnitude:clamp(P[0]*m,0,1),weakMagnitude:clamp(P[1]*m,0,1)}); if(pr&&pr.catch) pr.catch(()=>{}); }catch(e){} } }
+function hapMine(p,k,s){ if(p&&p===myPlayer()) hapPulse(k,s); }
+/* ===== controller menus: D-pad or left stick moves, A picks, B backs out, bumpers switch tabs, right stick scrolls ===== */
+const GP={prev:[],rep:{},cur:null};
+const GP_SEL='button,input[type=range],.cat,.pm,.lb-row,[data-fprof],.frr';
+function gpInGame(){ return !!(G.running&&G.role!=='attract'&&G.phase!=='over'&&!G.paused); }
+function gpVisible(el){ if(el.disabled||el.closest('#gChat,#gcBubbles,#toast,#feed')) return false; const r=el.getBoundingClientRect();
+  if(r.width<6||r.height<6||r.bottom<0||r.top>innerHeight||r.right<0||r.left>innerWidth) return false; return el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden'; }
+function gpList(){ return [...document.querySelectorAll(GP_SEL)].filter(gpVisible); }
+function gpMark(el){ if(GP.cur&&GP.cur!==el) GP.cur.classList.remove('gp-on'); GP.cur=el; if(el){ el.classList.add('gp-on'); try{ el.scrollIntoView({block:'nearest',inline:'nearest'}); }catch(e){} } }
+function gpMove(dx,dy){ const L=gpList(); if(!L.length) return; if(!GP.cur||!L.includes(GP.cur)){ gpMark(L[0]); gpCurTo(L[0]); return; }
+  const c=GP.cur.getBoundingClientRect(), cx=c.left+c.width/2, cy=c.top+c.height/2; let best=null, bs=Infinity;
+  for(const el of L){ if(el===GP.cur) continue; const r=el.getBoundingClientRect(), x=r.left+r.width/2-cx, y=r.top+r.height/2-cy;
+    const along=x*dx+y*dy; if(along<=4) continue; const across=Math.abs(x*dy)+Math.abs(y*dx), sc=along+across*2; if(sc<bs){ bs=sc; best=el; } }
+  if(best){ gpMark(best); gpCurTo(best); sfx('ui'); hapPulse('dribble',0.35); } }
+function gpTab(d){ const T=[...document.querySelectorAll('.tabs button[data-tab]')].filter(gpVisible); if(!T.length) return;
+  let i=T.findIndex(b=>b.classList.contains('on')); i=(i+d+T.length)%T.length; T[i].click(); sfx('ui'); }
+function gpBack(){ window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',code:'Escape',bubbles:true})); window.dispatchEvent(new KeyboardEvent('keyup',{key:'Escape',code:'Escape',bubbles:true})); sfx('ui'); }
+/* controller cursor: shows only while a pad is connected and you are in menus. Left stick moves it smoothly, A clicks what it is over, D-pad still steps focus and carries the cursor along. Hidden while the mouse is in use. */
+const GPC={x:innerWidth/2,y:innerHeight/2,dx:innerWidth/2,dy:innerHeight/2,vis:false,hov:null,act:0,mm:0,t:0};
+addEventListener('mousemove',()=>{ GPC.mm=performance.now(); },{passive:true});
+function gpCurEl(){ let el=document.getElementById('gpCur'); if(!el){ el=document.createElement('div'); el.id='gpCur'; el.setAttribute('aria-hidden','true'); el.innerHTML='<div class="gc-body"><div class="gc-core"></div></div>'; document.body.appendChild(el); } return el; }
+function gpCurSet(on){ const el=gpCurEl(); if(on===GPC.vis) return; GPC.vis=on; if(on){ GPC.dx=GPC.x; GPC.dy=GPC.y; } el.classList.toggle('on',on); document.body.classList.toggle('gpc',on); if(!on&&GPC.hov){ GPC.hov.classList.remove('gp-hov'); GPC.hov=null; } }
+function gpCurTo(el){ const r=el.getBoundingClientRect(); GPC.x=r.left+r.width/2; GPC.y=r.top+r.height/2; }
+let gpPT=0; function gpPress(){ if(!GPC.vis) return; const el=gpCurEl(); el.classList.add('press'); clearTimeout(gpPT); gpPT=setTimeout(()=>el.classList.remove('press'),140); }
+function gpTick(){ requestAnimationFrame(gpTick);
+  const pads=navigator.getGamepads?navigator.getGamepads():[]; let pad=null; for(const p of pads) if(p&&p.connected){ pad=p; break; }
+  if(!pad){ gpCurSet(false); return; }
+  if(gpInGame()){ if(GP.cur) gpMark(null); GP.prev=[]; GP.rep={}; gpCurSet(false); return; }
+  const btn=i=>!!(pad.buttons[i]&&pad.buttons[i].pressed), ax=pad.axes[0]||0, ay=pad.axes[1]||0, ry=pad.axes[3]||0, now=performance.now();
+  const dz=v=>Math.abs(v)<0.15?0:(v-Math.sign(v)*0.15)/0.85;
+  const sx=dz(ax), sy=dz(ay), dts=Math.min(0.05,(now-(GPC.t||now))/1000); GPC.t=now;
+  if(sx||sy){ const m=Math.hypot(sx,sy), sp=(260+1100*Math.pow(m,1.6))*dts; GPC.act=now; GPC.x=clamp(GPC.x+sx/m*sp,0,innerWidth-1); GPC.y=clamp(GPC.y+sy/m*sp,0,innerHeight-1); }
+  if(pad.buttons.some(b=>b&&b.pressed)) GPC.act=now;
+  gpCurSet(GPC.mm<=GPC.act||now-GPC.mm>1500);
+  if(GPC.vis){ const k=1-Math.exp(-dts*22); GPC.dx+=(GPC.x-GPC.dx)*k; GPC.dy+=(GPC.y-GPC.dy)*k; gpCurEl().style.transform=`translate3d(${GPC.dx.toFixed(1)}px,${GPC.dy.toFixed(1)}px,0)`;
+    const hit=document.elementFromPoint(GPC.x,GPC.y), t=hit&&hit.closest?hit.closest(GP_SEL):null, ok=t&&gpVisible(t)?t:null;
+    if(ok!==GPC.hov){ if(GPC.hov) GPC.hov.classList.remove('gp-hov'); GPC.hov=ok; if(ok) ok.classList.add('gp-hov'); } gpCurEl().classList.toggle('hov',!!ok); }
+  const edge=i=>{ const d=btn(i), e=d&&!GP.prev[i]; GP.prev[i]=d; return e; };
+  const fire=(key,down)=>{ if(!down){ delete GP.rep[key]; return false; } const r=GP.rep[key]; if(!r){ GP.rep[key]={t:now+300}; return true; } if(now>=r.t){ r.t=now+120; return true; } return false; };
+  const up=fire('u',btn(12)), dn=fire('d',btn(13)), lf=fire('l',btn(14)), rt=fire('r',btn(15));
+  if(GP.cur&&GP.cur.matches('input[type=range]')&&(lf||rt)){ const r=GP.cur, step=+r.step||1; r.value=Math.max(+r.min,Math.min(+r.max,+r.value+(rt?step:-step))); r.dispatchEvent(new Event('input',{bubbles:true})); }
+  else { if(up) gpMove(0,-1); if(dn) gpMove(0,1); if(lf) gpMove(-1,0); if(rt) gpMove(1,0); }
+  if(edge(0)){ const tgt=(GPC.vis&&GPC.hov)||GP.cur; if(!tgt) gpMove(0,0); else if(!tgt.matches('input[type=range]')){ sfx('uib'); gpPress(); tgt.click(); hapPulse('make',0.5); } }
+  if(edge(1)) gpBack();
+  if(edge(4)) gpTab(-1);
+  if(edge(5)) gpTab(1);
+  if(Math.abs(ry)>0.2){ let el=GP.cur; while(el&&el!==document.body){ const st=getComputedStyle(el); if(/(auto|scroll)/.test(st.overflowY)&&el.scrollHeight>el.clientHeight) break; el=el.parentElement; }
+    if(el&&el!==document.body) el.scrollTop+=ry*12; else window.scrollBy(0,ry*12); }
+}
+requestAnimationFrame(gpTick);
+requestAnimationFrame(gpTick);
+/* Instagram stays in the code but is locked out: its tab button and panel are hidden on every load */
+function igHideUI(){ document.querySelectorAll('[data-tab="insta"],#tab-insta').forEach(el=>{ el.style.setProperty('display','none','important'); el.hidden=true; el.setAttribute('aria-hidden','true'); el.tabIndex=-1; }); }
+igHideUI();
 function rumble(v){ if(settings.rumble!=='on') return; const pads=navigator.getGamepads?navigator.getGamepads():[]; for(const gp of pads){ if(gp&&gp.vibrationActuator&&gp.vibrationActuator.playEffect){ try{ gp.vibrationActuator.playEffect('dual-rumble',{duration:180,strongMagnitude:clamp(v*2,0,1),weakMagnitude:clamp(v*2,0,1)}); }catch(e){} } } }
 
 /* ================= input ================= */
@@ -7754,7 +7871,7 @@ const TEAM_POS=[[-2.9,-0.75],[-1.5,-0.2],[0,0.2],[1.5,-0.2],[2.9,-0.75]];
 const teamIdx=i=>i<2?i:i===2?-1:i-1; // stage slot -> My Team index (-1 = you)
 const stagePos=i=>stage.mode==='ranks'?[POD_X[i]||0,POD_Z[i]||0]:stage.mode==='team'&&stage.partyN?[(i-(stage.partyN-1)/2)*1.55,-Math.abs(i-(stage.partyN-1)/2)*0.3]:stage.mode==='team'?TEAM_POS[i]:SLOT_POS[i];
 let stageGlow=[];
-function stageEnter(mode){
+function stageEnter(mode){ sndQuit();
   stage.on=true; stage.mode=mode||stage.mode; G.running=false; G.role='none';
   const T0=TEAMS[+settings.team0]; G.teamDefs=[T0,TEAMS[+settings.team1]];
   const ck=settings.court+'|'+settings.team0+'|'+QP.crowd;
@@ -7929,6 +8046,7 @@ function dismissSplash(){ if(!splashOn) return; splashOn=false; $('#splash').cla
 $('#splash').addEventListener('click',()=>{ initAudio(); dismissSplash(); });
 function navGroup(){ /* Keep the original topbar navigation: every tab stays visible, with no More menu. */ }
 function showTab(t){
+  if(t==='insta'&&IG_ENABLED===false) return;
   curTab=t; $$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t)); const tt=t==='shop'?'locker':t; $$('.tab').forEach(x=>x.classList.toggle('show',x.id==='tab-'+tt)); if(t==='shop'||t==='locker'){ if(lockMode!==t) lockSel=null; lockMode=t; }
   stage.preview=null; if(t!=='team'||stage.mode!=='team'){ stage.sel=-1; stage.hover=-1; } stage.mode=tt; stageRefresh(true); document.body.classList.toggle('tmode',t==='team'); document.body.classList.remove('tmhov');
   if(t==='insta') instaOpen(); else instaClose();
@@ -8788,7 +8906,7 @@ const CHAT_DEFAULTS={
   ankle:['ANKLE BREAKER!','WHERE YOU GOING?','SIT DOWN.','COOKED.','TOO SHAKY.'],
   presetsOn:false,greenOn:false,ankleOn:false,random:true
 };
-let chatPrefs=(()=>{try{return {...CHAT_DEFAULTS,...JSON.parse(localStorage.getItem(CHAT_PREF_KEY)||'{}')};}catch(e){return {...CHAT_DEFAULTS};}})();
+let chatPrefs=(()=>{try{const sv=JSON.parse(localStorage.getItem(CHAT_PREF_KEY)||'{}'); const o={...CHAT_DEFAULTS,...sv}; if((sv.prefVer|0)<2){ o.greenOn=false; o.ankleOn=false; o.prefVer=2; } return o;}catch(e){return {...CHAT_DEFAULTS,prefVer:2};}})();
 function saveChatPrefs(){ try{localStorage.setItem(CHAT_PREF_KEY,JSON.stringify(chatPrefs));}catch(e){} }
 function chatEsc(v){return String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function chatToggle(key,label,desc){
@@ -9006,7 +9124,7 @@ function runAnklePreview(st){ if(G.running&&G.role!=='attract') return; stageCin
 function stageCineEnd(){ const S=stage.cine; if(!S) return; stage.cine=null; document.body.classList.remove('stagecine'); if(S.st==='k_cooked') phoneCam('off'); if(S.C.dog) dogCleanup(S.C); if(S.C.ps) propCleanup(S.C); poopLingerEnd(); const p=stage.list[0]; if(p){ p.action=null; if(S.p0){ p.x=S.p0.x; p.z=S.p0.z; } if(p.m&&p.m._mix) try{ mixReset(p.m); }catch(e){} } const L=document.getElementById('mixFx'); if(L) L.innerHTML=''; }
 addEventListener('keydown',e=>{ if(stage.cine&&(e.key==='Escape'||e.key===' ')){ e.preventDefault(); stageCineEnd(); } },true);
 addEventListener('pointerdown',e=>{ if(stage.cine&&!(e.target.closest&&e.target.closest('#btnPrev'))){ e.stopPropagation(); stageCineEnd(); } },true);
-function toLobby(msg){ poopLingerEnd(); stageCineEnd(); if(G.cine&&G.cine.ps) propCleanup(G.cine); if(SAVE.rankLive){ delete SAVE.rankLive; persist(); } endShowcase(); if(G.cine&&G.cine.dog) dogCleanup(G.cine); G.previewAnk=null; if(G.ranked&&G.running&&G.phase!=='over'&&!G.rankDone&&G.role!=='attract'){ G.rankDone=true; const r=rankedResult(false,10,0); setTimeout(()=>toast('RANKED LOSS',{size:'sm',sub:'LEFT THE MATCH · '+r.d+' RP'}),400); } G.ranked=false; G.rankDone=false; clearBench(); if(G.coach&&G.coach.m){ disposeModel(G.coach.m); } G.coach=null; document.body.classList.remove('coach'); closeCoach(); G.warm=null; warmRingTick(); G.cine=null; cineW=0; document.body.classList.remove('cine'); G.qte=null; G.hypeM=0; G.money=false; G.ffa=null; renderFfa(); $('#tout').classList.remove('show'); if(WHEEL.open) closeWheel(false);
+function toLobby(msg){ sndQuit(); poopLingerEnd(); stageCineEnd(); if(G.cine&&G.cine.ps) propCleanup(G.cine); if(SAVE.rankLive){ delete SAVE.rankLive; persist(); } endShowcase(); if(G.cine&&G.cine.dog) dogCleanup(G.cine); G.previewAnk=null; if(G.ranked&&G.running&&G.phase!=='over'&&!G.rankDone&&G.role!=='attract'){ G.rankDone=true; const r=rankedResult(false,10,0); setTimeout(()=>toast('RANKED LOSS',{size:'sm',sub:'LEFT THE MATCH · '+r.d+' RP'}),400); } G.ranked=false; G.rankDone=false; clearBench(); if(G.coach&&G.coach.m){ disposeModel(G.coach.m); } G.coach=null; document.body.classList.remove('coach'); closeCoach(); G.warm=null; warmRingTick(); G.cine=null; cineW=0; document.body.classList.remove('cine'); G.qte=null; G.hypeM=0; G.money=false; G.ffa=null; renderFfa(); $('#tout').classList.remove('show'); if(WHEEL.open) closeWheel(false);
   if(G.role==='host') netBroadcast({t:'end'});
   if(document.pointerLockElement) document.exitPointerLock();
   G.running=false; G.paused=false; G.netPause=null; try{ npzBanner(false); }catch(e){} G.role='none'; clearPlayers(); net.clients=[]; net.hostConn=null; FX.clear();
@@ -9180,7 +9298,7 @@ function loop(now){
   }
   FX.update(dt*slowK); updateHoops(dt); if(envTick){ try{ envTick(performance.now()/1000,dt); }catch(e){ envTick=null; } } updateCamera(dt); updateViewmodel(dt); updateLock(dt); updateMarkers(); updateHUD();
   crowdU.uTime.value+=dt; crowdU.uHype.value=G.hype; crowdTick(dt); for(const t of ledTexs) t.offset.x+=dt*0.04;
-  if(crowdGain) crowdGain.gain.value=(G.court==='indoor'||(G.court||'').startsWith('hs_')||stage.on?0.03:0.012)+0.09*G.hype;
+  if(crowdGain) crowdGain.gain.value=SND.st.staticCrowd?0:(G.court==='indoor'||(G.court||'').startsWith('hs_')||stage.on?0.03:0.012)+0.09*G.hype;
   try{ landMarkTick(dt); poopTick(dt); passSelTick(); defMeterTick(); stickerTick(dt); edgeIndTick(); tutTick(dt); hlTick(dt); }catch(e){}
   if(stage.on&&stage.mode==='insta'&&!IG.on&&!G.running) instaOpen(); if(IG.on&&(!stage.on||stage.mode!=='insta')) instaClose(); if(IG.on) instaTick(dt);
   renderer.shadowMap.needsUpdate=true;
@@ -9840,7 +9958,7 @@ function igSitTick(p,dt){ if(!IG.tex) igSetup(); stageGlow.forEach(s=>s.visible=
 function igCamDir(p){ const fX=Math.sin(p.face), fZ=Math.cos(p.face), rX=-Math.cos(p.face), rZ=Math.sin(p.face); const v=IG._cd||(IG._cd=new THREE.Vector3()); return v.set(rX*0.34-fX*0.12,1,rZ*0.34-fZ*0.12).normalize(); }
 function igStageCam(tp,tl){ const p=stage.list[0]; if(!p||!IG.phone3) return false; const now=performance.now(), dt=Math.min(0.05,(now-(IG._zt||now))/1000); IG._zt=now; IG.zoom+=(IG.zoomT-IG.zoom)*(1-Math.exp(-dt*7)); const z=IG.zoom, ph=IG.phone3.position;
   const d=lerp(0.19,1.55,z*z); tp.copy(ph).addScaledVector(igCamDir(p),d); tl.copy(ph); if(z>0.6){ const k=(z-0.6)/0.4; tl.lerp(new THREE.Vector3(p.x,0.7,p.z),k*0.35); }
-  camera.up.set(Math.sin(p.face),0,Math.cos(p.face)); const fov=46; if(Math.abs(camera.fov-fov)>0.01||camera.near!==0.01){ camera.fov=fov; camera.near=0.01; camera.updateProjectionMatrix(); } return true; }
+  const fov=46; if(Math.abs(camera.fov-fov)>0.01||camera.near!==0.01){ camera.fov=fov; camera.near=0.01; camera.updateProjectionMatrix(); } return true; }
 
 /* ---------- the app, drawn on the phone screen ---------- */
 const IGP={heart:'M16.8 3.6c-2 0-3.7 1.1-4.8 2.7-1.1-1.6-2.8-2.7-4.8-2.7C4.3 3.6 2 6 2 9c0 5.6 8.3 10.9 9.6 11.8.3.2.6.2.8 0C13.7 19.9 22 14.6 22 9c0-3-2.3-5.4-5.2-5.4z',cmt:'M20.7 17A10 10 0 1 0 17 20.6L22 22z',send:'M22 3 9.2 10.1M11.7 20.3 22 3H2l7.2 7.1z',
@@ -9934,7 +10052,7 @@ function igInputSetup(){ if(IG.inputOK) return; IG.inputOK=true; const el=render
 function igSetup(){ if(IG.tex) return; const [sc]=cv(IG_SW,IG_SH); IG.sc=sc; IG.sctx=sc.getContext('2d'); IG.VH=IG_SH-IG_NAV; const [vc]=cv(IG_SW,IG.VH); IG.cv=vc; IG.ctx=vc.getContext('2d');
   IG.tex=new THREE.CanvasTexture(sc); try{ IG.tex.colorSpace=THREE.SRGBColorSpace; IG.tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy()); }catch(e){}
   IG.rcam=new THREE.PerspectiveCamera(40,IG_SW/IG.VH,0.02,160); IG.cam.p=new THREE.Vector3(); IG.cam.l=new THREE.Vector3(); IG.camP=new THREE.Vector3(); igInputSetup(); }
-function instaOpen(){ igSetup(); IG.cache={}; IG.salt=(Math.random()*1e9)|0; IG.on=true; document.body.classList.add('insta'); igLocker().visible=true; igBuildPhone().visible=true; IG.envCourt=settings.court; IG.zoom=IG.zoomT=0.42; IG.fov0=camera.fov; igLoad(0); }
+function instaOpen(){ if(!IG_ENABLED) return; igSetup(); IG.cache={}; IG.salt=(Math.random()*1e9)|0; IG.on=true; document.body.classList.add('insta'); igLocker().visible=true; igBuildPhone().visible=true; IG.envCourt=settings.court; IG.zoom=IG.zoomT=0.42; IG.fov0=camera.fov; igLoad(0); }
 function instaClose(){ if(!IG.on) return; IG.on=false; document.body.classList.remove('insta'); IG.sheet=false; if(IG.lr) IG.lr.visible=false; if(IG.phone3) IG.phone3.visible=false; for(const k of ['A','D','L','Hm']) igDrop(k); igDropDog(); if(IG.ball) IG.ball.visible=false; IG.cur=null; if(env) env.visible=true;
   if(IG.envCourt&&IG.envCourt!==settings.court){ try{ buildEnvironment(settings.court,G.teamDefs[0]); drawJumbo(); stage.court=settings.court+'|'+settings.team0+'|'+QP.crowd; }catch(e){} } IG.envCourt=null; G.hype=0.15;
   camera.up.set(0,1,0); camera.near=0.1; if(IG.fov0) camera.fov=IG.fov0; camera.updateProjectionMatrix(); renderer.domElement.style.cursor=''; }
@@ -9995,13 +10113,12 @@ window.addEventListener('beforeunload',()=>{ try{ partyLeave(true); }catch(e){} 
   <div class="un-card">
     <div class="un-top"><span class="un-kicker">NBA4K · LATEST UPDATE</span><span class="un-kicker">PATCH NOTES</span></div>
     <h2 id="unTitle">WHAT'S NEW</h2>
-    <p class="un-sub">A big gameplay and online update: smoother everything, fairer defense, new mechanics, real-player rankings and a trip to heaven.</p>
-    <section class="un-section"><h3>NEW: HEAVEN ANKLE BREAKER</h3><p>Get beamed up past the clouds to a giant golden gate, wings and halo included. Chris is waiting with two buttons. He presses red.</p><div class="un-tags"><span>HEAVEN</span><span>SELF LOBS</span><span>SCREENS</span><span>DRIBBLE COMBOS</span><span>HIGHLIGHTS</span><span>KING OF THE COURT</span><span>3PT CONTEST</span></div></section>
-    <section class="un-section"><h3>NEW MECHANICS</h3><p>Self lobs: throw it off the glass or toss it ahead of yourself, then press Space to go get it. Off the ball, click a defender to set a screen: he can fight through or get stuck. Dribble moves chained in rhythm build a combo (faster moves, more ankle breakers) but spamming can make you lose the handle. Shooting right out of a move is a rhythm shot with a bigger green window; shooting off balance shrinks it. Tall players dunk and block better, shorter players handle and shoot better.</p></section>
-    <section class="un-section"><h3>NERFS &amp; BALANCE</h3><p>Alley-oops now need a teammate cutting to the rim (within about 4.5 m), and a real teammate has to press Space to go up for it. Defenders near the catch can deny them. Steals work like 2K: the ball has to be exposed, you have to be close and in front, missed reaches leave you off balance and spamming draws fouls. The CPU reacts a beat slower, reaches less and makes more human mistakes. Ranked: you lose more than you gain, and much more at the top.</p></section>
-    <section class="un-section"><h3>ONLINE</h3><p>Names are now unique and can be changed once every 3 days. Add friends by their name or #account ID. The leaderboard shows the top 150 real ranked players (no bots); rankings spread between players every time you party up or play online. Guests' stats now save properly after online games.</p></section>
-    <section class="un-section"><h3>PROGRESSION</h3><p>Daily challenges give skill points. Skill points have no cap anymore: cap breakers past 10 cost more each time. Gold and above unlock rank-only emotes, and greens leave a trail in your rank's colours. Red dots show when something new is waiting. My Player now has your Move Bag, Highlights (replay any big play from your last games) and your Emote Wheel.</p></section>
-    <section class="un-section"><h3>FIXES</h3><p>Smoother animation everywhere (no more choppy movement or shadows, and the settings that caused it are gone). Hair no longer whips, stretches or glitches. Limbs no longer vanish. Party players can no longer swap characters or names. The Backrooms cutscene no longer shows the arena from underneath, and the camera can no longer get thrown off the map after cutscenes. The move bag is back. Emotes can't be done while you hold the ball.</p></section>
+    <p class="un-sub">Full controller support, a cursor for menus, new crowd and arena sounds, and a batch of fixes.</p>
+    <section class="un-section"><h3>FULL CONTROLLER SUPPORT</h3><p>Every menu works on a controller. Connect a pad and a small on-screen cursor appears: the left stick moves it, A clicks what it is over, B backs out, the bumpers switch tabs, and the D-pad steps between buttons. The right stick scrolls. Green shots, makes, dunks, blocks, steals, ankle breakers and dribbles rumble your controller.</p><div class="un-tags"><span>CURSOR</span><span>D-PAD</span><span>BUMPERS</span><span>VIBRATION</span></div></section>
+    <section class="un-section"><h3>BETTER SOUND</h3><p>A live crowd murmur plays all the time, quieter in the lobby, with new lobby music, swish, catch, clap and boo sounds. Dribbles sit lower in pitch and pick up the arena's echo. Crowd cheering is gone, and crowd sounds stop as soon as you leave a game.</p></section>
+    <section class="un-section"><h3>TAB PLAYER LIST</h3><p>Hold Tab during a live match to see every player with live stats. Let go of Tab and the list closes.</p></section>
+    <section class="un-section"><h3>CHAT</h3><p>Green-shot and ankle-breaker auto reactions are now off by default. Turn them on in Settings, under Chat, if you want them.</p></section>
+    <section class="un-section"><h3>FIXES</h3><p>The camera no longer flips upside down after using the phone camera. Shoot-for-ball shots now count in your stats, and steals and blocks are no longer counted twice. Lobby 3v3 teammates are real players from My Team, not copies of you. Friend search only shows a rank once it is verified.</p></section>
 
     <div class="un-actions"><small>YOU'LL ONLY SEE THIS ONCE PER UPDATE.</small><button class="un-ok" id="unGotIt">GOT IT</button></div>
   </div>

@@ -8544,7 +8544,7 @@ function hostGame(cfg,humans){
    BUILD is this file's number. The server keeps the minimum build (app_config,
    set in the SQL editor). An older build gets a blocking update screen. If the
    server cannot be reached, the game keeps working. */
-const BUILD=1;
+const BUILD=2;
 function updGate(min){
   if(document.getElementById('updGate')) return;
   const d=document.createElement('div'); d.id='updGate';

@@ -1871,7 +1871,13 @@ function banScreen(b){ if(BAN_ON) return; BAN_ON=true;
   const block=e=>{ if(!document.getElementById('banScr')) return; const z=document.getElementById('banZoom'); if(!d.contains(e.target)&&!(z&&z.contains(e.target))){ e.stopPropagation(); e.preventDefault(); } };
   ['keydown','keyup','mousedown','pointerdown','click','wheel','touchstart'].forEach(k=>window.addEventListener(k,block,true)); }
 window.nba4kBanShow=banScreen;
-window.NBA4K_ACCOUNT={gate,uid:()=>ACC?ACC.uid:null,acct:()=>ACC,submitRank,rpc,board,saveState,loadState,setDisplayName,setShow,setEmail,changePassword,logout,deleteAccount,pwOK};
+/* realtime: the admin page pings a player's game so bans and edits land instantly */
+const RT={ch:null,ls:{},ready:false};
+function rtInit(){ if(RT.ch||!initDb()) return RT.ch; try{ RT.ch=db.channel('nba4k-admin',{config:{broadcast:{self:false}}});
+  for(const ev of ['ban','unban','acct','inv','pacc']) RT.ch.on('broadcast',{event:ev},m=>{ for(const f of (RT.ls[ev]||[])) try{ f((m&&m.payload)||{}); }catch(e){} });
+  RT.ch.subscribe(st=>{ RT.ready=st==='SUBSCRIBED'; }); }catch(e){ RT.ch=null; } return RT.ch; }
+const rt={ on(ev,fn){ (RT.ls[ev]=RT.ls[ev]||[]).push(fn); rtInit(); }, send(ev,payload){ const c=rtInit(); if(!c) return; try{ c.send({type:'broadcast',event:ev,payload}); }catch(e){} } };
+window.NBA4K_ACCOUNT={rt,gate,uid:()=>ACC?ACC.uid:null,acct:()=>ACC,submitRank,rpc,board,saveState,loadState,setDisplayName,setShow,setEmail,changePassword,logout,deleteAccount,pwOK};
 
 /* one-time reset of old local data from before accounts existed */
 try{ if(!localStorage.getItem('acct_fresh_v1')){ wipeLegacy(); localStorage.setItem('acct_fresh_v1','1'); } }catch(e){}
@@ -2087,7 +2093,7 @@ IT('f_bandaid','face','BAND-AID','common',['#e8b98a','#c48a5a']),IT('f_nosestrip
  IT('a2_crownp','arms','CROWN PENDANT','legendary',['#ffcf4a','#e63946'],{phys:1}),IT('a2_beads','arms','WOOD BEADS','common',['#8a5a32','#5a3d22'],{phys:1}),IT('a2_neon','arms','NEON CHAIN','epic',['#3dffa8','#ff6bd6'],{phys:1}),
  IT('x_watch','fun','ICED WATCH','legendary',['#e9eef7','#ffcf4a']),IT('x_bracelets','fun','BRACELET STACK','rare',['#ffcf4a','#e9eef7']),IT('x_grill','fun','GOLD GRILL','epic',['#ffcf4a','#b07a0a']),
  IT('k_rag','ankle','DEFAULT RAGDOLL','common',['#cfd6e4','#6a7385'],{free:1}),IT('k_roll','ankle','ROLLED ANKLE','rare',['#ff8a35','#7a3c14']),IT('k_face','ankle','FACE PLANT','rare',['#e6c08a','#7a5a32']),IT('k_buckle','ankle','KNEES BUCKLE','rare',['#9cc1ff','#2a43c0']),
- IT('k_splits','ankle','THE SPLITS','epic',['#d0a2ff','#5c1fa6']),IT('k_spin','ankle','SPIN OUT','epic',['#3dffa8','#0c6b45']),IT('k_pants','ankle','PANTSED (CUTSCENE)','mythic',['#ff7ab8','#ffffff']),IT('k_cooked','ankle','COOKED (CUTSCENE)','mythic',['#ffd23f','#ff3d00']),IT('k_mixtape','ankle','MIXTAPE','mythic',['#fff04d','#111111']),IT('k_slip','ankle','BANANA PEEL','epic',['#ffe14d','#6b4f1a']),IT('k_faint','ankle','DRAMATIC FAINT','epic',['#ff9ec7','#7a1f4a']),IT('k_tornado','ankle','TORNADO','legendary',['#9cc1ff','#1f3d7a']),IT('k_dog','ankle','DOG WALKED (CUTSCENE)','mythic',['#c98b4a','#5a3a1a']),IT('k_oil','ankle','BABY OIL (CUTSCENE)','mythic',['#ff9cc0','#f7dc7a']),IT('k_paps','ankle','PAPARAZZI (CUTSCENE)','mythic',['#ffffff','#2c2f36']),IT('k_cat','ankle','CAT ATTACK (CUTSCENE)','mythic',['#e08a3c','#ff2a3a']),IT('k_jimmy','ankle','JIMMY B (CUTSCENE)','mythic',['#9cc43c','#f2f2ee']),IT('k_baby','ankle','BABY DUNK (CUTSCENE)','mythic',['#8fd3ff','#ff7a1a']),IT('k_heaven','ankle','HEAVEN (CUTSCENE)','mythic',['#ffe680','#ffffff']),IT('k_cart','ankle','SHOPPING CART (CUTSCENE)','mythic',['#c9ced6','#d23b2a']),IT('k_keys','ankle','O ALGO (CUTSCENE)','mythic',['#ffd23a','#9aa3ad']),IT('k_dragon','ankle','DRAGON (CUTSCENE)','mythic',['#6e1010','#ffd23a']),IT('k_grapple','ankle','GRAPPLER (CUTSCENE)','mythic',['#1f2228','#ff7a1a']),IT('k_train','ankle','TRAIN (CUTSCENE)','mythic',['#c8202e','#ffd23a']),IT('k_back','ankle','BACKROOMS (CUTSCENE)','mythic',['#cdbb6a','#5a4c1a']),IT('k_ufo','ankle','UFO ABDUCTION (CUTSCENE)','mythic',['#7cff6a','#2a3340']),IT('k_volcano','ankle','VOLCANO (CUTSCENE)','mythic',['#ff5a10','#3a2418']),IT('k_portal','ankle','PORTAL (CUTSCENE)','mythic',['#a64dff','#2affc8']),IT('k_shark','ankle','SHARK ATTACK (CUTSCENE)','mythic',['#2a8fd6','#6f8696']),IT('k_hand','ankle','GIANT HAND (CUTSCENE)','mythic',['#e9b48a','#7a4a2a']),IT('k_pixel','ankle','PIXELATED (CUTSCENE)','mythic',['#5fae3a','#8a5a34']),IT('k_hole','ankle','BLACK HOLE (CUTSCENE)','mythic',['#111111','#ffaa3c']),IT('k_dino','ankle','DINO CHASE (CUTSCENE)','mythic',['#5d7a3a','#ffd23a']),IT('k_tv','ankle','TV SET (CUTSCENE)','mythic',['#5aa8ff','#0b8a33']),IT('k_moon','ankle','TO THE MOON (CUTSCENE)','mythic',['#c9c9cf','#1f5fbf']),IT('k_flush','ankle','FLUSHED (CUTSCENE)','mythic',['#f7f9fb','#3aa0e8']),IT('k_bsod','ankle','BLUE SCREEN (CUTSCENE)','mythic',['#1f4fbf','#ffffff']),IT('k_lag','ankle','LAG (CUTSCENE)','mythic',['#ff2a2a','#1f2228']),IT('k_grav','ankle','ZERO GRAVITY (CUTSCENE)','mythic',['#7a3cff','#d9c2ff']),IT('k_quake','ankle','EARTHQUAKE (CUTSCENE)','mythic',['#8a7a66','#3a2a1a']),IT('k_toon','ankle','CARTOON STUMBLE (CUTSCENE)','mythic',['#ffe14d','#ff7a1a']),IT('k_tpose','ankle','T-POSE (CUTSCENE)','mythic',['#ff4adf','#2a2f36']),IT('k_crew','ankle','TINY CREW (CUTSCENE)','mythic',['#ff8a1a','#9aa3ad']),IT('k_jackpot','ankle','JACKPOT (CUTSCENE)','mythic',['#ffd23a','#c8202e']),IT('k_inflate','ankle','INFLATION (CUTSCENE)','mythic',['#ff9ec7','#ffffff']),IT('k_tele','ankle','TELEPORT (CUTSCENE)','mythic',['#ff7a1a','#1a8aff']),IT('k_janitor','ankle','NIGHT SHIFT (CUTSCENE)','mythic',['#5a6a7a','#4f6b5a']),IT('k_ring','ankle','BOXING RING (CUTSCENE)','mythic',['#c81e24','#2a5ae0']),IT('h_bantu','hair','BANTU KNOTS','rare',['#16100d','#2b1d14']),IT('h_hipony','hair','HIGH PONYTAIL','rare',['#2b1d14','#ff3dc8'],{phys:1}),IT('h_shag','hair','SHAGGY MOP','epic',['#5a3d22','#2b1d14'],{jig:1,phys:1}),IT('h_liberty','hair','LIBERTY SPIKES','legendary',['#3dff6a','#ff3dc8'],{jig:1}),IT('h_curtain','hair','CURTAIN BANGS','rare',['#2b1d14','#16100d'],{phys:1}),IT('h_cornbun','hair','CORNROW BUN','epic',['#16100d','#2b1d14'],{jig:1}),IT('x_tubeman','fun','TUBE DANCER','legendary',['#ff3b3b','#ffd23a'],{phys:1}),IT('x_bunch','fun','BALLOON BUNCH','epic',['#ff3b5c','#3d8bff'],{phys:1}),IT('x_jellyfish','fun','JELLYFISH HAT','legendary',['#ff9ad5','#c08aff'],{phys:1,jig:1}),IT('x_foxtail','fun','FOX TAIL','epic',['#ff8a35','#fff6ea'],{phys:1}),IT('x_dragtail','fun','DRAGON TAIL + WINGS','mythic',['#5a2a8a','#ff3dc8'],{phys:1,jig:1}),IT('x_orbit','fun','ORBITING ORBS','legendary',['#3dfff0','#ff3dc8']),IT('wb_none','body','NO COSTUME','common',['#3a4256','#1b2130'],{free:1}),IT('wb_trex','body','INFLATABLE T-REX','mythic',['#5fae3a','#8fd35a'],{jig:1,phys:1}),IT('wb_alien','body','ALIEN CARRY','mythic',['#8fd18a','#0a0d12'],{jig:1,phys:1}),IT('wb_banana','body','PEELED BANANA','epic',['#ffe14d','#6b4a2a'],{phys:1}),IT('wb_ghost','body','BEDSHEET GHOST','rare',['#f6f7fb','#0b0b0f'],{phys:1}),IT('wb_robot','body','TIN ROBOT','legendary',['#9aa3ad','#3dfff0'],{phys:1}),IT('wb_astro','body','ASTRONAUT','legendary',['#f2f4f8','#ff7a1a']),IT('wb_chicken','body','GIANT CHICKEN','legendary',['#fbfaf5','#ff9a1f'],{jig:1,phys:1}),IT('wb_rat','body','TALL RAT','mythic',['#8b8e94','#e9a3ae'],{jig:1,phys:1}),
+ IT('k_splits','ankle','THE SPLITS','epic',['#d0a2ff','#5c1fa6']),IT('k_spin','ankle','SPIN OUT','epic',['#3dffa8','#0c6b45']),IT('k_pants','ankle','PANTSED (CUTSCENE)','mythic',['#ff7ab8','#ffffff']),IT('k_cooked','ankle','COOKED (CUTSCENE)','mythic',['#ffd23f','#ff3d00']),IT('k_mixtape','ankle','MIXTAPE','mythic',['#fff04d','#111111']),IT('k_slip','ankle','BANANA PEEL','epic',['#ffe14d','#6b4f1a']),IT('k_faint','ankle','DRAMATIC FAINT','epic',['#ff9ec7','#7a1f4a']),IT('k_tornado','ankle','TORNADO','legendary',['#9cc1ff','#1f3d7a']),IT('k_dog','ankle','DOG WALKED (CUTSCENE)','mythic',['#c98b4a','#5a3a1a']),IT('k_oil','ankle','BABY OIL (CUTSCENE)','mythic',['#ff9cc0','#f7dc7a']),IT('k_paps','ankle','PAPARAZZI (CUTSCENE)','mythic',['#ffffff','#2c2f36']),IT('k_cat','ankle','CAT ATTACK (CUTSCENE)','mythic',['#e08a3c','#ff2a3a']),IT('k_jimmy','ankle','JIMMY B (CUTSCENE)','mythic',['#9cc43c','#f2f2ee']),IT('k_baby','ankle','BABY DUNK (CUTSCENE)','mythic',['#8fd3ff','#ff7a1a']),IT('k_heaven','ankle','HEAVEN (CUTSCENE)','mythic',['#ffe680','#ffffff']),IT('k_cart','ankle','SHOPPING CART (CUTSCENE)','mythic',['#c9ced6','#d23b2a']),IT('k_keys','ankle','O ALGO (CUTSCENE)','mythic',['#ffd23a','#9aa3ad']),IT('k_dragon','ankle','DRAGON (CUTSCENE)','mythic',['#6e1010','#ffd23a']),IT('k_grapple','ankle','GRAPPLER (CUTSCENE)','mythic',['#1f2228','#ff7a1a']),IT('k_train','ankle','TRAIN (CUTSCENE)','mythic',['#c8202e','#ffd23a']),IT('k_back','ankle','BACKROOMS (CUTSCENE)','mythic',['#cdbb6a','#5a4c1a']),IT('k_ufo','ankle','UFO ABDUCTION (CUTSCENE)','mythic',['#7cff6a','#2a3340']),IT('k_volcano','ankle','VOLCANO (CUTSCENE)','mythic',['#ff5a10','#3a2418']),IT('k_portal','ankle','PORTAL (CUTSCENE)','mythic',['#a64dff','#2affc8']),IT('k_shark','ankle','SHARK ATTACK (CUTSCENE)','mythic',['#2a8fd6','#6f8696']),IT('k_hand','ankle','GIANT HAND (CUTSCENE)','mythic',['#e9b48a','#7a4a2a']),IT('k_pixel','ankle','PIXELATED (CUTSCENE)','mythic',['#5fae3a','#8a5a34']),IT('k_hole','ankle','BLACK HOLE (CUTSCENE)','mythic',['#111111','#ffaa3c']),IT('k_dino','ankle','DINO CHASE (CUTSCENE)','mythic',['#5d7a3a','#ffd23a']),IT('k_tv','ankle','TV SET (CUTSCENE)','mythic',['#5aa8ff','#0b8a33']),IT('k_moon','ankle','TO THE MOON (CUTSCENE)','mythic',['#c9c9cf','#1f5fbf']),IT('k_flush','ankle','FLUSHED (CUTSCENE)','mythic',['#f7f9fb','#3aa0e8']),IT('k_bsod','ankle','BLUE SCREEN (CUTSCENE)','mythic',['#1f4fbf','#ffffff']),IT('k_lag','ankle','LAG (CUTSCENE)','mythic',['#ff2a2a','#1f2228']),IT('k_grav','ankle','ZERO GRAVITY (CUTSCENE)','mythic',['#7a3cff','#d9c2ff']),IT('k_quake','ankle','EARTHQUAKE (CUTSCENE)','mythic',['#8a7a66','#3a2a1a']),IT('k_toon','ankle','CARTOON STUMBLE (CUTSCENE)','mythic',['#ffe14d','#ff7a1a']),IT('k_tpose','ankle','T-POSE (CUTSCENE)','mythic',['#ff4adf','#2a2f36']),IT('k_crew','ankle','TINY CREW (CUTSCENE)','mythic',['#ff8a1a','#9aa3ad']),IT('k_jackpot','ankle','JACKPOT (CUTSCENE)','mythic',['#ffd23a','#c8202e']),IT('k_inflate','ankle','INFLATION (CUTSCENE)','mythic',['#ff9ec7','#ffffff']),IT('k_tele','ankle','TELEPORT (CUTSCENE)','mythic',['#ff7a1a','#1a8aff']),IT('k_janitor','ankle','NIGHT SHIFT (CUTSCENE)','mythic',['#5a6a7a','#4f6b5a']),IT('k_ring','ankle','BOXING RING (CUTSCENE)','mythic',['#c81e24','#2a5ae0']),IT('h_bantu','hair','BANTU KNOTS','rare',['#16100d','#2b1d14']),IT('h_hipony','hair','HIGH PONYTAIL','rare',['#2b1d14','#ff3dc8'],{phys:1}),IT('h_shag','hair','SHAGGY MOP','epic',['#5a3d22','#2b1d14'],{jig:1,phys:1}),IT('h_liberty','hair','LIBERTY SPIKES','legendary',['#3dff6a','#ff3dc8'],{jig:1}),IT('h_curtain','hair','CURTAIN BANGS','rare',['#2b1d14','#16100d'],{phys:1}),IT('h_cornbun','hair','CORNROW BUN','epic',['#16100d','#2b1d14'],{jig:1}),IT('x_tubeman','fun','TUBE DANCER','legendary',['#ff3b3b','#ffd23a'],{phys:1}),IT('x_bunch','fun','BALLOON BUNCH','epic',['#ff3b5c','#3d8bff'],{phys:1}),IT('x_jellyfish','fun','JELLYFISH HAT','legendary',['#ff9ad5','#c08aff'],{phys:1,jig:1}),IT('x_foxtail','fun','FOX TAIL','epic',['#ff8a35','#fff6ea'],{phys:1}),IT('x_dragtail','fun','DRAGON TAIL + WINGS','mythic',['#5a2a8a','#ff3dc8'],{phys:1,jig:1}),IT('x_orbit','fun','ORBITING ORBS','legendary',['#3dfff0','#ff3dc8']),IT('wb_none','body','NO COSTUME','common',['#3a4256','#1b2130'],{free:1}),IT('wb_trex','body','INFLATABLE T-REX','mythic',['#5fae3a','#8fd35a'],{jig:1,phys:1}),IT('wb_alien','body','ALIEN CARRY','mythic',['#8fd18a','#0a0d12'],{jig:1,phys:1}),IT('wb_banana','body','PEELED BANANA','epic',['#ffe14d','#6b4a2a'],{phys:1}),IT('wb_ghost','body','BEDSHEET GHOST','rare',['#f6f7fb','#0b0b0f'],{phys:1}),IT('wb_robot','body','TIN ROBOT','legendary',['#9aa3ad','#3dfff0'],{phys:1}),IT('wb_astro','body','ASTRONAUT','legendary',['#f2f4f8','#ff7a1a']),IT('wb_chicken','body','GIANT CHICKEN','legendary',['#fbfaf5','#ff9a1f'],{jig:1,phys:1}),IT('wb_rat','body','TALL RAT','mythic',['#8b8e94','#e9a3ae'],{jig:1,phys:1}),IT('wb_hotdog','body','HOT DOG','legendary',['#e3a35a','#b5452a'],{jig:1}),IT('wb_octo','body','INFLATABLE OCTOPUS','mythic',['#9b4dff','#f1d6ff'],{jig:1,phys:1}),IT('wb_frog','body','GIANT FROG','epic',['#4fbf3a','#ff6b8a'],{jig:1,phys:1}),IT('wb_cactus','body','CACTUS','rare',['#3f9a4a','#ff5fa8'],{jig:1}),
  IT('x_anklet','fun','ANKLET CHAIN','rare',['#ffcf4a','#cfd6e4']),IT('x_waist','fun','WAIST CHAIN','epic',['#ffcf4a','#b07a0a'],{phys:1}),IT('x_icedrope','fun','ICED ROPE','mythic',['#e9eef7','#9cc1ff'],{phys:1}),IT('x_jetpack','fun','JETPACK','mythic',['#c0c6d4','#ff7a1a']),IT('x_sword','fun','BACK SWORD','legendary',['#e9eef7','#111111']),IT('x_cat','fun','CAT EARS','rare',['#16181f','#ff9ec7']),IT('x_unicorn','fun','UNICORN HORN','epic',['#ffe14d','#ff6bd6']),IT('x_bubble','fun','BUBBLE GUM','rare',['#ff8ac8','#ffffff'],{phys:1}),IT('x_dino','fun','DINO SPIKES','epic',['#3dbf5a','#1a6b2a']),IT('x_tutu','fun','TUTU','rare',['#ffb3d9','#ff6bd6'],{phys:1}),IT('x_flower','fun','FLOWER CROWN','rare',['#ff6bd6','#ffe14d']),IT('x_fairy','fun','FAIRY WINGS','legendary',['#b3f0ff','#ff9ef0'],{phys:1}),IT('x_tie','fun','NECKTIE','common',['#c1121f','#111111'],{phys:1}),IT('x_bowtie','fun','BOW TIE','common',['#111111','#c1121f']),IT('x_duck','fun','RUBBER DUCK HAT','epic',['#ffe14d','#ff8a35'],{phys:1}),IT('x_chef','fun','CHEF HAT','rare',['#ffffff','#dddddd']),IT('x_ufo','fun','UFO ORBIT','mythic',['#9cff3d','#c0c6d4'])
 ];
 const ITEM=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
@@ -4697,7 +4703,7 @@ function humanCheck(c){ const C=G.check, p=c.player; if(p&&p.goto){ c.pAcc=c.rAc
   c.pAcc=c.rAcc=0; c.relM=null; }
 
 /* ================= events ================= */
-function emit(k,data={}){ const e=Object.assign({k},data); handleEvent(e); if(G.role==='host') netBroadcast(Object.assign({t:'e'},e)); }
+function emit(k,data={}){ const e=Object.assign({k},data); handleEvent(e); if(G.role==='host'||(G.role==='local'&&net.specs&&net.specs.length)) netBroadcast(Object.assign({t:'e'},e)); }
 function emitTo(ctrl,k,data){ if(ctrl.kind==='local') handleEvent(Object.assign({k},data)); else if(ctrl.client&&G.role==='host') netSendTo(ctrl.client,Object.assign({t:'e',k},data)); }
 /* Online pause menus are local UI only. Never pause or broadcast a network match. */
 function netPause(on){ /* intentionally disabled: online simulation must keep running */ }
@@ -4793,7 +4799,7 @@ function releaseShot(p,mIn){
 function contestOf(p){
   let c=0; const hz=hoopZ(p.team), tx=-p.x, tz=hz-p.z, tl=Math.hypot(tx,tz)||1;
   for(const d of G.teams[1-p.team]){ const dx=d.x-p.x, dz=d.z-p.z, ds=Math.hypot(dx,dz); if(ds>2.5) continue;
-    const front=(dx*tx+dz*tz)/((ds||1)*tl); const jq=d.jq&&d.jq.sh===p&&G.time-d.jq.t<1.4?d.jq.q:-1; const f=(d.ctrl&&d===myPlayer()&&G.time<DEF.lockUntil?1.3:1)*(jq<0?1:0.72+0.6*jq)*clamp((2.5-ds)/1.7,0,1)*(front>0.2?1:0.35)*(d.y>0.1||d.contest?1.25:0.8)*(0.7+0.3*d.r.def)*(1+(d.h-p.h)*0.8)*(d.ctrl&&!p.ctrl?((G.ranked&&G.running)?1.25:1.45):1); c=Math.max(c,f); }
+    const front=(dx*tx+dz*tz)/((ds||1)*tl); const jq=d.jq&&d.jq.sh===p&&G.time-d.jq.t<1.4?d.jq.q:-1; const f=(d.ctrl&&d===myPlayer()&&G.time<DEF.lockUntil?1.3:1)*(jq<0?1:0.72+0.6*jq)*clamp((2.5-ds)/1.7,0,1)*(front>0.2?1:0.35)*(d.y>0.1||d.contest?1.25:0.8)*(0.7+0.3*d.r.def)*(1+(d.h-p.h)*0.8)*(d.ctrl&&!p.ctrl?((G.ranked&&G.running)?1.35:1.6):1); c=Math.max(c,f); }
   return clamp(c,0,1);
 }
 function aimError(p,fy,fpit){ const hz=hoopZ(p.team), dx=-p.x, dz=hz-p.z, d=Math.hypot(dx,dz)||1, eye=p.y+1.86*p.sc; const dy=angDiff(fy,Math.atan2(dx,dz)), dp=fpit-Math.atan2(RIM_Y+0.1-eye,d); const err=Math.hypot(dy,dp*0.8);
@@ -4838,7 +4844,7 @@ function shotProb(p,kind,D,contest,info){
     if(info.spd0!=null&&!info.fade) base*=lerp(1,0.84,clamp((info.spd0-1.6)/4,0,1)); // off-balance: feet not set
     if(info.cs) base*=1.05; // catch and shoot rhythm
     const greenCap=D<6.5?0.96:D<THREE_R+0.4?0.9:D<8.6?0.78:Math.max(0.12,0.55-(D-8.6)*0.18);
-    prob=info.green?1:p.ctrl?base*(0.42+0.58*info.q)*(1-0.66*contest):base*(0.32+0.68*info.q)*(1-0.9*contest)*0.9; }
+    prob=info.green?1:p.ctrl?base*(0.42+0.58*info.q)*(1-0.66*contest):base*(0.32+0.68*info.q)*(1-0.9*contest)*0.86; }
   if(!info.green&&G.qteC&&G.qteC.s===p&&G.time-G.qteC.t<1.6) prob*=G.qteC.k;
   if(!info.green){ prob*=1+(p.info.form||0); const mom=(G.mom||0)*(p.team?-1:1); if(mom>0.35) prob*=1.03; }
   if(!info.green&&p.superT>G.time) prob=Math.min(0.97,prob*1.25);
@@ -4932,7 +4938,7 @@ function greenWindow(p,type){
   if(p.ctrl){
     gwBase = (G.ranked&&G.running) ? (df.green||0.05) : (DIFF[G.diff]?.green ?? 0.052);
   } else {
-    gwBase = (G.ranked&&G.running) ? Math.min((df.aiGreen ?? 1)*0.6, lerp(0.052,0.034,aiSkillK())) : lerp(0.05,0.032,aiSkillK()); /* CPU greens are earned, not automatic */
+    gwBase = (G.ranked&&G.running) ? Math.min((df.aiGreen ?? 1)*0.55, lerp(0.047,0.031,aiSkillK())) : lerp(0.045,0.029,aiSkillK()); /* CPU greens are earned, not automatic */
   }
   let gw=gwBase*(p.superT>G.time?1.6:1)*(p.ctrl?((G.ranked&&G.running)?0.9:0.95):1);
   if(p.hot>=5) gw*=1.3;
@@ -5389,7 +5395,7 @@ function doSteal(p,lock){ if(p.ctrl&&ball.mode==='pass'&&!ball.owner&&jumpPass(p
   const skAi = aiSkillK();
   if(!p.ctrl&&h.ctrl) ch *= (G.ranked&&G.running) ? lerp(0.20,0.80,skAi) : ([0.4,0.65,0.9][G.diff] ?? 0.65); // Bronze AI steals way less
   if(p.ctrl){ /* 2K-style: the ball has to be exposed and you have to be in front and close */ const ex=ballExposed(h,p), inMove=h.action&&['cross','btb','hesi'].includes(h.action.type)&&h.action.t>0.08&&h.action.t<0.3; const fx=Math.sin(h.face), fz=Math.cos(h.face), front=((p.x-h.x)*fx+(p.z-h.z)*fz)/(d||1); ch=0.16*(p.r.def/(0.5+0.5*h.r.hnd))*(ex?1.5:0.45)*(inMove?1.6:1)*(front>0.2?1:front>-0.3?0.6:0.25)*(d<1.25?1:d<1.8?0.55:0.15)*(h.holdBall?0.5:1); }
-  if(p.ctrl&&!h.ctrl) ch*=1.0;
+  if(p.ctrl&&!h.ctrl) ch*=1.12;
   if(p.ctrl&&!h.ctrl) ch *= (G.ranked&&G.running) ? (lerp(1.15,0.88,skAi) * 0.9) : (([1.2,1,0.8][G.diff|0] ?? 1) * (G.ranked?0.7:1));
   if(p.ctrl&&d>2.0) ch*=0.7; // reaching from too far
   if(p.ctrl) setTimeout(()=>{ if(ball.owner===h&&p.stealWhiff&&!p.action&&(DEF.q==='red'||DEF.q==='yellow')){ p.action={type:'react',t:0,T:0.3,style:'stumble'}; } },300); /* whiff out of position = off balance */
@@ -8654,7 +8660,7 @@ function onConnData(conn,d){
   if(d.t==='em'&&cl&&G.role==='host'&&cl.ctrl&&cl.ctrl.player&&typeof d.id==='string'&&EMO_ALL[d.id]){ const p=cl.ctrl.player; if(d.id.startsWith('s_')) emit('stk',{gi:p.gi,id:d.id}); else emit('emote',{gi:p.gi,id:d.id}); return; }
   if(d.t==='pz'&&cl&&G.role==='host'){ /* Ignore legacy pause packets; online games never pause. */ return; }
   if(d.t==='i'&&cl&&G.role==='host'){ feedCtrl(cl.ctrl,{mx:clamp(+d.x||0,-1,1),mz:clamp(+d.z||0,-1,1),b:d.b|0,fy:typeof d.fy==='number'?d.fy:null,fp:+d.fp||0,pt:typeof d.pt==='number'?d.pt:-1},typeof d.rm==='number'?d.rm:null); return; }
-  if(d.t==='hello'){ if(net.members.length>=4||G.running&&G.role!=='attract'){ safeSend(conn,{t:'full'}); setTimeout(()=>conn.close(),300); return; } net.members.push({conn,prof:sanitizeProf(d.prof)}); renderParty(); partyBroadcast(); sfx('ui'); return; }
+  if(d.t==='hello'){ if(net.members.length>=4||G.running&&G.role!=='attract'){ safeSend(conn,{t:'full'}); setTimeout(()=>conn.close(),300); return; } net.members.push({conn,prof:sanitizeProf(d.prof)}); try{ const fp=net.members[net.members.length-1].prof.fid; if(fp) net.pending=(net.pending||[]).filter(p=>p.fid!==fp); partyPendRender(); }catch(e){} renderParty(); partyBroadcast(); sfx('ui'); return; }
   if(d.t==='lem'){ const id=String(d.id||''); if(id!=='__stop'&&!EMO_ALL[id]) return; if(net.leader){ const m=net.members.find(m=>m.conn===conn); if(!m) return; const k=m.prof.fid||m.prof.name; lemApply(k,id); for(const x of net.members) if(x!==m) safeSend(x.conn,{t:'lem',id,k}); } else lemApply(String(d.k||''),id); return; }
   if(d.t==='gchat'){ const txt=String(d.m||'').replace(/[\u0000-\u001f]/g,' ').trim().slice(0,120); if(!txt) return;
     if(G.role==='host'){ const c0=net.clients.find(c=>c.conn===conn); const p=c0&&c0.ctrl&&c0.ctrl.player; if(!p) return; const now=performance.now(); if(c0.gcT&&now-c0.gcT<600) return; c0.gcT=now; gcShow(p,txt); for(const c of net.clients) if(c.conn!==conn) safeSend(c.conn,{t:'gchat',gi:p.gi,m:txt}); return; }
@@ -8673,7 +8679,8 @@ function onConnData(conn,d){
   if(d.t==='vcount'){ renderVoteCounts(d.c||[]); return; }
   if(d.t==='voteres'){ try{ voteWinner(d.i|0); }catch(e){} guestStartWatch(conn); return; }
   if(d.t==='start'){ if(G.running&&G.role==='guest'&&net.hostConn===conn&&G.cfg&&G.cfg.startId&&G.cfg.startId===d.cfg.startId) return; hideVote(); hideQueue(); net.hostConn=conn; G.myCi=d.ci; net.waitStart=0; try{ startGame(d.cfg,'guest'); safeSend(conn,{t:'started',sid:d.cfg&&d.cfg.startId}); }catch(e){ console.warn('guest start failed',e); if(G.running&&G.role==='guest') safeSend(conn,{t:'started',sid:d.cfg&&d.cfg.startId}); else safeSend(conn,{t:'needstart'}); } return; }
-  if(G.role==='guest'){ if(d.t==='s') applySnap(d); else if(d.t==='e') handleEvent(d); else if(d.t==='end') { toLobby('The host ended the game.'); } }
+  if(G.role==='guest'&&!G.spec&&conn===net.hostConn&&net.specs&&net.specs.length&&(d.t==='s'||d.t==='e'||d.t==='end')) for(const sp of net.specs) safeSend(sp.conn,d); /* relay to whoever is watching me */
+  if(G.role==='guest'&&!G.spec){ if(d.t==='s') applySnap(d); else if(d.t==='e') handleEvent(d); else if(d.t==='end') { toLobby('The host ended the game.'); } }
 }
 function onConnClose(conn){
   const mi=net.members.findIndex(m=>m.conn===conn); if(mi>=0){ net.members.splice(mi,1); renderParty(); partyBroadcast(); }
@@ -8721,7 +8728,7 @@ function joinMatchHost(hostId){
   if(!net.peer) return; const conn=net.peer.connect(hostId,{reliable:true,serialization:'json'});
   conn.on('open',()=>safeSend(conn,{t:'qmember',prof:myProfile()})); conn.on('data',d=>onConnData(conn,d)); conn.on('close',()=>onConnClose(conn));
 }
-function netBroadcast(o){ for(const c of net.clients) safeSend(c.conn,o); }
+function netBroadcast(o){ for(const c of net.clients) safeSend(c.conn,o); if(net.specs) for(const s of net.specs) safeSend(s.conn,o); }
 function netSendTo(cl,o){ safeSend(cl.conn,o); }
 function startVote(cfg,humans){ const pool=MAPS.map(m=>m[0]).sort(()=>Math.random()-0.5).slice(0,4); net.vote={cfg,humans,maps:pool,votes:new Map(),end:performance.now()+10000};
   for(const h of humans) if(h.conn) safeSend(h.conn,{t:'vote',maps:pool,secs:10}); const tick=()=>{ const V=net.vote; if(!V) return; if(V.votes.size>=V.humans.filter(h=>!h.conn||h.conn.open!==false).length||performance.now()>=V.end) return finishVote(); setTimeout(tick,200); }; setTimeout(tick,200); try{ showVote(pool,10,true); }catch(e){ console.warn('vote ui',e); } }
@@ -9041,12 +9048,12 @@ function applySnap(s){
   G.sfb=s.sfb?{p:G.players[s.sfb[0]]||null,round:s.sfb[1],res:[s.sfb[2]<0?null:!!s.sfb[2],s.sfb[3]<0?null:!!s.sfb[3]],stage:SFBST[s.sfb[4]]||'feed',t:s.sfb[5]||0,turn:G.players[s.sfb[0]]?G.players[s.sfb[0]].team:0}:null;
 }
 function guestFrame(dt){
-  const inp=readDevices(), me=myPlayer(), now=performance.now(), held=!!(inp.b&B.SHOOT); let rm=null;
+  const inp=G.spec?{mx:0,mz:0,b:0,fy:null,fp:0,pt:-1}:readDevices(), me=myPlayer(), now=performance.now(), held=!!(inp.b&B.SHOOT); let rm=null;
   if(held&&!gst.prevShoot){ gst.shotT0=now; gst.metering=true; }
   if(!held&&gst.prevShoot&&gst.metering){ rm=clamp((now-gst.shotT0)/1000/SHOT_TIME,0,1.2); gst.metering=false; }
   if(gst.metering&&(now-gst.shotT0)/1000/SHOT_TIME>1.2) gst.metering=false;
   gst.prevShoot=held; gst.sendT+=dt;
-  if(net.hostConn&&(inp.b!==gst.lastB||rm!=null||gst.sendT>0.016)){ gst.sendT=0; gst.lastB=inp.b; safeSend(net.hostConn,{t:'i',x:r2(inp.mx),z:r2(inp.mz),b:inp.b,rm,fy:inp.fy,fp:r2(inp.fp),pt:inp.pt}); }
+  if(net.hostConn&&!G.spec&&(inp.b!==gst.lastB||rm!=null||gst.sendT>0.016)){ gst.sendT=0; gst.lastB=inp.b; safeSend(net.hostConn,{t:'i',x:r2(inp.mx),z:r2(inp.mz),b:inp.b,rm,fy:inp.fy,fp:r2(inp.fp),pt:inp.pt}); }
   const k=1-Math.exp(-dt*22);
   for(const p of G.players){ if(!p.nt||G.showcase) continue; const ag=Math.min(0.12,(now-(p.ntT||now))/1000), txp=p.nt.x+(p.nvx||0)*ag, tzp=p.nt.z+(p.nvz||0)*ag; p.vx=p.nvx||0; p.vz=p.nvz||0; p.x+=(txp-p.x)*k; p.z+=(tzp-p.z)*k; p.y+=(p.nt.y-p.y)*Math.min(1,k*1.5); p.face+=angDiff(p.face,p.nt.f)*k;
     if(p.action) p.action.t+=dt; if(ball.owner===p&&!p.holdBall&&!p.action) p.drib=(p.drib+dt/dribPeriod(p))%1; }
@@ -9054,7 +9061,7 @@ function guestFrame(dt){
   else if(ball.owner){ heldBallPos(ball.owner,_bp); ball.x=_bp.x; ball.y=_bp.y; ball.z=_bp.z; }
 }
 let netSendT=0;
-function hostNet(dt){ G._pstT=(G._pstT||0)+dt; if(G._pstT>1.2&&net.clients.length){ G._pstT=0; emit('pstats',{a:G.players.map(p=>{ const s2=pst(p); return [p.gi,s2.pts|0,s2.reb|0,s2.ast|0,s2.stl|0,s2.blk|0,s2.fgm|0,s2.fga|0,s2.tpm|0,s2.tpa|0,s2.ftm|0,s2.fta|0,s2.tov|0]; })}); } netSendT+=dt; if(netSendT>=1/30&&net.clients.length){ netSendT=0; netBroadcast(snapshot()); } }
+function hostNet(dt){ const nOut=net.clients.length+((net.specs&&net.specs.length)|0); G._pstT=(G._pstT||0)+dt; if(G._pstT>1.2&&nOut){ G._pstT=0; emit('pstats',{a:G.players.map(p=>{ const s2=pst(p); return [p.gi,s2.pts|0,s2.reb|0,s2.ast|0,s2.stl|0,s2.blk|0,s2.fgm|0,s2.fga|0,s2.tpm|0,s2.tpa|0,s2.ftm|0,s2.fta|0,s2.tov|0]; })}); } netSendT+=dt; if(netSendT>=1/30&&nOut){ netSendT=0; netBroadcast(snapshot()); } }
 /* ================= lobby stage (showcase) ================= */
 const stage={sel:-1,hover:-1,on:false,mode:'play',list:[],key:'',rotY:0,rotX:0,mouseX:0,mouseY:0,preview:null,trailT:0,celebT:0,court:''};
 const SLOT_POS=[[0,0],[-1.35,-0.7],[1.35,-0.7],[-2.6,-1.4],[2.6,-1.4]];
@@ -9304,6 +9311,7 @@ $('#tgrid').addEventListener('click',e=>{ const b=e.target.closest('.tcard'); if
 $('#wbReady').addEventListener('click',()=>{ sfx('ui'); endWarmup(); });
 $('#btnPlay').addEventListener('click',()=>{
   initAudio(); sfx('uib'); if(!net.leader) return;
+  { const W=partyWaiting(); if(W){ toast('WAITING FOR '+W.map(p=>p.name).join(', '),{size:'sm',tc:'#ffd23a',sub:'THEY\'RE FINISHING A GAME · THEY JOIN THE SECOND IT ENDS'}); return; } }
   if(settings.mode==='train'){ return hostGame({train:true,n:5,court:settings.court,diff:+settings.diff,len:+settings.len,t0:+settings.team0,t1:+settings.team1},[{team:0,conn:null,prof:myProfile()}]); }
   if(settings.mode==='coach'){ return hostGame({coach:true,n:5,court:settings.court,diff:+settings.diff,len:+settings.len,t0:+settings.team0,t1:+settings.team1},[{team:0,conn:null,prof:myProfile()}]); }
   if(settings.mode==='king'){ G.kingRun=G.kingRun&&G.kingRun.live?G.kingRun:{n:0,live:true}; return hostGame({n:1,king:true,court:settings.court,diff:Math.min(2,Math.floor(G.kingRun.n/2)),len:0,t0:+settings.team0,t1:(+settings.team0+3+G.kingRun.n*5)%TEAMS.length},[{team:0,conn:null,prof:myProfile()}]); }
@@ -9404,8 +9412,9 @@ function frData(conn,d){ if(!d||typeof d!=='object') return; const id=String(d.f
     if(!FR.reqs.some(r=>r.id===id)) FR.reqs.push({id,name,lvl:d.lvl|0}); safeSend(conn,{t:'ok'}); frNote(`<b>${name}</b> sent you a friend request`,[['ACCEPT',()=>frAccept(id)],['DECLINE',()=>frDecline(id)]]); sfx('call'); frRender(); return; }
   if(d.t==='facc'){ frAdd(id,name,d.lvl); safeSend(conn,{t:'ok'}); frNote(`<b>${name}</b> accepted your friend request`); return; }
   if(d.t==='fdel'){ SAVE.friends=SAVE.friends.filter(f=>f.id!==id); persist(); frRender(); return; }
-  if(d.t==='inv'){ const code=String(d.code||'').toUpperCase().slice(0,5); if(code.length!==5) return; const acc=isFriend(id); safeSend(conn,{t:'ok',accepted:acc,from:SAVE.fid,name:frName()}); if(!acc) return; FR.invites=FR.invites.filter(v=>v.id!==id); FR.invites.push({id,name,code,t:Date.now()});
-    frNote(`<b>${name}</b> invited you to their party`,[['JOIN',()=>frJoinCode(code,id)],['LATER',()=>{}]],12000); sfx('call'); frRender(); return; }
+  if(d.t==='inv'){ const code=String(d.code||'').toUpperCase().slice(0,5); if(code.length!==5) return; const acc=isFriend(id); safeSend(conn,{t:'ok',accepted:acc,from:SAVE.fid,name:frName()}); if(!acc) return; onPartyInvite(id,name,code); return; }
+  if(d.t==='pacc'){ onPartyAccept(id,name,d.code,d); return; }
+  if(d.t==='spec'){ specRequest(conn,id,name); return; }
   if(d.t==='joinme'){ safeSend(conn,{t:'joinok',...frMyState()}); return; }
   if(d.t==='hi'||d.t==='st'){ const f=SAVE.friends.find(f=>f.id===id); if(f){ FR.st[id]={on:true,party:d.party||'',size:d.size|0,inGame:!!d.inGame,t:Date.now()}; if(FR.bye) delete FR.bye[id]; if(f.name!==name&&name){ f.name=name; persist(); } frRender(); } if(d.t==='hi') safeSend(conn,{t:'st',from:SAVE.fid,name:frName(),lvl:SAVE.level,...frMyState()}); return; }
   if(d.t==='ok'&&conn._link&&FR.sent&&FR.sent[id]&&Date.now()-FR.sent[id]<15000&&!FR.sent['ack_'+id]){ FR.sent['ack_'+id]=1; const f=SAVE.friends.find(f=>f.id===id); if(d.accepted!==false) invNote(((f&&f.name)||'FRIEND')+' GOT YOUR INVITE',false); setTimeout(()=>{ delete FR.sent['ack_'+id]; },15000); return; } }
@@ -9526,6 +9535,7 @@ async function inviteFriend(id){
   invNote('SENDING INVITE…',false);
   const ok=await ensureLeaderPeer(); if(!ok||!net.code){ invNote('COULD NOT OPEN A PARTY',true); return; }
   FR.sent=FR.sent||{}; FR.sent[id]=Date.now(); invNote('INVITED '+nm,false); renderParty(); frRender(); setTimeout(()=>frRender(),INV_WAIT+200);
+  try{ NBA4K_ACCOUNT.rt.send('inv',{to:id,from:SAVE.fid,name:frName(),lvl:SAVE.level,code:net.code}); }catch(e){}
   if(frFast(id,{t:'inv',code:net.code})) return;
   frSend(id,{t:'inv',code:net.code},d=>{
     if(d&&d.t==='ok'&&d.accepted!==false){ invNote(nm+' GOT YOUR INVITE',false); return; }
@@ -9534,7 +9544,7 @@ async function inviteFriend(id){
   },8000);
 }
 async function frInvite(id){ sfx('uib'); return inviteFriend(id); }
-function frJoinCode(code,id){ if(G.running&&G.role!=='attract'){ toast('FINISH YOUR GAME FIRST',{size:'sm'}); return; } FR.invites=FR.invites.filter(v=>v.id!==id); showTab('play'); partyJoin(code); frToggle(false); frRender(); }
+function frJoinCode(code,id){ if(G.running&&G.role!=='attract'){ const v=FR.invites.find(x=>x.id===id&&x.code===code)||{id,code,name:((SAVE.friends.find(f=>f.id===id)||{}).name||'FRIEND')}; invAccept(v); return; } FR.invites=FR.invites.filter(v=>v.id!==id); showTab('play'); partyJoin(code); frToggle(false); frRender(); }
 function frJoin(id){ const s=FR.st[id]; if(s&&s.party) frJoinCode(s.party,id); }
 function frNote(html,btns,ms){ let box=$('#frNotes'); if(!box){ box=document.createElement('div'); box.id='frNotes'; document.body.appendChild(box); }
   const n=document.createElement('div'); n.className='frn'; n.innerHTML=`<div class="frn-t">${html}</div>`+(btns&&btns.length?`<div class="frn-b">${btns.map((b,i)=>`<button class="btn${i===0?' pri':''}" data-i="${i}">${b[0]}</button>`).join('')}</div>`:''); box.appendChild(n);
@@ -9550,7 +9560,7 @@ function frRender(){ frBadge(); if(!FR.open) return; const el=$('#frBody'); if(!
   if(FR.invites.length) h+=`<div class="lbl">PARTY INVITES</div>`+FR.invites.map(v=>`<div class="frr"><div class="fra">${esc(v.name)[0]||'?'}</div><div class="frm"><b>${esc(v.name)}</b><small>INVITED YOU · ${v.code}</small></div><button class="btn pri sm" data-joincode="${v.code}" data-id="${v.id}">JOIN</button></div>`).join('');
   if(FR.reqs.length) h+=`<div class="lbl">FRIEND REQUESTS</div>`+FR.reqs.map(r=>`<div class="frr"><div class="fra">${esc(r.name)[0]||'?'}</div><div class="frm"><b>${esc(r.name)}</b><small>LV ${r.lvl||1} · ${r.id}</small></div><button class="btn pri sm" data-acc="${r.id}">ACCEPT</button><button class="btn sm" data-dec="${r.id}">✕</button></div>`).join('');
   h+=`<div class="lbl">FRIENDS · ${fr.length}</div>`;
-  h+=fr.length?fr.map(f=>{ const s=st(f.id); const canInv=s.on&&!s.inGame, canJoin=s.on&&!s.inGame&&s.party&&s.party!==net.code; return `<div class="frr${s.on?' on':''}"><div class="fra">${esc(f.name)[0]||'?'}</div><div class="frm fr-prof" data-fprof="${esc(f.id)}"><b>${esc(f.name)}</b><small>${label(f)}</small></div>${canJoin?`<button class="btn sm" data-join="${f.id}">JOIN</button>`:''}${canInv?(invWaiting(f.id)?'<button class="btn sm" disabled>INVITED ✓</button>':`<button class="btn pri sm" data-inv="${f.id}">INVITE</button>`):''}<button class="btn sm ghost" data-rm="${f.id}" title="Remove friend">✕</button></div>`; }).join(''):`<div class="fr-empty">No friends yet. Share your code or add theirs above.</div>`;
+  h+=fr.length?fr.map(f=>{ const s=st(f.id); const canInv=s.on&&!s.inGame, canJoin=s.on&&!s.inGame&&s.party&&s.party!==net.code; return `<div class="frr${s.on?' on':''}"><div class="fra">${esc(f.name)[0]||'?'}</div><div class="frm fr-prof" data-fprof="${esc(f.id)}"><b>${esc(f.name)}</b><small>${label(f)}</small></div>${s.on&&s.inGame?`<button class="btn sm" data-spec="${f.id}">WATCH</button>`:''}${canJoin?`<button class="btn sm" data-join="${f.id}">JOIN</button>`:''}${canInv?(invWaiting(f.id)?'<button class="btn sm" disabled>INVITED ✓</button>':`<button class="btn pri sm" data-inv="${f.id}">INVITE</button>`):''}<button class="btn sm ghost" data-rm="${f.id}" title="Remove friend">✕</button></div>`; }).join(''):`<div class="fr-empty">No friends yet. Share your code or add theirs above.</div>`;
   if(SAVE.fout.length) h+=`<div class="lbl">SENT</div>`+SAVE.fout.map(id=>`<div class="frr"><div class="fra">?</div><div class="frm"><b>${id}</b><small>WAITING FOR THEM TO ACCEPT</small></div><button class="btn sm ghost" data-cancel="${id}">✕</button></div>`).join('');
   frRecentAdd(partyList()); const rec=FR.recent.filter(r=>!isFriend(r.id)&&!SAVE.fout.includes(r.id));
   if(rec.length) h+=`<div class="lbl">RECENT PLAYERS</div>`+rec.map(r=>`<div class="frr"><div class="fra">${esc(r.name)[0]||'?'}</div><div class="frm fr-prof" data-fprof="${esc(r.id)}"><b>${esc(r.name)}</b><small>LV ${r.lvl||1}</small></div><button class="btn sm" data-addid="${r.id}">ADD</button></div>`).join('');
@@ -9686,7 +9696,7 @@ function buildFriendsUI(){
   });
   frSearchInput(); $('#frSuggest').addEventListener('click',e=>{ const b=e.target.closest('[data-frpick]'); if(!b) return; const r=$('#frSuggest')._rows[Number(b.dataset.frpick)]; if(!r) return; $('#frAdd').value=r.username; frSuggestHide(); $('#frStat').textContent=`Selected ${r.display_name||r.username} (@${r.username}). Press ADD to send a request.`; });
   $('#frBody').addEventListener('click',e=>{ const pf=e.target.closest('[data-fprof]'); if(pf&&!e.target.closest('button')){ openFriendProf(pf.dataset.fprof); return; } const t=e.target.closest('button'); if(!t) return; const D=t.dataset;
-    if(D.acc) frAccept(D.acc); else if(D.dec) frDecline(D.dec); else if(D.inv) frInvite(D.inv); else if(D.join) frJoin(D.join); else if(D.rm) frRemove(D.rm); else if(D.joincode) frJoinCode(D.joincode,D.id); else if(D.addid) frRequestId(D.addid); else if(D.cancel){ SAVE.fout=SAVE.fout.filter(x=>x!==D.cancel); persist(); frRender(); } });
+    if(D.acc) frAccept(D.acc); else if(D.dec) frDecline(D.dec); else if(D.inv) frInvite(D.inv); else if(D.join) frJoin(D.join); else if(D.spec) specWatch(D.spec); else if(D.rm) frRemove(D.rm); else if(D.joincode) frJoinCode(D.joincode,D.id); else if(D.addid) frRequestId(D.addid); else if(D.cancel){ SAVE.fout=SAVE.fout.filter(x=>x!==D.cancel); persist(); frRender(); } });
 }
 /* ===================== PLAYER REGISTRY (spreads peer to peer) · UNIQUE NAMES · LOOKUP ===================== */
 /* There is no central server: every client keeps a registry of every player it has heard of, and swaps it with
@@ -9772,7 +9782,7 @@ function renderLocker(){
   if(shop&&lockCat==='wheel') lockCat='hair'; { const li=$('#lockInfo'); if(li) li.style.display=''; }
   $('#lockCats').innerHTML=`<div class="lbl">${shop?'SHOP · BUY NEW GEAR':'LOCKER · YOUR GEAR'}</div>`+(shop?CATS:[...CATS,WHEEL_CAT]).map(([k,n,ic])=>{ if(k==='wheel') return `<button class="cat${k===lockCat?' on':''}" data-c="wheel"><span class="ci"><svg viewBox="0 0 24 24"><path d="${ic}"/></svg></span><span><b>${n}</b><em>CUSTOMIZE · HOLD B</em></span></button>`; const all=ITEMS.filter(i=>i.cat===k), ow=all.filter(i=>SAVE.owned.includes(i.id)||i.id===NONE_ID[k]).length, un=unseenIn(k); return `<button class="cat${k===lockCat?' on':''}" data-c="${k}"><span class="ci"><svg viewBox="0 0 24 24"><path d="${ic}"/></svg></span><span><b>${n}</b><em>${shop?(all.length-ow)+' TO BUY':k==='fun'?funList().length+' / 3 EQUIPPED':(ITEM[SAVE.eq[k]]||{n:'—'}).n}</em></span>${un?`<i class="cnd">${un>9?'9+':un}</i>`:''}</button>`; }).join('');
   if(lockCat==='wheel'){ $('#lockColors').style.display=''; return renderWheelEdit(); }
-  const allC=ITEMS.filter(i=>i.cat===lockCat); const items=(shop?allC.filter(i=>!SAVE.owned.includes(i.id)&&i.id!==NONE_ID[lockCat]).sort((a,b)=>RAR[a.r].p-RAR[b.r].p):allC.filter(i=>SAVE.owned.includes(i.id)||i.id===NONE_ID[lockCat]).sort((a,b)=>(b.id===NONE_ID[lockCat])-(a.id===NONE_ID[lockCat])));
+  const allC=ITEMS.filter(i=>i.cat===lockCat); const items=lockSortList(shop,shop?allC.filter(i=>!SAVE.owned.includes(i.id)&&i.id!==NONE_ID[lockCat]):allC.filter(i=>SAVE.owned.includes(i.id)||i.id===NONE_ID[lockCat])); lockSortBar(shop);
   if(shop&&(!lockSel||!items.some(i=>i.id===lockSel))&&items.length){ lockSel=items[0].id; stage.preview={cat:lockCat,id:lockSel}; stageRefresh(); }
   setText($('#lockTitle'),CATS.find(c=>c[0]===lockCat)[1]+' · '+(shop?items.length+' FOR SALE':items.length+' OWNED · BUY MORE IN THE SHOP'));
   $('#igrid').innerHTML=(!items.length?`<div class="lk-empty">${shop?'You own everything in this category.':'Nothing here yet.'}</div>`:'')+items.map(it=>{ const R=RAR[it.r], own=SAVE.owned.includes(it.id), eqd=MULTI[it.cat]?slotList(it.cat).includes(it.id):SAVE.eq[it.cat]===it.id;
@@ -9781,6 +9791,17 @@ function renderLocker(){
   /* viewing a category in the Locker (not the shop) clears that category's red dot */
   if(!shop) markCatSeen(lockCat);
 }
+/* locker / shop sorting */
+const LSORT={lock:[['name','NAME'],['rarity','RARITY'],['new','NEWEST'],['eq','EQUIPPED']],shop:[['name','NAME'],['rarity','RARITY'],['low','PRICE ↑'],['high','PRICE ↓']]};
+function lockSortKey(shop){ const k=shop?settings.shopSort:settings.lockSort, opts=LSORT[shop?'shop':'lock']; return opts.some(o=>o[0]===k)?k:(shop?'low':'rarity'); }
+function lockSortList(shop,list){ const k=lockSortKey(shop), RO=['common','rare','epic','legendary','mythic'], none=NONE_ID[lockCat], idx=id=>SAVE.owned.indexOf(id), eqd=it=>MULTI[it.cat]?slotList(it.cat).includes(it.id):SAVE.eq[it.cat]===it.id;
+  const byName=(a,b)=>a.n.localeCompare(b.n), byR=(a,b)=>RO.indexOf(b.r)-RO.indexOf(a.r)||byName(a,b), pr=it=>(RAR[it.r]||{p:0}).p;
+  const f={name:byName,rarity:byR,new:(a,b)=>idx(b.id)-idx(a.id)||byName(a,b),eq:(a,b)=>eqd(b)-eqd(a)||byR(a,b),low:(a,b)=>pr(a)-pr(b)||byName(a,b),high:(a,b)=>pr(b)-pr(a)||byName(a,b)}[k]||byR;
+  return list.slice().sort((a,b)=>(b.id===none)-(a.id===none)||f(a,b)); }
+function lockSortBar(shop){ let el=$('#lockSort'); const g=$('#igrid'); if(!g) return; if(!el){ el=document.createElement('div'); el.id='lockSort'; g.parentNode.insertBefore(el,g);
+    const st=document.createElement('style'); st.textContent=`#lockSort{display:flex;align-items:center;gap:6px;margin:0 0 10px;flex-wrap:wrap}#lockSort small{font:800 10px var(--disp);letter-spacing:.2em;color:#6f7889;margin-right:4px}#lockSort button{height:30px;padding:0 12px;border-radius:9px;border:1.5px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);color:#9aa3b5;font:800 10.5px var(--disp);letter-spacing:.14em;cursor:pointer;transition:.15s}#lockSort button:hover{color:#fff;border-color:rgba(255,255,255,.25)}#lockSort button.on{background:#fff;border-color:#fff;color:#10131b}`; document.head.appendChild(st);
+    el.addEventListener('click',e=>{ const b=e.target.closest('button[data-s]'); if(!b) return; const sh=lockMode==='shop'; if(sh) settings.shopSort=b.dataset.s; else settings.lockSort=b.dataset.s; try{ saveSettings(); sfx('ui'); }catch(_){} renderLocker(); }); }
+  const k=lockSortKey(shop); el.innerHTML='<small>SORT</small>'+LSORT[shop?'shop':'lock'].map(([v,n])=>`<button data-s="${v}" class="${v===k?'on':''}">${n}</button>`).join(''); }
 const HAIRCOL=['#16100d','#2b1d14','#5a3d22','#8a5a32','#c99a5b','#e8d3a0','#f4f4f4','#9aa3b4','#b5342a','#e86a2a','#ff6bd6','#7b2cff','#2a7bff','#3dffa8'];
 const TINTS=['#16181f','#f4f5f7','#d62839','#ff8a35','#ffc23d','#3dffa8','#2a9d8f','#3d5a80','#2a7bff','#7b2cff','#ff6bd6','#8a6a48'];
 const TINTABLE=['hd_beanie','hd_pom','hd_santa','hd_bandana','hd_durag','hd_band','hd_bandt','hd_visor','hd_antenna','hd_cat','hd_snapback'];
@@ -10298,7 +10319,7 @@ $('#setClose').addEventListener('click',closeOverlaySettings);
 
 /* ================= game start / end ================= */
 function clearPlayers(){ clearBench(); for(const p of G.players) disposeModel(p); G.players=[]; G.teams=[[],[]]; if(G.refs){ G.refs.forEach(disposeModel); G.refs=null; } }
-function startGame(cfg,role,ctrls){ setTimeout(()=>{ try{ if(G.running&&G.role!=='attract'&&!G.training) hlGameStart(); }catch(e){} },0);
+function startGame(cfg,role,ctrls){ G.spec=!!G.specNext; G.specNext=false; setTimeout(()=>{ try{ if(G.running&&G.role!=='attract'&&!G.training) hlGameStart(); }catch(e){} },0);
   endShowcase(); poopLingerEnd(); if(G.cine&&G.cine.ps) propCleanup(G.cine); cineW=0; G.sty={bank:0,soop:0,buzz:0}; try{ camHardReset(); tp3.ready=false; tp3.pv=null; camera.fov=settings.fov||50; camera.updateProjectionMatrix(); camPos.set(0,8,-16); camLook.set(0,1,0); camPos._snap=1; }catch(e){} shake=0; if(G.cine&&G.cine.dog) dogCleanup(G.cine); G.cine=null; G.freezeT=0; G.slow=0; stageExit(); clearPlayers(); FX.clear();
   const n=+cfg.n; G.role=role; G.n=n; G.full=n===5; G.court=cfg.court; G.diff=+cfg.diff||1; G.ranked=!!cfg.ranked; G.rankDone=false; if(G.ranked&&role!=='guest'){ SAVE.rankLive={t:Date.now()}; persist(); } else if(SAVE.rankLive){ delete SAVE.rankLive; persist(); } G.rankK=clamp(+cfg.rankK||0,0,1); if(G.ranked) G.diff=2;
   G.target=[11,15,21][+cfg.len]; G.qLen=[120,240,420][+cfg.len];
@@ -10319,7 +10340,7 @@ function startGame(cfg,role,ctrls){ setTimeout(()=>{ try{ if(G.running&&G.role!=
   G.refs=(G.full?[0,1,2]:[0]).map(makeRef); G.refs.forEach((r,i)=>{ r.x=[-(HALF_W+0.9),HALF_W+0.9,0][i]; r.z=G.full?[0,0,HALF_L+0.7][i]:6; }); G.feed=null; G.inb=null; G.inbSpot=null;
   G.timeouts=G.coach?[5,5]:[3,3];
   G.ctrls=ctrls||[]; const lc=G.ctrls.find(c=>c.kind==='local'); G.myTeam=lc?lc.team:0; G.ctlIdx=[];
-  G.running=true; G.paused=false; G.netPause=null; G.rot={}; try{ if(role!=='attract'&&!G.training&&!G.coach&&!(cfg&&cfg.vsParty)) streakBegin(); }catch(e){} try{ npzBanner(false); }catch(e){} document.body.classList.toggle('ffa',!!G.ffa); document.body.classList.toggle('coach',!!G.coach); if(G.coach) G.players.forEach(q=>{ q.role='balanced'; q.rBase={...q.r}; });
+  G.running=true; G.paused=false; G.netPause=null; G.rot={}; try{ if(role!=='attract'&&!G.spec&&!G.training&&!G.coach&&!(cfg&&cfg.vsParty)) streakBegin(); }catch(e){} try{ npzBanner(false); }catch(e){} document.body.classList.toggle('ffa',!!G.ffa); document.body.classList.toggle('coach',!!G.coach); if(G.coach) G.players.forEach(q=>{ q.role='balanced'; q.rBase={...q.r}; });
   ball.owner=null; ball.mode='free'; ball.shot=null; ball.pass=null; ball.nt=null; ball.trail=null;
   const T0=G.teamDefs[0], T1=G.teamDefs[1];
   setText($('#ab0'),T0.ab); setText($('#ab1'),T1.ab); $('#st0').style.background=T0.c; $('#st1').style.background=T1.c;
@@ -10347,7 +10368,7 @@ function runAnklePreview(st){ if(G.running&&G.role!=='attract') return; stageCin
 function stageCineEnd(){ const S=stage.cine; if(!S) return; stage.cine=null; document.body.classList.remove('stagecine'); if(S.st==='k_cooked') phoneCam('off'); if(S.C.dog) dogCleanup(S.C); if(S.C.ps) propCleanup(S.C); poopLingerEnd(); const p=stage.list[0]; if(p){ p.action=null; if(S.p0){ p.x=S.p0.x; p.z=S.p0.z; } if(p.m&&p.m._mix) try{ mixReset(p.m); }catch(e){} } const L=document.getElementById('mixFx'); if(L) L.innerHTML=''; }
 addEventListener('keydown',e=>{ if(stage.cine&&(e.key==='Escape'||e.key===' ')){ e.preventDefault(); stageCineEnd(); } },true);
 addEventListener('pointerdown',e=>{ if(stage.cine&&!(e.target.closest&&e.target.closest('#btnPrev'))){ e.stopPropagation(); stageCineEnd(); } },true);
-function toLobby(msg){ try{ if(PG) pgEnd(); }catch(e){} try{ G.scrap=null; SCR=null; const sc=document.getElementById('scrap'); if(sc) sc.classList.remove('on'); }catch(e){} try{ if(G.running&&G.role!=='attract'&&G.phase!=='over'&&!G.training&&SAVE.ws&&(SAVE.ws.c|0)>0){ const lost=SAVE.ws.c|0; SAVE.ws.c=0; persist(); try{ walletCall('wallet_streak_reset',{},true); }catch(e){} setTimeout(()=>{ try{ toast('WIN STREAK LOST',{size:'sm',tc:'#ff6b7a',sub:'YOU LEFT THE MATCH · '+lost+' IN A ROW'}); wsTop(); profChanged(); }catch(e){} },900); } }catch(e){} sndQuit(); poopLingerEnd(); stageCineEnd(); if(G.cine&&G.cine.ps) propCleanup(G.cine); if(SAVE.rankLive){ delete SAVE.rankLive; persist(); } endShowcase(); if(G.cine&&G.cine.dog) dogCleanup(G.cine); G.previewAnk=null; if(G.ranked&&G.running&&G.phase!=='over'&&!G.rankDone&&G.role!=='attract'){ G.rankDone=true; const r=rankedResult(false,10,0); setTimeout(()=>{ try{ rankQuitFX(r,'YOU LEFT A RANKED MATCH'); }catch(e){ toast('RANKED LOSS',{size:'sm',sub:'LEFT THE MATCH · '+r.d+' RP'}); } },700); } G.ranked=false; G.rankDone=false; clearBench(); if(G.coach&&G.coach.m){ disposeModel(G.coach.m); } G.coach=null; document.body.classList.remove('coach'); closeCoach(); G.warm=null; warmRingTick(); G.cine=null; cineW=0; document.body.classList.remove('cine'); G.qte=null; G.hypeM=0; G.money=false; G.ffa=null; renderFfa(); $('#tout').classList.remove('show'); if(WHEEL.open) closeWheel(false);
+function toLobby(msg){ const wasSpec=!!G.spec; try{ specEnd(); }catch(e){} if(wasSpec){ try{ if(SPEC.conn) SPEC.conn.close(); }catch(e){} SPEC.conn=null; G.rankDone=true; G.ranked=false; } try{ if(PG) pgEnd(); }catch(e){} try{ if(wasSpec){ G.spec=false; specBar(); } }catch(e){} try{ G.scrap=null; SCR=null; const sc=document.getElementById('scrap'); if(sc) sc.classList.remove('on'); }catch(e){} try{ if(!wasSpec&&G.running&&G.role!=='attract'&&G.phase!=='over'&&!G.training&&SAVE.ws&&(SAVE.ws.c|0)>0){ const lost=SAVE.ws.c|0; SAVE.ws.c=0; persist(); try{ walletCall('wallet_streak_reset',{},true); }catch(e){} setTimeout(()=>{ try{ toast('WIN STREAK LOST',{size:'sm',tc:'#ff6b7a',sub:'YOU LEFT THE MATCH · '+lost+' IN A ROW'}); wsTop(); profChanged(); }catch(e){} },900); } }catch(e){} sndQuit(); poopLingerEnd(); stageCineEnd(); if(G.cine&&G.cine.ps) propCleanup(G.cine); if(SAVE.rankLive){ delete SAVE.rankLive; persist(); } endShowcase(); if(G.cine&&G.cine.dog) dogCleanup(G.cine); G.previewAnk=null; if(G.ranked&&G.running&&G.phase!=='over'&&!G.rankDone&&G.role!=='attract'){ G.rankDone=true; const r=rankedResult(false,10,0); setTimeout(()=>{ try{ rankQuitFX(r,'YOU LEFT A RANKED MATCH'); }catch(e){ toast('RANKED LOSS',{size:'sm',sub:'LEFT THE MATCH · '+r.d+' RP'}); } },700); } G.ranked=false; G.rankDone=false; clearBench(); if(G.coach&&G.coach.m){ disposeModel(G.coach.m); } G.coach=null; document.body.classList.remove('coach'); closeCoach(); G.warm=null; warmRingTick(); G.cine=null; cineW=0; document.body.classList.remove('cine'); G.qte=null; G.hypeM=0; G.money=false; G.ffa=null; renderFfa(); $('#tout').classList.remove('show'); if(WHEEL.open) closeWheel(false);
   if(G.role==='host') netBroadcast({t:'end'});
   if(document.pointerLockElement) document.exitPointerLock();
   G.running=false; G.paused=false; G.netPause=null; try{ npzBanner(false); }catch(e){} G.role='none'; clearPlayers(); net.clients=[]; net.hostConn=null; FX.clear();
@@ -10370,6 +10391,7 @@ $('#btnQuit').addEventListener('click',()=>toLobby());
 $('#btnLobby').addEventListener('click',()=>toLobby());
 $('#btnAgain').addEventListener('click',()=>{ const c=nextCfg(); const humans=(net.lastHumans||[{team:0,conn:null,prof:myProfile()}]).filter(h=>!h.conn||h.conn.open).map(h=>h.conn?h:{...h,prof:myProfile()}); hostGame(c,humans); });
 function showOver(e){
+  if(G.spec){ setTimeout(()=>{ if(G.spec&&G.running) toLobby('The game you were watching is over.'); },4500); return; }
   setTimeout(()=>{ if(!G.running||G.phase!=='over') return;
     if(document.pointerLockElement) document.exitPointerLock();
     const s=e.s, me=G.myTeam, win=s[me]>s[1-me], st=e.st;
@@ -10378,11 +10400,11 @@ function showOver(e){
     const row=(lab,f)=>`<tr><td>${lab}</td><td>${f(st[0])}</td><td>${f(st[1])}</td></tr>`;
     $('#ovStats').innerHTML=`<tr><th></th><th>${G.teamDefs[0].name}</th><th>${G.teamDefs[1].name}</th></tr>`+row('FIELD GOALS',x=>`${x.fgm}/${x.fga}`)+row('THREES',x=>`${x.tpm}/${x.tpa}`)+row('FREE THROWS',x=>`${x.ftm}/${x.fta}`)+row('REBOUNDS',x=>x.reb)+row('ASSISTS',x=>x.ast)+row('STEALS',x=>x.stl)+row('BLOCKS',x=>x.blk)+row('DUNKS',x=>x.dnk)+row('TURNOVERS',x=>x.tov);
     try{ streakEnd(); }catch(err){}
-    const my=st[me]; const CL=coinLines(win,my,s,me); const coins=CL.total; const xp=250+(win?150:0)+my.pts*8+(G.feedXP||0);
+    const my=st[me]; const CL=coinLines(win,my,s,me); const lenI=clamp(+((G.cfg&&G.cfg.len)|0),0,2), lenK=1+0.15*lenI; if(lenI&&!G.training){ const ex=Math.round(CL.total*(lenK-1)); if(ex>0){ CL.lines.push([lenI===2?'LONG GAME +30%':'LONGER GAME +15%',ex]); CL.total+=ex; } } const coins=CL.total; const xp=Math.round((250+(win?150:0)+my.pts*8+(G.feedXP||0))*(G.training?1:lenK));
     if(G.score[G.myTeam]>G.score[1-G.myTeam]) chal('win',1);
     try{ recordCareer(win); }catch(err){ console.warn(err); } try{ hlGameEnd(win); }catch(err){} try{ modeGameEnd(win); }catch(err){}
     let xpT=SAVE.xp+xp, lvT=SAVE.level, ups=0; while(xpT>=lvT*1000){ lvT++; ups++; }
-    const perfSP=G.ffa?0:Math.min(3,(win?1:0)+((my.pts|0)>=10?1:0)+(((my.ast|0)+(my.stl|0)+(my.blk|0))>=4?1:0)+(win&&G.ranked?1:0)); const RW={c0:SAVE.coins|0,xp0:SAVE.xp|0,sp0:SAVE.sp|0,lvl0:SAVE.level|0,coins:coins+ups*500,xp,sp:ups*20+perfSP*10,win,ws:null,lines:CL.lines,ups}; try{ RW.ws=wsRecord(win); }catch(err){} if(ups) RW.lines.push(['LEVEL UP'+(ups>1?' ×'+ups:''),ups*500]); try{ if(!win&&!(G.cfg&&G.cfg.vsParty)) walletCall('wallet_streak_reset',{},true); }catch(err){} try{ const mp=(typeof myPlayer==='function'&&myPlayer())||null, ps=mp?pst(mp):my; RW.perf=perfScore(win,ps,s,me); RW.chest=!(G.cfg&&G.cfg.vsParty)&&!G.training&&!G.coach; }catch(err){ RW.perf=50; RW.chest=!(G.cfg&&G.cfg.vsParty); } walletCall('wallet_earn',{p_coins:coins,p_xp:xp,p_sp:perfSP*10,p_bp_xp:Math.round(xp*1.2)}); persist();
+    const perfSP=G.ffa?0:Math.min(3,(win?1:0)+((my.pts|0)>=10?1:0)+(((my.ast|0)+(my.stl|0)+(my.blk|0))>=4?1:0)+(win&&G.ranked?1:0)); const RW={c0:SAVE.coins|0,xp0:SAVE.xp|0,sp0:SAVE.sp|0,lvl0:SAVE.level|0,coins:coins+ups*500,xp,sp:ups*20+perfSP*10,win,ws:null,lines:CL.lines,ups}; try{ RW.ws=wsRecord(win); }catch(err){} if(ups) RW.lines.push(['LEVEL UP'+(ups>1?' ×'+ups:''),ups*500]); try{ if(!win&&!(G.cfg&&G.cfg.vsParty)) walletCall('wallet_streak_reset',{},true); }catch(err){} try{ const mp=(typeof myPlayer==='function'&&myPlayer())||null, ps=mp?pst(mp):my; RW.perf=perfScore(win,ps,s,me); RW.chest=!(G.cfg&&G.cfg.vsParty)&&!G.training&&!G.coach; RW.len=lenI; }catch(err){ RW.perf=50; RW.chest=!(G.cfg&&G.cfg.vsParty); } walletCall('wallet_earn',{p_coins:coins,p_xp:xp,p_sp:perfSP*10,p_bp_xp:Math.round(xp*1.2)}); persist();
     setText($('#rwC'),'+'+(coins+ups*500).toLocaleString()); setText($('#rwX'),'+'+xp+' XP'); setText($('#rwL'),(ups?`LEVEL UP · ${lvT}`:`LEVEL ${lvT}`)+(ups*20+perfSP*10?` · +${ups*20+perfSP*10} SKILL PTS`:''));
     const bar=$('#rwB'); bar.style.width='0%'; setTimeout(()=>bar.style.width=((xpT%1000)/10)+'%',80);
     $('#btnAgain').style.display=G.role==='guest'?'none':'';
@@ -10515,7 +10537,7 @@ function loop(now){
       G._ia=1; if(CPV){ acc=0; for(const c of G.ctrls){ c.pAcc=0; c.rAcc=0; } let rem=Math.min(sd,0.05); /* nobody can shoot or move until the cutscene is over */ while(rem>1e-6){ const h=Math.min(FIXED,rem); updateAction(CPV,h); movePlayer(CPV,h); rem-=h; } } // ankle-breaker cutscene: the game is paused, only the guy who got broken keeps moving
       else if(slowK<0.97){ let rem=Math.min(sd,0.05); while(rem>1e-6){ const h=Math.min(FIXED,rem); step(h); rem-=h; } acc=0; G._ia=1; }
       else { acc+=sd; let n=0; while(acc>=FIXED&&n<6){ ipSave(); step(FIXED); acc-=FIXED; n++; } if(n>=6) acc=0; G._ia=n>=6?1:clamp(acc/FIXED,0,1); }
-      if(G.role==='host') hostNet(dt); }
+      if(G.role==='host'||(G.role==='local'&&net.specs&&net.specs.length)) hostNet(dt); }
     updateBallMesh(dt);
     if(G.showcase){ G.showcase.t+=dt; showcaseTick(dt); } /* pose the lineup BEFORE animating, so nobody twitches */
     const BP=ballMesh.position, CPV2=G.role==='guest'?null:cinePauseVictim(), ia=G.role==='guest'||G.paused?1:(G._ia==null?1:G._ia); for(const p of G.players){ const rx=p.x, rz=p.z, ry=p.y; if(ia<1&&p._ix!=null&&Math.abs(p._ix-rx)+Math.abs(p._iz-rz)<1.2){ p.x=p._ix+(rx-p._ix)*ia; p.z=p._iz+(rz-p._iz)*ia; p.y=p._iy+(ry-p._iy)*ia; } animatePlayer(p,(CPV2&&p!==CPV2)?0:dt*slowK,BP,ball.owner===p); if(!G.cine&&!G.showcase) defHands(p); emotePost(p,dt); cosmeticFX(p,dt); fixBones(p); p.x=rx; p.z=rz; p.y=ry; }
@@ -11391,6 +11413,37 @@ function buildBody(id,P,phys,spin,T,hairM){ const h=P.head, sp=P.spine, hips=P.h
       strand(phys,null,[0,1.04,0.42],3,0.07,0.06,0.03,RD,{dir:[0,-1,0.15],stiff:0.05,space:'spine',tip:{r:0.05,mat:RD}});
       P.root.userData.dino={arms,up:UPR,spine:sp,kind:'chicken'}; P.root.userData.bigBall={x:0.1,z:0.78,top:1.15,hold:1.25,cam:[1.6,1.45,5.4,1]};
     } break;
+    /* HOT DOG: you are the sausage, the bun wobbles around you, mustard on top */
+    case 'wb_hotdog': { strip({torso:true,arms:false,legs:false}); const BUN=T_('#e3a35a'), BUN2=T_('#c9853f'), SAU=T_('#b5452a'), SAU2=T_('#d0633f'), MU=T_('#ffd21f');
+      keep(mk(sp,GEO.cyl(0.17,0.17,0.86,18),SAU,0,0.33,0)); keep(mk(sp,GEO.sph(0.17),SAU,0,0.76,0)); keep(mk(hips,GEO.sph(0.17),SAU,0,0.0,0)); keep(mk(sp,GEO.box(0.03,0.6,0.01),SAU2,0.07,0.38,0.165));
+      for(let i=0;i<7;i++){ const y=0.05+i*0.1, x=(i%2?1:-1)*0.08; const m=keep(mk(sp,GEO.cyl(0.018,0.018,0.17,6),MU,0,y,0.172)); m.rotation.z=Math.PI/2+(i%2?0.55:-0.55); m.position.x=x*0.3; }
+      for(const s of [-1,1]){ const g=jigGroup(sp,phys,s*0.24,0.3,-0.02,2.2); keep(mk(g,GEO.sph(1),BUN,0,0,0,0.13,0.56,0.26)); keep(mk(g,GEO.sph(1),BUN2,s*0.05,0,0,0.1,0.52,0.22)); keep(mk(g,GEO.sph(1),T_('#f6e2b3'),-s*0.07,0,0,0.04,0.5,0.2)); }
+      legsOnly(BUN2,1.15); boots(T_('#7a4a1e'));
+    } break;
+    /* INFLATABLE OCTOPUS: huge wobbly head, googly eyes, eight floppy tentacles */
+    case 'wb_octo': { strip({head:true}); const PU=T_('#9b4dff'), PU2=T_('#c58bff'), SK=T_('#f1d6ff'), W=B_('#ffffff'), BK=B_('#111111');
+      sleeves(PU,1.35,1.3); keep(mk(sp,GEO.sph(1),PU,0,0.32,0,0.3,0.42,0.26));
+      const hd=jigGroup(sp,phys,0,0.92,0.02,2.0); keep(mk(hd,GEO.sph(1),PU,0,0.12,-0.05,0.38,0.46,0.4)); keep(mk(hd,GEO.sph(1),PU2,0,0.28,-0.05,0.25,0.2,0.27));
+      for(const s of [-1,1]){ const e=jigGroup(hd,phys,s*0.15,0.05,0.3,3.4); keep(mk(e,GEO.sph(0.1),W,0,0,0)); keep(mk(e,GEO.sph(0.05),BK,0,-0.015,0.07)); }
+      keep(mk(hd,GEO.tor(0.05,0.012),BK,0,-0.12,0.34)).rotation.x=0.3;
+      for(let i=0;i<8;i++){ const a=i/8*TAU+0.2; strand(phys,null,[Math.cos(a)*0.3,0.56,Math.sin(a)*0.3],8,0.1,0.06,0.02,i%2?PU:PU2,{dir:[Math.cos(a)*0.6,-1,Math.sin(a)*0.6],stiff:0.12,space:'spine',tip:{r:0.035,mat:SK}}); }
+    } break;
+    /* GIANT FROG: big flat head, bulging eyes on springs, a long floppy tongue, jiggly belly */
+    case 'wb_frog': { strip({head:true}); const G=T_('#4fbf3a'), G2=T_('#2f8f24'), BE=T_('#d8f0a0'), PK=T_('#ff6b8a'), W=B_('#ffffff'), BK=B_('#111111');
+      sleeves(G,1.3,1.25); boots(G2,0.24,0.06,0.42); keep(mk(sp,GEO.sph(1),G,0,0.3,0,0.32,0.48,0.27));
+      const bel=jigGroup(sp,phys,0,0.26,0.12,1.8); keep(mk(bel,GEO.sph(1),BE,0,0,0,0.25,0.34,0.13));
+      const hd=jigGroup(sp,phys,0,0.86,0.04,2.6); keep(mk(hd,GEO.sph(1),G,0,0,0,0.33,0.22,0.3)); keep(mk(hd,GEO.sph(1),BE,0,-0.08,0.06,0.3,0.12,0.26));
+      keep(mk(hd,GEO.box(0.5,0.02,0.02),G2,0,-0.03,0.29)).rotation.x=0.1;
+      for(const s of [-1,1]){ const e=jigGroup(hd,phys,s*0.17,0.17,0.08,3.0); keep(mk(e,GEO.sph(0.1),G,0,0,0)); keep(mk(e,GEO.sph(0.075),W,0,0.01,0.05)); keep(mk(e,GEO.sph(1),BK,0,0.01,0.11,0.035,0.05,0.02)); }
+      strand(phys,null,[0,0.78,0.3],9,0.08,0.035,0.03,PK,{dir:[0,-0.6,1],stiff:0.09,space:'spine',tip:{r:0.05,mat:PK}});
+    } break;
+    /* CACTUS: ribbed, spiky, a pink flower on top that sways */
+    case 'wb_cactus': { strip({torso:true,arms:false,legs:false}); const C=T_('#3f9a4a'), C2=T_('#2e7a39'), SPN=B_('#f6f1d8'), FL=T_('#ff5fa8'), FY=T_('#ffd23a');
+      sleeves(C,1.35,1.3); keep(mk(sp,GEO.cyl(0.22,0.24,0.95,16),C,0,0.33,0)); keep(mk(hips,GEO.cyl(0.24,0.24,0.25,16),C,0,0,0));
+      for(let i=0;i<8;i++){ const a=i/8*TAU; keep(mk(sp,GEO.box(0.03,0.9,0.03),C2,Math.cos(a)*0.215,0.33,Math.sin(a)*0.215)).rotation.y=-a; for(let j=0;j<4;j++){ const s=keep(mk(sp,GEO.cone(0.008,0.07,4),SPN,Math.cos(a+0.39)*0.24,0.02+j*0.22,Math.sin(a+0.39)*0.24)); s.rotation.z=-Math.PI/2; s.rotation.y=-(a+0.39); } }
+      for(const k of ['R','L']) for(let j=0;j<3;j++){ const s=keep(mk(A[k].sh,GEO.cone(0.006,0.05,4),SPN,(k==='R'?-1:1)*0.06,-0.08-j*0.07,0)); s.rotation.z=(k==='R'?1:-1)*Math.PI/2; }
+      const fl=jigGroup(h,phys,0,0.2,0,1.6); for(let i=0;i<6;i++){ const a=i/6*TAU; const p=keep(mk(fl,GEO.sph(1),FL,Math.cos(a)*0.06,0,Math.sin(a)*0.06,0.055,0.02,0.035)); p.rotation.y=-a; } keep(mk(fl,GEO.sph(0.03),FY,0,0.015,0));
+    } break;
     case 'wb_rat': { strip({head:true}); const UPR=new THREE.Group(); sp.add(UPR);
       const FUR=T_('#8b8e94'), FUR2=T_('#a4a7ad'), BEL=T_('#c9ccd1'), PK=T_('#e9a3ae'), PK2=T_('#c97f8c'), WT=B_('#f4f1e8'), BK=B_('#0c0c0c'), TO=T_('#e8d27a'), VEIN=B_('#d9767f');
       for(const k of ['R','L']){ keep(mk(L[k].hip,GEO.sph(1),FUR,0,-0.16,0,0.19,0.34,0.19)); keep(mk(L[k].knee,GEO.shin,FUR2,0,-0.2,0,1.25,1.08,1.25)); keep(mk(L[k].ank,GEO.sph(1),PK,0,-0.03,0.09,0.09,0.05,0.17));
@@ -12033,10 +12086,10 @@ function faceRender(pr){ const S=FACE.S;
 
 
 /* ===================== dev items: the T-Rex is only for the account named "lebron" ===================== */
-var DEV_ITEMS={wb_trex:'lebron'}, DEV_HELD={};
-function devName(){ try{ return String((SAVE.prof&&SAVE.prof.name)||(typeof ACCT!=='undefined'&&ACCT&&ACCT.name)||'').trim().toLowerCase(); }catch(e){ return ''; } }
-function devGate(){ try{ const me=devName(); if(!me) return; let ch=false;
-  for(const id in DEV_ITEMS){ const ok=me===DEV_ITEMS[id], ix=ITEMS.findIndex(i=>i.id===id);
+var DEV_ITEMS={wb_trex:['lebron'],wb_rat:['lebron','logan']}, DEV_HELD={};
+function devName(){ try{ return String((typeof ACCT!=='undefined'&&ACCT&&ACCT.username)||(window.NBA4K_ACCOUNT&&NBA4K_ACCOUNT.acct()&&NBA4K_ACCOUNT.acct().username)||'').trim().toLowerCase(); }catch(e){ return ''; } }
+function devGate(){ try{ const me=devName()||'\u0000'; let ch=false;
+  for(const id in DEV_ITEMS){ const ok=[].concat(DEV_ITEMS[id]).includes(me), ix=ITEMS.findIndex(i=>i.id===id);
     if(!ok){ if(ix>=0){ DEV_HELD[id]=ITEMS[ix]; ITEMS.splice(ix,1); ch=true; } const oi=SAVE.owned.indexOf(id); if(oi>=0){ SAVE.owned.splice(oi,1); ch=true; } for(const k in SAVE.eq) if(SAVE.eq[k]===id){ SAVE.eq[k]=NONE_ID[k]||'wb_none'; ch=true; } }
     else { if(ix<0&&DEV_HELD[id]){ ITEMS.push(DEV_HELD[id]); ch=true; } if(!SAVE.owned.includes(id)){ SAVE.owned.push(id); ch=true; } } }
   if(ch){ try{ if(typeof renderLocker==='function'&&curTab==='locker') renderLocker(); }catch(e){} } }catch(e){} }
@@ -12500,7 +12553,7 @@ function matchChestUI(o){ let m=$('#ch2'); if(!m){ m=document.createElement('div
   m.querySelector('.c2-x').onclick=close;
   const center=()=>{ const r=chest.getBoundingClientRect(), c=m.getBoundingClientRect(); return [r.left+r.width/2-c.left,r.top+r.height*0.55-c.top]; };
   chest.onclick=()=>{ if(m.classList.contains('busy')||m.classList.contains('done')) return; m.classList.add('busy','charging'); opened=true; held=true; try{ coinHold(); }catch(e){} try{ o.onClaim&&o.onClaim(); }catch(e){}
-    let res=null, err=false; walletCall('wallet_match_chest',{p_win:!!o.win,p_perf:o.perf|0,p_vs_party:false}).then(r=>{ if(r&&r.ok&&r.reward) res=r; else err=true; }).catch(()=>{ err=true; });
+    let res=null, err=false; walletCall('wallet_match_chest',{p_win:!!o.win,p_perf:o.perf|0,p_vs_party:false,p_len:o.len|0}).then(r=>{ if(r&&r.ok&&r.reward) res=r; else err=true; }).catch(()=>{ err=true; });
     const t0=performance.now(), lid=chest.querySelector('.c2-lid'), glow=m.querySelector('.c2-glow'), HOPS=[[0,0.42,18,5],[0.5,0.44,30,7],[1.02,0.48,46,10]], POP=1.6; let thud=-1;
     (function shake(){ const t=(performance.now()-t0)/1000;
       if(err){ m.classList.remove('busy','charging'); chest.style.transform=''; lid.style.transform=''; hint.textContent='COULD NOT OPEN THE CHEST'; release(); return; }
@@ -12650,12 +12703,12 @@ function pgCoins(box,R,done){ const lines=(R.lines&&R.lines.length?R.lines:[['RE
   PG.fin=()=>{ big.textContent='+'+tot.toLocaleString(); box.querySelectorAll('.pg-lines span').forEach(s=>s.classList.add('in')); if(!flown){ PG.fin=()=>{ stop=true; done(); }; fly(); } }; }
 
 function pgChest(){ if(!PG) return; PG.el.classList.add('chest'); const R=PG.R;
-  try{ matchChestUI({win:R.win,perf:R.perf|0,coinTo:$('#pgPill'),onCoin:pgPillAdd,onClaim:()=>{ if(PG) PG.chestDone=true; },onDone:()=>{ if(!PG) return; PG.el.classList.remove('chest'); pgFinish(); }}); }
+  try{ matchChestUI({win:R.win,perf:R.perf|0,len:R.len|0,coinTo:$('#pgPill'),onCoin:pgPillAdd,onClaim:()=>{ if(PG) PG.chestDone=true; },onDone:()=>{ if(!PG) return; PG.el.classList.remove('chest'); pgFinish(); }}); }
   catch(e){ console.warn('match chest',e); pgClaimBg(); pgFinish(); } }
 
 /* open the chest on the server without the animation (used by SKIP and by leaving early) */
 function pgClaimBg(){ if(!PG||PG.chestDone) return; PG.chestDone=true; const R=PG.R;
-  walletCall('wallet_match_chest',{p_win:!!R.win,p_perf:R.perf|0,p_vs_party:false}).then(r=>{ if(!r||!r.ok||!r.reward) return; const rw=r.reward, items=(rw.items||[]).filter(x=>x&&x.id&&ITEM[x.id]), coins=(rw.coins|0)+(rw.dup|0);
+  walletCall('wallet_match_chest',{p_win:!!R.win,p_perf:R.perf|0,p_vs_party:false,p_len:R.len|0}).then(r=>{ if(!r||!r.ok||!r.reward) return; const rw=r.reward, items=(rw.items||[]).filter(x=>x&&x.id&&ITEM[x.id]), coins=(rw.coins|0)+(rw.dup|0);
     try{ toast('CHEST OPENED',{size:'sm',tc:'#ffd23a',sub:`+${coins.toLocaleString()} COINS`+(items.length?` · ${items.map(x=>ITEM[x.id].n).join(', ')}`:'')+(rw.sp?` · +${rw.sp} SP`:'')}); renderTop(); if(curTab==='locker') renderLocker(); }catch(e){} }).catch(()=>{}); }
 function pgSkip(){ if(!PG) return; try{ sfx('ui'); }catch(e){} pgClaimBg(); try{ const m=$('#ch2'); if(m) m.className=''; }catch(e){} pgEnd(); try{ toLobby(); }catch(e){} }
 function pgFinish(){ if(!PG) return; pgEnd(); const w=$('#win'); if(w) w.classList.remove('hold'); }
@@ -12718,44 +12771,131 @@ async function banCheck(){ if(BAN.shown||!window.NBA4K_ACCOUNT||!NBA4K_ACCOUNT.u
   let r=null; try{ r=await NBA4K_ACCOUNT.rpc('ban_check',{}); }catch(e){ return; } if(!r||!r.ok) return;
   if(r.banned) return banShow(r);
   if(r.admin&&!BAN.admin){ BAN.admin=true; admTabBtn(); } }
-setTimeout(banCheck,1200); setInterval(banCheck,60000);
+setTimeout(banCheck,1200); setInterval(banCheck,20000);
+let _bcT=0; function banSoon(){ const n=Date.now(); if(n-_bcT<1500) return; _bcT=n; banCheck(); }
+setTimeout(()=>{ try{ const me=()=>NBA4K_ACCOUNT.uid();
+  NBA4K_ACCOUNT.rt.on('ban',p=>{ if(p&&p.uid===me()) banSoon(); });
+  NBA4K_ACCOUNT.rt.on('acct',p=>{ if(p&&p.uid===me()) walletCall('wallet_get',{},false).then(()=>{ try{ renderTop(); if(curTab==='locker') renderLocker(); if(curTab==='player') renderPlayer(); toastMenu('ACCOUNT UPDATED','An admin changed your account','#3dffa8'); }catch(e){} }); });
+}catch(e){ console.warn('realtime',e); } },1500);
 
-/* ---------- admin page ---------- */
-var ADM={q:'',rows:[],sel:null,pics:[],ban:null,busy:false,t:0,req:0};
+/* ---------- admin control panel (the server only answers for the account named lebron) ---------- */
+(function(){ const st=document.createElement('style'); st.textContent=`
+#tab-admin .ad-l{width:clamp(320px,28vw,420px)}
+#tab-admin .ad-r{left:calc(clamp(16px,2.4vw,40px) + clamp(320px,28vw,420px) + 18px);padding:0;display:flex;flex-direction:column;overflow:hidden}
+#tab-admin .ad-flt{display:flex;gap:6px;margin-top:10px} #tab-admin .ad-flt button{flex:1;height:34px;border-radius:10px;border:1.5px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);color:#9aa3b5;font:800 11px var(--disp);letter-spacing:.16em;cursor:pointer} #tab-admin .ad-flt button.on{background:#fff;border-color:#fff;color:#10131b}
+#tab-admin .ad-row{gap:12px} #tab-admin .ad-av{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font:900 15px var(--disp);color:#fff;background:linear-gradient(135deg,#ff8a35,#c8102e)}
+#tab-admin .ad-who{flex:1;min-width:0} #tab-admin .ad-who b{display:block;font:800 14px var(--disp);letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #tab-admin .ad-who small{display:block;margin-top:2px;font:700 10px var(--disp);letter-spacing:.12em;color:#6f7889;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tab-admin .ad-hd{display:flex;align-items:center;gap:16px;padding:22px 24px 0}
+#tab-admin .ad-hd .ad-av{width:56px;height:56px;border-radius:16px;font-size:24px}
+#tab-admin .ad-hd h3{margin:0;font:900 26px var(--disp);letter-spacing:.03em} #tab-admin .ad-hd .ad-sub{margin-top:4px;font:700 11px var(--disp);letter-spacing:.12em;color:#8f99ad}
+#tab-admin .ad-tabs{display:flex;gap:4px;margin:18px 24px 0;padding:4px;border-radius:12px;background:rgba(255,255,255,.04);align-self:flex-start}
+#tab-admin .ad-tabs button{height:34px;padding:0 16px;border:0;border-radius:9px;background:transparent;color:#9aa3b5;font:800 11px var(--disp);letter-spacing:.16em;cursor:pointer} #tab-admin .ad-tabs button.on{background:#fff;color:#10131b} #tab-admin .ad-tabs button:hover:not(.on){color:#fff}
+#tab-admin .ad-body{flex:1;min-height:0;overflow-y:auto;padding:18px 24px 90px}
+#tab-admin .ad-grp{margin-bottom:22px} #tab-admin .ad-grp>h4{margin:0 0 10px;font:800 11px var(--disp);letter-spacing:.22em;color:#8f99ad}
+#tab-admin .ad-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+#tab-admin .ad-f{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.035);border:1.5px solid transparent;transition:border-color .15s} #tab-admin .ad-f.ch{border-color:#ff8a35;background:rgba(255,138,53,.07)}
+#tab-admin .ad-f label{display:flex;justify-content:space-between;font:800 10px var(--disp);letter-spacing:.16em;color:#8f99ad} #tab-admin .ad-f label em{font-style:normal;color:#ffd23a;letter-spacing:.06em}
+#tab-admin .ad-f input[type=number],#tab-admin .ad-f input[type=text]{width:100%;margin-top:6px;box-sizing:border-box;height:36px;border-radius:9px;border:1.5px solid rgba(255,255,255,.1);background:rgba(0,0,0,.25);color:#fff;font:800 16px var(--disp);padding:0 10px;outline:none;font-variant-numeric:tabular-nums} #tab-admin .ad-f input:focus{border-color:rgba(255,138,53,.8)}
+#tab-admin .ad-q{display:flex;gap:4px;margin-top:6px} #tab-admin .ad-q button{flex:1;height:24px;border-radius:7px;border:0;background:rgba(255,255,255,.07);color:#cfd6e4;font:800 10px var(--disp);cursor:pointer} #tab-admin .ad-q button:hover{background:rgba(255,255,255,.15)}
+#tab-admin .ad-sw{display:flex;align-items:center;justify-content:space-between;margin-top:8px;font:700 13px var(--body);color:#d7dce6} #tab-admin .ad-sw input{width:40px;height:22px;accent-color:#3dffa8}
+#tab-admin .ad-save{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:12px;padding:14px 24px;background:linear-gradient(180deg,rgba(12,15,22,0),rgba(12,15,22,.96) 35%);transform:translateY(100%);transition:transform .2s} #tab-admin .ad-save.on{transform:none}
+#tab-admin .ad-save span{flex:1;font:800 12px var(--disp);letter-spacing:.14em;color:#ffd23a}
+#tab-admin .ad-save button{height:42px;padding:0 22px;border-radius:12px;border:1.5px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#fff;font:800 12px var(--disp);letter-spacing:.16em;cursor:pointer} #tab-admin .ad-save .go{background:#ff8a35;border-color:#ff8a35;color:#111}
+#tab-admin .ad-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+#tab-admin .ad-it{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:10px;background:rgba(255,255,255,.035);border-left:3px solid var(--rc,#888)} #tab-admin .ad-it span{flex:1;min-width:0;font:700 12px var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #tab-admin .ad-it small{font:800 9px var(--disp);letter-spacing:.1em;color:#6f7889}
+#tab-admin .ad-it button{flex:none;width:26px;height:26px;border-radius:8px;border:0;background:rgba(255,255,255,.07);color:#fff;font:900 13px var(--disp);cursor:pointer} #tab-admin .ad-it button:hover{background:#ff4d5e} #tab-admin .ad-it button.add:hover{background:#1fbf75}
+#tab-admin .ad-log{display:flex;flex-direction:column;gap:6px} #tab-admin .ad-log div{display:grid;grid-template-columns:110px 90px 1fr 140px;gap:10px;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.03);font:600 12px var(--body);color:#cfd6e4} #tab-admin .ad-log b{font:800 11px var(--disp);letter-spacing:.1em;color:#fff} #tab-admin .ad-log em{font-style:normal;color:#6f7889}
+#tab-admin .ad-pad{padding:0 0 10px}
+@media (max-width:820px){ #tab-admin .ad-r{position:relative;left:auto;overflow:visible} #tab-admin .ad-body{overflow:visible} #tab-admin .ad-save{position:sticky} #tab-admin .ad-log div{grid-template-columns:1fr 1fr} }
+`; document.head.appendChild(st); })();
+var ADM={q:'',flt:'all',rows:[],sel:null,P:null,edit:{},tab:'over',pics:[],busy:false,t:0,req:0,iq:''};
 function admTabBtn(){ if(document.querySelector('.tabs button[data-tab=admin]')) return; const set=document.querySelector('.tabs button[data-tab=settings]'); if(!set) return;
   const b=document.createElement('button'); b.dataset.tab='admin'; b.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg>ADMIN'; b.addEventListener('click',()=>{ try{ sfx('ui'); }catch(e){} showTab('admin'); }); set.parentNode.insertBefore(b,set);
   if(!$('#tab-admin')){ const t=document.createElement('div'); t.className='tab'; t.id='tab-admin'; const ref=$('#tab-play'); ref.parentNode.insertBefore(t,ref.nextSibling); } }
 function admBuild(){ const t=$('#tab-admin'); if(!t||t._built) return t; t._built=1;
-  t.innerHTML=`<div class="card ad-l"><h3>BANS<small id="adCount"></small></h3><input id="adQ" type="search" placeholder="Search any player by name" autocomplete="off" spellcheck="false"><div class="ad-list" id="adList"></div></div><div class="card ad-r" id="adR"><div class="ad-empty">Search for a player, or pick someone from the banned list.</div></div>`;
-  const q=t.querySelector('#adQ'); q.addEventListener('keydown',e=>e.stopPropagation()); q.addEventListener('input',()=>{ clearTimeout(ADM.t); ADM.t=setTimeout(()=>{ ADM.q=q.value.trim(); admLoad(); },280); });
-  t.querySelector('#adList').addEventListener('click',e=>{ const r=e.target.closest('.ad-row'); if(!r) return; admPick(ADM.rows[+r.dataset.i]); });
+  t.innerHTML=`<div class="card ad-l"><h3>PLAYERS<small id="adCount"></small></h3><input id="adQ" type="search" placeholder="Search by username or name" autocomplete="off" spellcheck="false"><div class="ad-flt"><button data-f="all" class="on">ALL</button><button data-f="banned">BANNED</button></div><div class="ad-list" id="adList"></div></div><div class="card ad-r" id="adR"><div class="ad-empty" style="margin:auto">Pick a player to manage their account.</div></div>`;
+  const q=t.querySelector('#adQ'); q.addEventListener('keydown',e=>e.stopPropagation()); q.addEventListener('input',()=>{ clearTimeout(ADM.t); ADM.t=setTimeout(()=>{ ADM.q=q.value.trim(); admLoad(); },260); });
+  t.querySelectorAll('.ad-flt button').forEach(b=>b.onclick=()=>{ ADM.flt=b.dataset.f; t.querySelectorAll('.ad-flt button').forEach(x=>x.classList.toggle('on',x===b)); admLoad(); });
+  t.querySelector('#adList').addEventListener('click',e=>{ const r=e.target.closest('.ad-row'); if(!r) return; try{ sfx('ui'); }catch(_){} admPick(ADM.rows[+r.dataset.i]); });
+  t.addEventListener('keydown',e=>{ if(e.target.matches('input,textarea')) e.stopPropagation(); },true);
   return t; }
 function admOpen(){ admBuild(); admLoad(); }
-async function admLoad(){ const my=++ADM.req, L=$('#adList'); if(!L) return; L.innerHTML='<div class="ad-empty">Loading…</div>';
-  const r=await mmRpc('admin_players',{p_query:ADM.q}); if(my!==ADM.req) return;
+const admAv=n=>String(n||'?').trim().charAt(0).toUpperCase();
+async function admLoad(){ const my=++ADM.req, L=$('#adList'); if(!L) return; if(!ADM.rows.length) L.innerHTML='<div class="ad-empty">Loading…</div>';
+  const r=await mmRpc('admin_players',{p_query:ADM.q,p_filter:ADM.flt}); if(my!==ADM.req) return;
   if(!r||!r.ok){ L.innerHTML=`<div class="ad-empty">${banEsc((r&&r.error)||'Could not load players.')}</div>`; return; }
-  ADM.rows=r.rows||[]; setText($('#adCount'),ADM.q?ADM.rows.length+' FOUND':ADM.rows.length+' BANNED');
-  if(!ADM.rows.length){ L.innerHTML=`<div class="ad-empty">${ADM.q?'No players match.':'Nobody is banned.'}</div>`; return; }
-  L.innerHTML=ADM.rows.map((p,i)=>`<div class="ad-row${ADM.sel&&ADM.sel.id===p.id?' on':''}" data-i="${i}"><b>${banEsc(p.name)}</b>${p.admin?'<span class="chip adm">ADMIN</span>':''}${p.banned?`<span class="chip ban">BANNED</span>${p.ip_ban?'<span class="chip ip">IP</span>':''}${p.acked?'<small style="color:#3dffa8">PROMISED</small>':''}${p.via?`<small>VIA ${banEsc(p.via).toUpperCase()}</small>`:''}`:'<small>ACTIVE</small>'}</div>`).join(''); }
-async function admPick(p){ if(!p) return; ADM.sel=p; ADM.pics=[]; ADM.ban=null; $$('#adList .ad-row').forEach(r=>r.classList.toggle('on',ADM.rows[+r.dataset.i]===p)); admRender();
-  if(p.banned){ const r=await mmRpc('admin_ban_get',{p_user:p.id}); if(ADM.sel!==p) return; if(r&&r.ok&&r.banned){ ADM.ban=r; ADM.pics=(r.images||[]).filter(banImgOk); admRender(); } } }
-function admRender(msg,cls){ const R=$('#adR'), p=ADM.sel; if(!R||!p) return; const b=ADM.ban, seen=p.seen?new Date(p.seen):null;
-  R.innerHTML=`<h3>${banEsc(p.name)}</h3>
-    <div class="ad-meta">${p.admin?'ADMIN ACCOUNT · CAN\'T BE BANNED<br>':''}${p.banned?`BANNED${b&&b.at?' · '+new Date(b.at).toLocaleString():''}${p.via?' · CAME FROM '+banEsc(p.via).toUpperCase()+'\'S IP BAN':''}<br>${b&&b.acked?'<span style="color:#3dffa8">PROMISED NOT TO DO IT AGAIN · '+new Date(b.acked).toLocaleString()+'</span><br>':''}`:'NOT BANNED<br>'}IP ADDRESSES SEEN: ${p.ips|0}${seen&&!isNaN(seen)?' · LAST ONLINE '+seen.toLocaleString():''}</div>
-    ${p.admin?'':`<div class="ad-sec">REASON (THEY WILL SEE THIS)</div><textarea id="adWhy" maxlength="2000" placeholder="Why are they banned?">${banEsc(b?b.reason:'')}</textarea>
+  ADM.rows=r.rows||[]; setText($('#adCount'),ADM.rows.length+(ADM.rows.length>=60?'+':'')+' SHOWN');
+  if(!ADM.rows.length){ L.innerHTML=`<div class="ad-empty">${ADM.flt==='banned'?'Nobody is banned.':'No players match.'}</div>`; return; }
+  L.innerHTML=ADM.rows.map((p,i)=>{ const K=rankOf(p.rp|0); return `<div class="ad-row${ADM.sel&&ADM.sel.id===p.id?' on':''}" data-i="${i}"><div class="ad-av">${banEsc(admAv(p.name))}</div><div class="ad-who"><b>${banEsc(p.name)}</b><small>LV ${p.level|0} · <span style="color:${RANK_T[K.tier][1]}">${K.full}</span> · ${(+p.coins||0).toLocaleString()} COINS</small></div>${p.admin?'<span class="chip adm">ADMIN</span>':''}${p.banned?`<span class="chip ban">BANNED</span>${p.ip_ban?'<span class="chip ip">IP</span>':''}`:''}</div>`; }).join(''); }
+async function admPick(p){ if(!p) return; ADM.sel=p; ADM.edit={}; ADM.pics=[]; $$('#adList .ad-row').forEach(r=>r.classList.toggle('on',ADM.rows[+r.dataset.i]===p));
+  $('#adR').innerHTML='<div class="ad-empty" style="margin:auto">Loading…</div>';
+  const r=await mmRpc('admin_player_get',{p_user:p.id}); if(ADM.sel!==p) return;
+  if(!r||!r.ok){ $('#adR').innerHTML=`<div class="ad-empty" style="margin:auto">${banEsc((r&&r.error)||'Could not load this player.')}</div>`; return; }
+  ADM.P=r; ADM.pics=(r.images||[]).filter(banImgOk); admRender(); }
+/* fields: [key, label, group, quick buttons] */
+const ADM_F=[['coins','COINS','wallet',[-10000,-1000,1000,10000]],['xp','XP','wallet',[-1000,1000]],['level','LEVEL','wallet',[-1,1]],['sp','SKILL POINTS','wallet',[-10,10]],
+  ['rp','RANK POINTS','rank',[-100,100]],['wins','WINS','rank',[-1,1]],['losses','LOSSES','rank',[-1,1]],['rank_level','RANKED LEVEL','rank',[-1,1]],['rank_xp','RANKED XP','rank',[-100,100]],['win_streak','WIN STREAK','rank',[-1,1]],
+  ['bp_xp','BATTLE PASS XP','bp',[-1000,1000]]];
+function admVal(k){ return k in ADM.edit?ADM.edit[k]:ADM.P[k]; }
+function admRender(msg,cls){ const R=$('#adR'), P=ADM.P, p=ADM.sel; if(!R||!P) return; const seen=P.seen?new Date(P.seen):null, made=P.created?new Date(P.created):null;
+  R.innerHTML=`<div class="ad-hd"><div class="ad-av">${banEsc(admAv(P.name))}</div><div><h3>${banEsc(P.name)} ${P.admin?'<span class="chip adm">ADMIN</span>':''}${P.banned?'<span class="chip ban">BANNED</span>':''}</h3>
+      <div class="ad-sub">${P.display&&P.display!==P.name?banEsc(P.display).toUpperCase()+' · ':''}JOINED ${made&&!isNaN(made)?made.toLocaleDateString().toUpperCase():'—'} · ${seen&&!isNaN(seen)?'LAST ONLINE '+seen.toLocaleString().toUpperCase():'NEVER ONLINE'} · ${P.ips|0} IP${(P.ips|0)===1?'':'S'}</div></div></div>
+    <div class="ad-tabs">${[['over','OVERVIEW'],['items','ITEMS'],['ban','BAN'],['log','ACTIVITY']].map(([k,n])=>`<button data-t="${k}" class="${ADM.tab===k?'on':''}">${n}</button>`).join('')}</div>
+    <div class="ad-body" id="adBody"></div>
+    <div class="ad-save" id="adSave"><span id="adDirty"></span><button id="adRevert">REVERT</button><button class="go" id="adGo">SAVE CHANGES</button></div>`;
+  R.querySelectorAll('.ad-tabs button').forEach(b=>b.onclick=()=>{ ADM.tab=b.dataset.t; try{ sfx('ui'); }catch(_){} admRender(); });
+  R.querySelector('#adRevert').onclick=()=>{ ADM.edit={}; admRender(); }; R.querySelector('#adGo').onclick=admSave;
+  const B=R.querySelector('#adBody');
+  if(ADM.tab==='over') admOver(B); else if(ADM.tab==='items') admItems(B); else if(ADM.tab==='ban') admBanTab(B,msg,cls); else admLogTab(B);
+  if(msg&&ADM.tab!=='ban') toastMenu(cls==='err'?'ADMIN':'SAVED',msg,cls==='err'?'#ff4d5e':'#3dffa8');
+  admDirty(); }
+function admDirty(){ const n=Object.keys(ADM.edit).length, s=$('#adSave'); if(!s) return; s.classList.toggle('on',n>0); setText($('#adDirty'),n+' CHANGE'+(n===1?'':'S')+' NOT SAVED YET'); }
+function admField(k,label,quick,hint){ const v=admVal(k), ch=k in ADM.edit; return `<div class="ad-f${ch?' ch':''}" data-k="${k}"><label>${label}${hint?`<em>${hint}</em>`:''}</label><input type="number" min="0" step="1" value="${+v||0}">${quick?`<div class="ad-q">${quick.map(q=>`<button data-q="${q}">${q>0?'+':''}${Math.abs(q)>=1000?(q/1000)+'K':q}</button>`).join('')}</div>`:''}</div>`; }
+function admOver(B){ const P=ADM.P, at=Object.assign({},P.attr||{}, ADM.edit.attr||{}), K=rankOf(+admVal('rp')||0);
+  const grp=(g)=>ADM_F.filter(f=>f[2]===g).map(f=>admField(f[0],f[1],f[3],f[0]==='rp'?K.full:f[0]==='level'?'':'')).join('');
+  B.innerHTML=`<div class="ad-grp"><h4>PROFILE</h4><div class="ad-grid"><div class="ad-f${'display' in ADM.edit?' ch':''}" data-k="display"><label>DISPLAY NAME</label><input type="text" maxlength="24" value="${banEsc(admVal('display')||P.name)}"></div></div></div>
+    <div class="ad-grp"><h4>WALLET</h4><div class="ad-grid">${grp('wallet')}</div></div>
+    <div class="ad-grp"><h4>RANKED</h4><div class="ad-grid">${grp('rank')}</div></div>
+    <div class="ad-grp"><h4>BATTLE PASS</h4><div class="ad-grid">${grp('bp')}<div class="ad-f${'bp_premium' in ADM.edit?' ch':''}" data-k="bp_premium"><label>PREMIUM PASS</label><div class="ad-sw"><span>${admVal('bp_premium')?'Unlocked':'Locked'}</span><input type="checkbox" ${admVal('bp_premium')?'checked':''}></div></div>
+      <div class="ad-f${'bp_claimed' in ADM.edit?' ch':''}" data-k="bp_claimed"><label>CLAIMED REWARDS<em>${(admVal('bp_claimed')||[]).length}</em></label><div class="ad-q" style="margin-top:12px"><button data-act="bpreset">RESET ALL CLAIMS</button></div></div></div></div>
+    <div class="ad-grp"><h4>ATTRIBUTES · 0–100 NORMAL, ABOVE 100 = CAP BREAKERS</h4><div class="ad-grid">${ATTRS.filter(([k])=>k!=='bag').map(([k,n])=>`<div class="ad-f${ADM.edit.attr&&k in ADM.edit.attr&&ADM.edit.attr[k]!==((P.attr||{})[k]|0)?' ch':''}" data-a="${k}"><label>${n}</label><input type="number" min="0" max="100000" step="1" value="${at[k]|0}"><div class="ad-q"><button data-q="-10">-10</button><button data-q="10">+10</button><button data-q="max">100</button></div></div>`).join('')}</div>
+      <div class="ad-q" style="margin-top:10px;max-width:420px"><button data-act="attr0">ALL TO 0</button><button data-act="attr100">ALL TO 100</button></div></div>`;
+  const setK=(k,v)=>{ if(v===ADM.P[k]||(typeof v==='number'&&+ADM.P[k]===v)) delete ADM.edit[k]; else ADM.edit[k]=v; const f=B.querySelector(`.ad-f[data-k="${k}"]`); if(f) f.classList.toggle('ch',k in ADM.edit); if(k==='rp'){ const em=B.querySelector('.ad-f[data-k="rp"] em'); if(em){ const K2=rankOf(+admVal('rp')||0); em.textContent=K2.full; } } admDirty(); };
+  const setA=(k,v)=>{ const base=Object.assign({},P.attr||{}); const cur=Object.assign({},base,ADM.edit.attr||{}); cur[k]=Math.max(0,Math.min(100000,v|0)); const diff=Object.keys(cur).some(x=>(cur[x]|0)!==(base[x]|0)); if(diff) ADM.edit.attr=cur; else delete ADM.edit.attr; const f=B.querySelector(`.ad-f[data-a="${k}"]`); if(f){ f.classList.toggle('ch',(cur[k]|0)!==(base[k]|0)); f.querySelector('input').value=cur[k]; } admDirty(); };
+  B.querySelectorAll('.ad-f[data-k] input[type=number]').forEach(inp=>{ const k=inp.closest('.ad-f').dataset.k; inp.oninput=()=>setK(k,Math.max(0,Math.floor(+inp.value||0))); });
+  B.querySelectorAll('.ad-f[data-k] .ad-q button[data-q]').forEach(b=>b.onclick=()=>{ const f=b.closest('.ad-f'), k=f.dataset.k, inp=f.querySelector('input'); const v=Math.max(k==='level'||k==='rank_level'?1:0,Math.floor(+inp.value||0)+(+b.dataset.q)); inp.value=v; setK(k,v); });
+  const dn=B.querySelector('.ad-f[data-k="display"] input'); dn.oninput=()=>{ const v=dn.value.trim(); if(!v||v===(ADM.P.display||ADM.P.name)) delete ADM.edit.display; else ADM.edit.display=v; dn.closest('.ad-f').classList.toggle('ch','display' in ADM.edit); admDirty(); };
+  const pm=B.querySelector('.ad-f[data-k="bp_premium"] input'); pm.onchange=()=>{ setK('bp_premium',pm.checked); pm.previousElementSibling.textContent=pm.checked?'Unlocked':'Locked'; };
+  B.querySelector('[data-act="bpreset"]').onclick=()=>{ ADM.edit.bp_claimed=[]; B.querySelector('.ad-f[data-k="bp_claimed"]').classList.add('ch'); B.querySelector('.ad-f[data-k="bp_claimed"] em').textContent='0'; admDirty(); };
+  B.querySelectorAll('.ad-f[data-a] input').forEach(inp=>{ const k=inp.closest('.ad-f').dataset.a; inp.oninput=()=>setA(k,+inp.value||0); });
+  B.querySelectorAll('.ad-f[data-a] .ad-q button').forEach(b=>b.onclick=()=>{ const f=b.closest('.ad-f'), k=f.dataset.a, cur=+f.querySelector('input').value||0; setA(k,b.dataset.q==='max'?100:cur+(+b.dataset.q)); });
+  B.querySelector('[data-act="attr0"]').onclick=()=>ATTRS.filter(([k])=>k!=='bag').forEach(([k])=>setA(k,0)); B.querySelector('[data-act="attr100"]').onclick=()=>ATTRS.filter(([k])=>k!=='bag').forEach(([k])=>setA(k,100)); }
+async function admSave(){ const p=ADM.sel; if(!p||ADM.busy) return; const patch={...ADM.edit}; if(!Object.keys(patch).length) return; ADM.busy=true; const go=$('#adGo'); if(go) go.textContent='SAVING…';
+  const r=await mmRpc('admin_player_set',{p_user:p.id,p_patch:patch}); ADM.busy=false;
+  if(!r||!r.ok){ if(go) go.textContent='SAVE CHANGES'; toastMenu('NOT SAVED',(r&&r.error)||'Could not save.','#ff4d5e'); return; }
+  ADM.P=Object.assign(ADM.P,r); ADM.edit={}; try{ sfx('buy'); }catch(e){} admPing('acct',p.id); admRender('Saved. '+p.name+' sees it right away.','ok'); admLoad(); }
+function admItems(B){ const own=new Set(ADM.P.owned||[]); const q=ADM.iq.toLowerCase(); const RO=['common','rare','epic','legendary','mythic'];
+  const ownList=(ADM.P.owned||[]).filter(id=>ITEM[id]);
+  const all=Object.values(ITEM).filter(it=>!own.has(it.id)&&!/_none$/.test(it.id)&&(!q||it.n.toLowerCase().includes(q)||it.id.includes(q)||(it.cat||'').includes(q))).sort((a,b)=>RO.indexOf(b.r)-RO.indexOf(a.r)||a.n.localeCompare(b.n)).slice(0,90);
+  const row=(it,has)=>`<div class="ad-it" style="--rc:${(RAR[it.r]||RAR.common).c}"><span title="${banEsc(it.id)}">${banEsc(it.n)}<br><small>${banEsc(String(it.cat||'').toUpperCase())} · ${banEsc(String(it.r||'').toUpperCase())}</small></span><button class="${has?'':'add'}" data-id="${banEsc(it.id)}" data-g="${has?0:1}" title="${has?'Take away':'Give'}">${has?'✕':'+'}</button></div>`;
+  B.innerHTML=`<div class="ad-grp"><h4>OWNS ${ownList.length} ITEMS · NEWEST FIRST</h4><div class="ad-items">${ownList.map(id=>row(ITEM[id],true)).join('')||'<div class="ad-empty">Nothing yet.</div>'}</div></div>
+    <div class="ad-grp"><h4>GIVE AN ITEM</h4><input id="adIq" type="search" placeholder="Search every item: name, type or rarity" value="${banEsc(ADM.iq)}" style="width:100%;box-sizing:border-box;height:42px;border-radius:12px;border:1.5px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#fff;font:600 14px var(--body);padding:0 14px;outline:none;margin-bottom:10px"><div class="ad-items">${all.map(it=>row(it,false)).join('')}</div></div>`;
+  const iq=B.querySelector('#adIq'); iq.oninput=()=>{ ADM.iq=iq.value; clearTimeout(ADM.it); ADM.it=setTimeout(()=>{ const pos=iq.selectionStart; admItems(B); const n=B.querySelector('#adIq'); n.focus(); try{ n.setSelectionRange(pos,pos); }catch(e){} },200); };
+  B.querySelectorAll('.ad-it button').forEach(b=>b.onclick=async()=>{ b.disabled=true; const give=b.dataset.g==='1'; const r=await mmRpc('admin_item',{p_user:ADM.sel.id,p_item:b.dataset.id,p_give:give});
+    if(!r||!r.ok){ b.disabled=false; toastMenu('ADMIN',(r&&r.error)||'Could not change items.','#ff4d5e'); return; } ADM.P.owned=r.owned||[]; try{ sfx(give?'buy':'ui'); }catch(e){} admPing('acct',ADM.sel.id); admItems(B); }); }
+function admLogTab(B){ const L=ADM.P.log||[]; B.innerHTML=`<div class="ad-grp"><h4>LAST ${L.length} WALLET EVENTS</h4><div class="ad-log">${L.map(x=>{ const d=x.at?new Date(x.at):null; return `<div><b>${banEsc(String(x.kind||'').toUpperCase())}</b><span>${(+x.amount||0).toLocaleString()}</span><em>${banEsc(x.detail||'')}</em><em>${d&&!isNaN(d)?d.toLocaleString():''}</em></div>`; }).join('')||'<div class="ad-empty">No activity yet.</div>'}</div></div>`; }
+function admBanTab(B,msg,cls){ const P=ADM.P;
+  if(P.admin){ B.innerHTML='<div class="ad-empty">This is the admin account. It can\'t be banned.</div>'; return; }
+  B.innerHTML=`<div class="ad-grp ad-pad"><div class="ad-meta">${P.banned?`BANNED ${P.ban_at?'· '+new Date(P.ban_at).toLocaleString():''}<br>${P.acked?'<span style="color:#3dffa8">PROMISED NOT TO DO IT AGAIN · '+new Date(P.acked).toLocaleString()+'</span><br>':''}`:'NOT BANNED<br>'}IP ADDRESSES SEEN: ${P.ips|0}</div></div>
+    <div class="ad-sec">REASON (THEY WILL SEE THIS)</div><textarea id="adWhy" maxlength="2000" placeholder="Why are they banned?">${banEsc(P.banned?P.reason||'':'')}</textarea>
     <div class="ad-sec">PICTURES (UP TO 4 · THEY WILL SEE THESE)</div><div class="ad-pics" id="adPics"></div><input type="file" id="adFile" accept="image/*" multiple hidden>
-    <label class="ad-tog"><input type="checkbox" id="adIp" ${(b?b.ip_ban:p.ip_ban)?'checked':''}><span>Ban their IP too<small>Blocks every IP this account used, so new accounts from there are banned automatically.</small></span></label>
-    <div class="ad-btns">${p.banned?`<button class="red" id="adSave">UPDATE BAN</button><button class="grn" id="adUn">UNBAN</button>`:`<button class="red" id="adBan">BAN ${banEsc(p.name).toUpperCase()}</button>`}</div>`}
-    <div class="ad-msg ${cls||''}" id="adMsg">${banEsc(msg||'')}</div>`;
-  if(p.admin) return;
-  admPics(); const f=R.querySelector('#adFile'); f.onchange=()=>{ admAddFiles([...f.files]); f.value=''; };
-  R.querySelector('#adWhy').addEventListener('keydown',e=>e.stopPropagation());
-  R.querySelector('#adWhy').addEventListener('paste',e=>{ const fs=[...(e.clipboardData&&e.clipboardData.files||[])].filter(x=>/^image\//.test(x.type)); if(fs.length){ e.preventDefault(); admAddFiles(fs); } });
-  const ban=R.querySelector('#adBan')||R.querySelector('#adSave'); if(ban) ban.onclick=()=>admDoBan(); const un=R.querySelector('#adUn'); if(un) un.onclick=()=>admUnban();
-  const ip=R.querySelector('#adIp'); if(ip&&p.banned) ip.onchange=()=>admIp(ip.checked); }
+    <label class="ad-tog"><input type="checkbox" id="adIp" ${P.ip_ban?'checked':''}><span>Ban their IP too<small>Blocks every IP this account used, so new accounts from there are banned automatically.</small></span></label>
+    <div class="ad-btns">${P.banned?`<button class="red" id="adBan">UPDATE BAN</button><button class="grn" id="adUn">UNBAN</button>`:`<button class="red" id="adBan">BAN ${banEsc(P.name).toUpperCase()}</button>`}</div><div class="ad-msg ${cls||''}" id="adMsg">${banEsc(msg||'')}</div>`;
+  admPics(); const f=B.querySelector('#adFile'); f.onchange=()=>{ admAddFiles([...f.files]); f.value=''; };
+  B.querySelector('#adWhy').addEventListener('paste',e=>{ const fs=[...(e.clipboardData&&e.clipboardData.files||[])].filter(x=>/^image\//.test(x.type)); if(fs.length){ e.preventDefault(); admAddFiles(fs); } });
+  B.querySelector('#adBan').onclick=admDoBan; const un=B.querySelector('#adUn'); if(un) un.onclick=admUnban; const ip=B.querySelector('#adIp'); if(ip&&P.banned) ip.onchange=()=>admIp(ip.checked); }
 function admPics(){ const P=$('#adPics'); if(!P) return; P.innerHTML=ADM.pics.map((u,i)=>`<div class="ad-pic"><img src="${u}" alt=""><button data-i="${i}" title="Remove">✕</button></div>`).join('')+(ADM.pics.length<4?'<button class="ad-add" id="adAdd"><i>+</i>ADD</button>':'');
   P.querySelectorAll('.ad-pic button').forEach(b=>b.onclick=()=>{ ADM.pics.splice(+b.dataset.i,1); admPics(); }); const a=P.querySelector('#adAdd'); if(a) a.onclick=()=>$('#adFile').click(); }
-/* pictures are shrunk to a JPEG under ~280 KB before they're sent */
 function admShrink(file){ return new Promise(res=>{ const fr=new FileReader(); fr.onload=()=>{ const im=new Image(); im.onload=()=>{ let W=im.naturalWidth, H=im.naturalHeight, max=1100, q=0.82, out=null;
   for(let k=0;k<8;k++){ const s=Math.min(1,max/Math.max(W,H)), c=document.createElement('canvas'); c.width=Math.max(1,Math.round(W*s)); c.height=Math.max(1,Math.round(H*s)); const g=c.getContext('2d'); g.fillStyle='#000'; g.fillRect(0,0,c.width,c.height); g.drawImage(im,0,0,c.width,c.height); out=c.toDataURL('image/jpeg',q); if(out.length<=380000) break; max=Math.round(max*0.8); q=Math.max(0.5,q-0.06); }
   res(out&&out.length<=380000?out:null); }; im.onerror=()=>res(null); im.src=fr.result; }; fr.onerror=()=>res(null); fr.readAsDataURL(file); }); }
@@ -12765,11 +12905,14 @@ async function admDoBan(){ const p=ADM.sel; if(!p||ADM.busy) return; const why=(
   ADM.busy=true; admMsg('Saving…'); const ip=!!($('#adIp')&&$('#adIp').checked);
   const r=await mmRpc('admin_ban',{p_user:p.id,p_reason:why,p_images:ADM.pics,p_ip:ip}); ADM.busy=false;
   if(!r||!r.ok){ admMsg((r&&r.error)||'Could not ban.','err'); return; }
-  p.banned=true; p.ip_ban=ip; p.via=null; ADM.ban={reason:why,images:ADM.pics.slice(),ip_ban:ip,at:new Date().toISOString()}; admRender(p.name+' is banned'+(ip?' · '+(r.ips|0)+' IP'+((r.ips|0)===1?'':'s')+' blocked':'')+'. They see the ban screen within a minute.','ok'); admLoad(); }
+  admPing('ban',p.id); Object.assign(ADM.P,{banned:true,reason:why,images:ADM.pics.slice(),ip_ban:ip,ban_at:new Date().toISOString(),acked:null}); p.banned=true;
+  admRender(p.name+' is banned'+(ip?' · '+(r.ips|0)+' IP'+((r.ips|0)===1?'':'s')+' blocked':'')+'. Their game shows the ban screen right now.','ok'); admLoad(); }
 async function admUnban(){ const p=ADM.sel; if(!p||ADM.busy) return; ADM.busy=true; admMsg('Unbanning…'); const r=await mmRpc('admin_unban',{p_user:p.id}); ADM.busy=false;
-  if(!r||!r.ok){ admMsg((r&&r.error)||'Could not unban.','err'); return; } p.banned=false; p.ip_ban=false; ADM.ban=null; ADM.pics=[]; admRender(p.name+' is unbanned. Their IPs are free again.','ok'); admLoad(); }
+  if(!r||!r.ok){ admMsg((r&&r.error)||'Could not unban.','err'); return; } Object.assign(ADM.P,{banned:false,ip_ban:false,reason:null,acked:null}); ADM.pics=[]; p.banned=false; admPing('unban',p.id); admRender(p.name+' is unbanned. Their IPs are free again.','ok'); admLoad(); }
 async function admIp(on){ const p=ADM.sel; if(!p) return; admMsg(on?'Blocking their IPs…':'Removing the IP ban…'); const r=await mmRpc('admin_ip_ban',{p_user:p.id,p_on:!!on});
-  if(!r||!r.ok){ admMsg((r&&r.error)||'Could not change the IP ban.','err'); const c=$('#adIp'); if(c) c.checked=!on; return; } p.ip_ban=!!on; if(ADM.ban) ADM.ban.ip_ban=!!on; admMsg(on?(r.ips|0)+' IP'+((r.ips|0)===1?'':'s')+' blocked. New accounts from there get banned.':'IP ban removed. The account is still banned.','ok'); admLoad(); }
+  if(!r||!r.ok){ admMsg((r&&r.error)||'Could not change the IP ban.','err'); const c=$('#adIp'); if(c) c.checked=!on; return; } ADM.P.ip_ban=!!on; admMsg(on?(r.ips|0)+' IP'+((r.ips|0)===1?'':'s')+' blocked. New accounts from there get banned.':'IP ban removed. The account is still banned.','ok'); admLoad(); }
+/* tell a player's game to re-check right now (the server still decides everything) */
+function admPing(ev,uid){ try{ NBA4K_ACCOUNT.rt.send(ev,{uid}); }catch(e){} }
 
 /* ---------- win streak: closing the tab mid-game loses it ---------- */
 function streakBegin(){ try{ mmRpc('wallet_match_begin',{}).then(r=>{ if(r&&r.lost>0) streakLostToast(r.lost); }); }catch(e){} }
@@ -12799,7 +12942,7 @@ function scrapUI(e){ let el=document.getElementById('scrap');
   if(e.on===1){ const A=G.players[e.a], Bp=G.players[e.b]; if(!A||!Bp) return; if(!el){ el=document.createElement('div'); el.id='scrap'; document.body.appendChild(el); }
     const me=(typeof myPlayer==='function')?myPlayer():null, mine=me&&(me===A||me===Bp), ca=(G.teamDefs[A.team]||{}).c||'#ff8a35', cb=(G.teamDefs[Bp.team]||{}).c||'#3db0ff';
     SCR={a:e.a,b:e.b,m:0}; el.className='on'+(mine?' me':'');
-    el.innerHTML=`<div class="sc-t">${e.kind==='strip'?'TUG OF WAR':'JUMP BALL'}</div><div class="sc-h">${mine?'SPAM ANY BUTTON!':'WHO WANTS IT MORE?'}</div>
+    el.innerHTML=`${mine?'<div class="sc-h">SPAM ANY BUTTON!</div>':''}
       <div class="sc-row"><div class="sc-n l">${String(A.info.name).replace(/[<>&]/g,'')}</div><div class="sc-bar"><div class="sc-a" style="background:${ca};width:50%"></div><div class="sc-b" style="background:${cb};width:50%"></div><div class="sc-k" style="left:50%"></div></div><div class="sc-n">${String(Bp.info.name).replace(/[<>&]/g,'')}</div></div>`;
     try{ sfx(e.kind==='strip'?'catch':'whistle'); if(settings.shake==='on') shake=Math.max(shake,0.12); rumble(0.4); }catch(_){} return; }
   if(!el||!SCR) return;
@@ -12861,6 +13004,107 @@ body:not(.mobile) #top .tright{flex:0 0 auto;margin-left:0!important;gap:clamp(5
     t.addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) try{ b.scrollIntoView({inline:'nearest',block:'nearest',behavior:'smooth'}); }catch(_){} });
     try{ new ResizeObserver(fit).observe(t); }catch(_){ addEventListener('resize',fit); } fit(); };
   setTimeout(init,0); setTimeout(fit,1500); addEventListener('resize',fit); })();
+
+/* ===================== PARTY INVITES THAT ALWAYS ARRIVE + JOIN AFTER YOUR GAME + SPECTATE ===================== */
+(function(){ const st=document.createElement('style'); st.textContent=`
+#pInv{position:fixed;left:50%;top:84px;transform:translate(-50%,-14px);z-index:9600;width:min(420px,92vw);border-radius:18px;background:rgba(12,15,22,.96);border:1.5px solid rgba(255,138,53,.55);box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 0 6px rgba(255,138,53,.08);padding:16px 18px;font-family:var(--disp);color:#fff;opacity:0;transition:opacity .25s,transform .3s cubic-bezier(.2,1.4,.4,1);pointer-events:none;overflow:hidden}
+#pInv.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#pInv .pi-row{display:flex;align-items:center;gap:12px} #pInv .pi-av{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font:900 20px var(--disp);background:linear-gradient(135deg,#ff8a35,#c8102e)}
+#pInv .pi-k{font:800 10px var(--disp);letter-spacing:.26em;color:#ff8a35} #pInv .pi-t{margin-top:3px;font:700 15px var(--body);color:#e6ebf3} #pInv .pi-t b{color:#fff}
+#pInv .pi-s{margin-top:8px;font:600 12px var(--body);color:#9aa3b5} #pInv .pi-lock{display:none;margin-top:6px;font:800 11px var(--disp);letter-spacing:.14em;color:#ffd23a} #pInv.lock .pi-lock{display:block}
+#pInv .pi-b{display:flex;gap:8px;margin-top:12px} #pInv .pi-b button{flex:1;height:40px;border-radius:11px;border:1.5px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;font:800 12px var(--disp);letter-spacing:.14em;cursor:pointer} #pInv .pi-b .go{flex:1.6;background:#ff8a35;border-color:#ff8a35;color:#111} #pInv .pi-b button:hover{filter:brightness(1.1)}
+#pInv .pi-bar{position:absolute;left:0;bottom:0;height:3px;background:#ff8a35;width:100%;transform-origin:left}
+#pjPill,#specBar{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:9550;display:flex;align-items:center;gap:10px;height:38px;padding:0 6px 0 16px;border-radius:19px;background:rgba(12,15,22,.92);border:1px solid rgba(255,255,255,.14);font:800 11px var(--disp);letter-spacing:.16em;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+#pjPill i,#specBar i{width:8px;height:8px;border-radius:4px;background:#3dffa8;animation:pjB 1s ease-in-out infinite alternate} @keyframes pjB{to{opacity:.3}}
+#specBar i{background:#ff4d5e} #pjPill button,#specBar button{height:28px;padding:0 12px;border-radius:14px;border:0;background:rgba(255,255,255,.1);color:#fff;font:800 10px var(--disp);letter-spacing:.16em;cursor:pointer} #pjPill button:hover,#specBar button:hover{background:rgba(255,255,255,.2)}
+body.spectating #hud .meter,body.spectating #shotMeter{display:none!important}
+#pPend{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+#pPend .pp{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:12px;background:rgba(255,255,255,.03);border:1.5px dashed rgba(255,255,255,.16)}
+#pPend .pp b{flex:1;font:800 13px var(--disp);letter-spacing:.04em;opacity:.75} #pPend .pp small{font:800 9px var(--disp);letter-spacing:.16em;color:#ffd23a}
+#pPend .pp button{height:26px;padding:0 10px;border-radius:8px;border:0;background:rgba(255,255,255,.08);color:#fff;font:800 9.5px var(--disp);letter-spacing:.14em;cursor:pointer} #pPend .pp button:hover{background:rgba(255,255,255,.18)}
+#pWait{margin-top:8px;text-align:center;font:800 11px var(--disp);letter-spacing:.14em;color:#ffd23a;display:none} #pWait.on{display:block}
+#btnPlay.waiting{filter:grayscale(.85) brightness(.75);cursor:not-allowed}
+`; document.head.appendChild(st); })();
+const inGameNow=()=>G.running&&G.role!=='attract';
+/* ---- receiving invites (peer link or realtime, whichever arrives first) ---- */
+const PINV={seen:{},cur:null,t:0};
+function onPartyInvite(id,name,code){ id=String(id||'').toUpperCase(); code=String(code||'').toUpperCase().slice(0,5); if(!id||code.length!==5||id===SAVE.fid) return;
+  const k=id+':'+code, n=Date.now(); if(PINV.seen[k]&&n-PINV.seen[k]<15000) return; PINV.seen[k]=n;
+  if(!isFriend(id)) return; name=String(name||'FRIEND').slice(0,14).toUpperCase();
+  FR.invites=FR.invites.filter(v=>v.id!==id); FR.invites.push({id,name,code,t:n}); try{ frRender(); }catch(e){}
+  showInvCard({id,name,code}); try{ sfx('call'); rumble(0.3); }catch(e){} }
+function showInvCard(v){ let el=$('#pInv'); if(!el){ el=document.createElement('div'); el.id='pInv'; document.body.appendChild(el); } PINV.cur=v;
+  const ing=inGameNow();
+  el.innerHTML=`<div class="pi-row"><div class="pi-av">${(v.name||'?')[0]}</div><div><div class="pi-k">PARTY INVITE</div><div class="pi-t"><b>${v.name}</b> invited you to their party</div></div></div>
+    ${ing?`<div class="pi-s">You're in a game. Accept now and you'll join the moment this game ends.</div>`:''}<div class="pi-lock">PRESS ESC TO USE YOUR MOUSE</div>
+    <div class="pi-b"><button class="go">${ing?'JOIN AFTER THIS GAME':'JOIN PARTY'}</button><button class="no">LATER</button></div><div class="pi-bar"></div>`;
+  el.classList.toggle('lock',!!document.pointerLockElement); requestAnimationFrame(()=>el.classList.add('on'));
+  const bar=el.querySelector('.pi-bar'), T=20000, t0=performance.now(); clearInterval(PINV.t);
+  PINV.t=setInterval(()=>{ const u=(performance.now()-t0)/T; bar.style.transform=`scaleX(${Math.max(0,1-u)})`; el.classList.toggle('lock',!!document.pointerLockElement); if(u>=1) hideInvCard(); },100);
+  el.querySelector('.go').onclick=()=>{ hideInvCard(); invAccept(v); }; el.querySelector('.no').onclick=()=>{ hideInvCard(); try{ sfx('ui'); }catch(e){} }; }
+function hideInvCard(){ clearInterval(PINV.t); const el=$('#pInv'); if(el) el.classList.remove('on'); PINV.cur=null; }
+/* ---- accepting: now, or right after your game ---- */
+var PJ=null;
+function invAccept(v){ try{ sfx('uib'); }catch(e){}
+  if(!inGameNow()){ frJoinCode(v.code,v.id); return; }
+  PJ={...v,t:Date.now()}; FR.invites=FR.invites.filter(x=>x.id!==v.id); try{ frRender(); }catch(e){}
+  partyTell(v.id,{t:'pacc',code:v.code,inGame:1}); pjPill(); toast('JOINING AFTER THIS GAME',{size:'sm',tc:'#3dffa8',sub:v.name+"'S PARTY · THEY CAN'T START WITHOUT YOU"}); }
+function pjPill(){ let el=$('#pjPill'); if(!PJ){ if(el) el.remove(); return; } if(!el){ el=document.createElement('div'); el.id='pjPill'; document.body.appendChild(el); }
+  el.innerHTML=`<i></i><span>JOINING ${PJ.name}'S PARTY AFTER THIS GAME</span><button>CANCEL</button>`; el.querySelector('button').onclick=()=>{ const j=PJ; PJ=null; pjPill(); if(j) partyTell(j.id,{t:'pacc',code:j.code,cancel:1}); }; }
+setInterval(()=>{ if(!PJ) return; if(Date.now()-PJ.t>30*60000){ PJ=null; pjPill(); return; } if(!inGameNow()){ const j=PJ; PJ=null; pjPill(); setTimeout(()=>{ try{ frJoinCode(j.code,j.id); }catch(e){} },600); } },800);
+/* tell a friend something over every route we have */
+function partyTell(id,msg){ const full={...msg,from:SAVE.fid,name:frName(),lvl:SAVE.level}; let ok=false; try{ ok=frFast(id,msg); }catch(e){} if(!ok) try{ frSend(id,msg,null,6000); }catch(e){} try{ NBA4K_ACCOUNT.rt.send(msg.t,{...full,to:id}); }catch(e){} }
+/* missed invites come back when you're back in the lobby */
+(function(){ let was=false; setInterval(()=>{ const ing=inGameNow(); if(was&&!ing&&!PJ){ const v=FR.invites.filter(x=>Date.now()-x.t<10*60000).pop(); if(v) setTimeout(()=>showInvCard(v),1500); } was=ing; },700); })();
+/* ---- leader: people who accepted mid-game ---- */
+function onPartyAccept(id,name,code,d){ if(!net.leader||!net.code||String(code||'').toUpperCase()!==net.code) return; net.pending=net.pending||[]; id=String(id||'').toUpperCase();
+  net.pending=net.pending.filter(p=>p.fid!==id); if(!d.cancel&&d.inGame){ net.pending.push({fid:id,name:String(name||'FRIEND').slice(0,14).toUpperCase(),t:Date.now()}); toast(String(name).toUpperCase()+' IS JOINING',{size:'sm',tc:'#3dffa8',sub:'AFTER THEIR GAME ENDS · YOU CAN\'T START TILL THEN'}); }
+  else if(d.cancel) toast(String(name).toUpperCase()+' CANCELLED',{size:'sm'});
+  partyPendRender(); }
+function partyWaiting(){ if(!net.leader) return null; const P=(net.pending||[]).filter(p=>Date.now()-p.t<30*60000&&!net.members.some(m=>m.prof&&m.prof.fid===p.fid)); net.pending=P; return P.length?P:null; }
+function partyPendRender(){ const L=$('#pList'); if(!L) return; let el=$('#pPend'); const P=partyWaiting()||[];
+  if(!el){ el=document.createElement('div'); el.id='pPend'; L.parentNode.insertBefore(el,L.nextSibling); }
+  const h=P.map(p=>`<div class="pp"><b>${p.name}</b><small>IN A GAME</small><button data-spec="${p.fid}">WATCH</button><button data-drop="${p.fid}" title="Don't wait">✕</button></div>`).join('');
+  if(el._h!==h){ el._h=h; el.innerHTML=h; el.querySelectorAll('[data-spec]').forEach(b=>b.onclick=()=>specWatch(b.dataset.spec)); el.querySelectorAll('[data-drop]').forEach(b=>b.onclick=()=>{ net.pending=(net.pending||[]).filter(p=>p.fid!==b.dataset.drop); partyPendRender(); }); }
+  const btn=$('#btnPlay'); let w=$('#pWait'); if(btn&&!w){ w=document.createElement('div'); w.id='pWait'; btn.parentNode.insertBefore(w,btn.nextSibling); }
+  if(btn) btn.classList.toggle('waiting',!!P.length); { const ps=$('#pStat'); if(ps) ps.style.display=P.length?'none':''; } if(w){ w.classList.toggle('on',!!P.length); w.textContent=P.length?'WAITING FOR '+P.map(p=>p.name).join(', ')+' TO FINISH THEIR GAME':''; } }
+setInterval(()=>{ try{ partyPendRender(); }catch(e){} },1000);
+/* ---- realtime routes ---- */
+setTimeout(()=>{ try{ const me=()=>SAVE.fid;
+  NBA4K_ACCOUNT.rt.on('inv',p=>{ if(p&&p.to===me()) onPartyInvite(p.from,p.name,p.code); });
+  NBA4K_ACCOUNT.rt.on('pacc',p=>{ if(p&&p.to===me()) onPartyAccept(p.from,p.name,p.code,p); });
+}catch(e){} },1600);
+
+/* ===================== SPECTATE ===================== */
+var SPEC={conn:null,name:'',id:''};
+function specN(){ return (net.specs&&net.specs.length)|0; }
+/* someone asks to watch me */
+function specRequest(conn,id,name){ net.specs=net.specs||[];
+  const ok=isFriend(id)||partyList().some(p=>p&&p.fid===id)||(net.pending||[]).some(p=>p.fid===id);
+  if(!ok) return safeSend(conn,{t:'nospec',why:'Only friends and party members can watch.'});
+  if(!inGameNow()||!G.cfg) return safeSend(conn,{t:'nospec',why:'They are not in a game right now.'});
+  if(G.spec) return safeSend(conn,{t:'nospec',why:'They are watching someone else.'});
+  if(net.specs.length>=4) return safeSend(conn,{t:'nospec',why:'Too many people are already watching.'});
+  if(net.specs.some(s=>s.conn===conn)) return;
+  const ci=G.role==='guest'?G.myCi:G.ctrls.indexOf(G.ctrls.find(c=>c.kind==='local'));
+  net.specs.push({conn,id,name}); conn.on('close',()=>{ net.specs=(net.specs||[]).filter(s=>s.conn!==conn); });
+  safeSend(conn,{t:'start',cfg:G.cfg,ci,spec:1}); toast(String(name).toUpperCase()+' IS WATCHING',{size:'sm',tc:'#ff4d5e'}); }
+function specEnd(){ for(const s of net.specs||[]){ safeSend(s.conn,{t:'end'}); setTimeout(()=>{ try{ s.conn.close(); }catch(e){} },300); } net.specs=[]; }
+/* I want to watch someone */
+async function specWatch(id){ id=String(id||'').toUpperCase(); if(inGameNow()){ toast('FINISH YOUR GAME FIRST',{size:'sm'}); return; } if(!FR.peer||!FR.ready){ toast('CONNECTING… TRY AGAIN',{size:'sm'}); return; }
+  const f=SAVE.friends.find(x=>x.id===id)||(net.pending||[]).find(p=>p.fid===id)||{name:'PLAYER'}; SPEC.name=String(f.name||'PLAYER').toUpperCase(); SPEC.id=id;
+  try{ sfx('uib'); }catch(e){} toast('CONNECTING TO '+SPEC.name+'…',{size:'sm'});
+  if(SPEC.conn) try{ SPEC.conn.close(); }catch(e){}
+  const c=FR.peer.connect(UID(id),{reliable:true,serialization:'json'}); SPEC.conn=c; let got=false;
+  c.on('open',()=>safeSend(c,{t:'spec',from:SAVE.fid,name:frName(),lvl:SAVE.level}));
+  c.on('data',d=>{ if(SPEC.conn!==c||!d||typeof d!=='object') return;
+    if(d.t==='nospec'){ toast('CAN\'T WATCH',{size:'sm',sub:String(d.why||'').toUpperCase()}); try{ c.close(); }catch(e){} SPEC.conn=null; return; }
+    if(d.t==='start'){ got=true; if(inGameNow()) return; G.specNext=true; net.hostConn=c; G.myCi=d.ci|0; try{ startGame(d.cfg,'guest'); }catch(e){ console.warn('spectate start',e); G.specNext=false; toast('COULD NOT LOAD THEIR GAME',{size:'sm'}); return; } G.ranked=false; G.rankDone=true; specBar(); return; }
+    if(!G.spec) return; if(d.t==='s') applySnap(d); else if(d.t==='e') handleEvent(d); else if(d.t==='end') toLobby('The game you were watching ended.'); });
+  c.on('close',()=>{ if(SPEC.conn===c){ SPEC.conn=null; if(G.spec&&inGameNow()) toLobby('Stopped watching.'); } });
+  setTimeout(()=>{ if(SPEC.conn===c&&!got){ toast('COULD NOT REACH '+SPEC.name,{size:'sm'}); try{ c.close(); }catch(e){} SPEC.conn=null; } },9000); }
+function specBar(){ let el=$('#specBar'); if(!G.spec){ if(el) el.remove(); document.body.classList.remove('spectating'); return; } if(!el){ el=document.createElement('div'); el.id='specBar'; document.body.appendChild(el); }
+  document.body.classList.add('spectating'); el.innerHTML=`<i></i><span>WATCHING ${SPEC.name}</span><button>LEAVE</button>`; el.querySelector('button').onclick=()=>toLobby(); }
 
 </script>
 

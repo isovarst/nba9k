@@ -2147,7 +2147,7 @@ IT('f_bandaid','face','BAND-AID','common',['#e8b98a','#c48a5a']),IT('f_nosestrip
  IT('g_love','green','HEARTBREAKER','rare',['#ff4d8d','#ff9ec4']),IT('g_mint','green','MINT','common',['#7fffd0','#ffffff']),IT('g_sunset','green','SUNSET','epic',['#ff7a2a','#ff3dc8']),IT('g_cyber','green','CYBER NOVA','legendary',['#ff2bd6','#2bf5ff']),IT('g_smoke','green','SMOKE BOMB','epic',['#6b7385','#d6dbe6']),
  IT('d_love','dunk','LOVE BOMB','rare',['#ff4d8d','#ff9ec4']),IT('d_mint','dunk','ICE MINT','common',['#7fffd0','#ffffff']),IT('d_sunset','dunk','SUNSET SLAM','epic',['#ff7a2a','#ff3dc8']),IT('d_cyber','dunk','CYBER SHOCK','legendary',['#ff2bd6','#2bf5ff']),IT('d_smoke','dunk','SMOKE SCREEN','epic',['#6b7385','#d6dbe6']),
  IT('c_disco','celeb','DISCO FEVER','common',['#ffd23a','#141a28']),IT('c_griddy','celeb','GRIDDY','epic',['#3dffa8','#141a28']),IT('c_blast','celeb','CHARGE BLAST','legendary',['#6ad1ff','#141a28']),IT('c_lasso','celeb','LASSO','rare',['#ff8a35','#141a28']),IT('c_hearts','celeb','HEART HANDS','rare',['#ff4d8d','#141a28']),
- IT('wb_penguin','body','PENGUIN SUIT','legendary',['#16181f','#ffffff'],{phys:1}),IT('wb_jelly','body','JELLYFISH','mythic',['#ff9ad5','#c08aff'],{phys:1}),IT('wb_shark','body','SHARK ONESIE','epic',['#7a8a9a','#f2f4f8'],{phys:1}),IT('wb_chef','body','HEAD CHEF','legendary',['#ffffff','#d62839'],{phys:1,perk:'BIGGER GREEN WINDOW'})
+ IT('wb_penguin','body','PENGUIN SUIT','legendary',['#16181f','#ffffff'],{phys:1}),IT('wb_jelly','body','JELLYFISH','mythic',['#ff9ad5','#c08aff'],{phys:1}),IT('wb_shark','body','SHARK ONESIE','epic',['#7a8a9a','#f2f4f8'],{phys:1}),IT('wb_chef','body','HEAD CHEF','legendary',['#ffffff','#d62839'],{phys:1,perk:'BIGGER GREEN WINDOW'}),IT('wb_cook','body','CHEF','epic',['#ffffff','#2a2d33'],{phys:1})
 ];
 const ITEM=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
 // extras that belong somewhere real live in that category now; only the stuff that fits nowhere stays in EXTRAS
@@ -3739,7 +3739,16 @@ function buildFun(id,P,phys,spin,T){ const h=P.head, sp=P.spine, hips=P.hips, eR
     case 'x_googly': for(const s of [-1,1]){ const base=keep(mk(h,GEO.sph(0.035),B_('#ffffff'),s*0.045,0.03,0.105,1,1,0.5)); const g=jigGroup(h,phys,s*0.045,0.03,0.122,3); keep(mk(g,GEO.sph(0.017),T_('#111111'))); } break;
     case 'x_antenna': for(const s of [-1,1]) strand(phys,null,[s*0.045,0.15,0],4,0.045,0.005,0.004,T_('#16181f'),{dir:[s*0.3,1,0.1],stiff:0.5,tip:{r:0.026,mat:B_('#ffe14d')}}); break;
     case 'x_floatie': { const g=jigGroup(hips,phys,0,0.06,0,1.6); keep(mk(g,GEO.tor(0.25,0.07),T_('#ffd23f'),0,0,0)).rotation.x=Math.PI/2; keep(mk(g,GEO.sph(0.075),T_('#ffd23f'),0,0.09,0.27)); keep(mk(g,GEO.cone(0.03,0.06,8),T_('#ff8a35'),0,0.085,0.35)).rotation.x=Math.PI/2; for(const ex of [0.03,-0.03]) keep(mk(g,GEO.sph(0.012),T_('#111'),ex,0.12,0.32)); } break;
-    case 'x_wings': for(const s of [-1,1]){ const g=jigGroup(sp,phys,s*0.12,0.48,-0.17,1.2); for(let i=0;i<3;i++) keep(mk(g,GEO.sph(0.12-i*0.025),T_('#f7f7fb'),s*(0.08+i*0.07),0.08-i*0.06,-0.03,1,0.5,0.18)); } break;
+    case 'x_wings': { const W=T_('#fbfbff'), W2=T_('#e6e9f2'), G=T_('#f3e2a8'); for(const s of [-1,1]){ const g=jigGroup(sp,phys,s*0.09,0.5,-0.19,1.1); g.rotation.y=s*0.35;
+        /* wing bone: rises out and up from the shoulder blade, then sweeps down to the tip */
+        const pts=[]; for(let i=0;i<=8;i++){ const u=i/8; pts.push([s*(0.03+u*0.56),0.04+Math.sin(u*Math.PI*0.85)*0.26-u*0.06]); }
+        for(let i=0;i<8;i++){ const [x0,y0]=pts[i], [x1,y1]=pts[i+1]; const seg=keep(mk(g,GEO.sph(1),W,(x0+x1)/2,(y0+y1)/2,0,Math.hypot(x1-x0,y1-y0)*0.6,0.03,0.022)); seg.rotation.z=Math.atan2(y1-y0,x1-x0); }
+        /* long flight feathers hanging from the bone, longest in the middle, fanning out */
+        for(let i=0;i<9;i++){ const u=i/8, [bx,by]=pts[Math.min(8,i)], L=0.2+Math.sin(u*Math.PI)*0.2+u*0.08; const f=new THREE.Group(); f.position.set(bx,by,-0.005-u*0.01); f.rotation.z=s*(0.18+u*0.55); g.add(f);
+          keep(mk(f,GEO.sph(1),i%2?W:W2,0,-L/2,0,0.034,L/2,0.008)); keep(mk(f,GEO.sph(1),G,0,-L*0.97,0,0.02,0.03,0.006)); }
+        /* soft covert feathers on top of the bone */
+        for(let i=0;i<7;i++){ const u=i/6, [bx,by]=pts[Math.min(8,i+1)]; const c=keep(mk(g,GEO.sph(1),W,bx,by-0.04,0.012,0.045,0.07,0.012)); c.rotation.z=s*(0.4+u*0.4); }
+      } } break;
     case 'x_scarf': for(let i=0;i<2;i++) strand(phys,null,[-0.05+i*0.1,0.6,-0.1],6,0.07,0,0,T_(i?'#ffffff':'#d62839'),{dir:[0,-1,-0.6],stiff:0.15,flat:2,space:'spine'}); break;
     case 'x_streamers': for(const [sp2,col] of [['elR','#3dffa8'],['elL','#ff6bd6']]) for(let i=0;i<2;i++) strand(phys,null,[0,-0.4,0.02*(i?1:-1)],5,0.07,0,0,B_(col),{dir:[0,-1,0],stiff:0.05,flat:1.4,space:sp2}); break;
     case 'x_jelly': { const g=jigGroup(h,phys,0,0.2,0,2.2); keep(mk(g,GEO.sph(0.11),T_('#8ae9ff'),0,0,0,1,0.7,1)); for(let i=0;i<6;i++){ const a=i/6*TAU; strand(phys,null,[Math.cos(a)*0.08,0.17,Math.sin(a)*0.08],4,0.05,0.008,0.005,B_('#bff4ff'),{dir:[Math.cos(a)*0.2,-1,Math.sin(a)*0.2],stiff:0.1}); } } break;
@@ -8919,7 +8928,7 @@ function startResend(){ const sid=G.cfg&&G.cfg.startId; let n=0; const tick=()=>
    BUILD is this file's number. The server keeps the minimum build (app_config,
    set in the SQL editor). An older build gets a blocking update screen. If the
    server cannot be reached, the game keeps working. */
-const BUILD=20261220;
+const BUILD=20261221;
 function updGate(min){
   if(document.getElementById('updGate')) return;
   const d=document.createElement('div'); d.id='updGate';
@@ -10229,7 +10238,7 @@ function notifTick(){ const tabs=document.querySelectorAll('.tabs button[data-ta
 function notifSeen(tab){ if(tab==='player'){ SAVE.newSP=0; } if(tab==='play'&&SAVE.daily&&SAVE.daily.list) SAVE.daily.list.forEach(c=>{ if(c.done) c.seen=1; }); persist(); notifTick(); }
 setInterval(()=>{ try{ if(!(G.running&&G.role!=='attract')) notifTick(); }catch(e){} },1200);
 /* battle pass + levels */
-const BP_TIERS=50, BP_XP=800;
+const BP_TIERS=100, BP_XP=800;
 const bpTier=()=>Math.min(BP_TIERS,1+Math.floor(SAVE.bp.xp/BP_XP));
 function bpReward(t,prem){ const ex=ITEMS.find(i=>i.bp===t);
   if(prem){ if(ex) return {k:'item',id:ex.id}; if(t%5===0) return {k:'sp',v:2}; const pool=ITEMS.filter(i=>!i.bp&&!i.free&&(i.r==='epic'||i.r==='legendary'||i.r==='mythic')); const it=pool[(t*7919)%pool.length]; return t%3===0?{k:'item',id:it.id}:{k:'coins',v:400+t*20}; }
@@ -11699,6 +11708,17 @@ function buildBody(id,P,phys,spin,T,hairM){ const h=P.head, sp=P.spine, hips=P.h
       let par=tq; for(let i=0;i<4;i++){ const g=jigGroup(par,phys,0,i?0.11:0.06,0,1.6+i*0.6); keep(mk(g,GEO.cyl(0.135+i*0.012,0.13+i*0.012,0.12,20),W,0,0.06,0)); par=g; }
       { const g=jigGroup(par,phys,0,0.12,0,3); keep(mk(g,GEO.sph(1),W,0,0.04,0,0.2,0.12,0.2)); for(let i=0;i<6;i++){ const a=i/6*TAU; keep(mk(g,GEO.sph(1),W,Math.cos(a)*0.12,0.03,Math.sin(a)*0.12,0.09,0.08,0.09)); } }
     } break;
+
+    /* CHEF: crisp whites, floppy apron and neckerchief on physics, a puffy toque that bounces, a spoon on the belt */
+    case 'wb_cook': { strip({torso:true,arms:false,legs:false}); const W=T_('#f8f9fb'), W2=T_('#e5e8ee'), K=T_('#22252c'), B=T_('#3d8bff');
+      keep(mk(sp,GEO.torso,W,0,0.27,0,1.2,1.04,1.06)); for(const sx of [-1,1]) for(let i=0;i<3;i++) keep(mk(sp,GEO.sph(0.015),W2,sx*0.065,0.45-i*0.09,0.162));
+      keep(mk(sp,GEO.tor(0.1,0.02),W2,0,0.64,0)).rotation.x=Math.PI/2; keep(mk(hips,GEO.cyl(0.235,0.245,0.3,16),K,0,-0.05,0,1.08,1,0.9)); sleeves(W,1.28,1.18,K); boots(T_('#111318'),0.16,0.08,0.34);
+      for(let i=0;i<4;i++) strand(phys,null,[-0.12+i*0.08,0.02,0.18],5,0.075,0,0,W2,{dir:[0,-1,0.25],stiff:0.18,flat:2.6,space:'hips'});
+      for(const s2 of [-1,1]) strand(phys,null,[s2*0.04,0.6,0.13],3,0.05,0,0,B,{dir:[s2*0.3,-1,0.4],stiff:0.15,flat:1.8,space:'spine'});
+      { const sp2=keep(mk(hips,GEO.cyl(0.008,0.008,0.18,6),MET('#c8ccd6'),0.2,-0.08,0.1)); sp2.rotation.z=0.2; keep(mk(hips,GEO.sph(1),MET('#c8ccd6'),0.215,-0.17,0.1,0.03,0.04,0.015)); }
+      const tq=new THREE.Group(); tq.position.set(0,0.1,-0.01); tq.rotation.x=-0.25; h.add(tq); keep(mk(tq,GEO.cyl(0.128,0.124,0.07,20),W2,0,0.03,0));
+      const g=jigGroup(tq,phys,0,0.1,0,1.5); keep(mk(g,GEO.cyl(0.13,0.13,0.1,20),W,0,0.02,0)); for(let i=0;i<7;i++){ const a=i/7*TAU; keep(mk(g,GEO.sph(1),W,Math.cos(a)*0.1,0.1,Math.sin(a)*0.1,0.08,0.075,0.08)); } keep(mk(g,GEO.sph(1),W,0,0.13,0,0.11,0.07,0.11));
+    } break;
     case 'wb_ghost': { strip({head:true}); const Wt=T_('#f8f9fc'), BK=B_('#0b0b0f');
       const prof=[[0.0,1.0],[0.08,0.99],[0.14,0.95],[0.18,0.88],[0.19,0.8],[0.2,0.7],[0.24,0.6],[0.3,0.45],[0.34,0.25],[0.37,0.0],[0.4,-0.25],[0.43,-0.5],[0.46,-0.68]].map(([r,y])=>new THREE.Vector2(r,y));
       const sheet=keep(mk(sp,new THREE.LatheGeometry(prof,40),new THREE.MeshToonMaterial({color:'#f8f9fc',gradientMap:gradMap,side:THREE.DoubleSide}),0,0,0)); sheet.userData.own=1;
@@ -12653,11 +12673,11 @@ function pplSelect(i,quiet){ const p=PEOPLE.profs&&PEOPLE.profs[i]; if(!p) retur
   const eqList=['jersey','hair','head','face','arms','shoes','body','aura','trail','dunk','celeb'].map(k=>p.eq&&p.eq[k]).filter(id=>id&&ITEM[id]&&!/_none$/.test(id)&&id!=='wb_none'&&id!=='au_none'&&id!=='t_none');
   const bk=pplKey(p), bu=PEOPLE.shots.get(bk)||bodyShot(p);
   v.innerHTML=`<div class="pv-body" data-shot="${bk}">${bu?`<img src="${bu}" alt="">`:'<div class="pp-ph"></div>'}</div><div class="pv-top"><div class="rk">${rankSvg(p.rp|0,72,true)}</div><div><div class="pv-n">${String(p.name).replace(/[<>&]/g,'')}</div><div class="pv-k" style="color:${RANK_T[K.tier][1]}">${K.full} · ${p.rp|0} RP</div><div class="pv-k" style="color:#8f99ad">${(ARCH[p.arch]||ARCH.slasher).n||''} · ${Math.round((p.h||2)*100)} CM</div></div></div>
-    ${(window.NBA4K_ACCOUNT&&p.uid&&p.uid===NBA4K_ACCOUNT.uid())?'':`<button class="pv-fr" id="pvFr"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.4"/><path d="M3 20a6 6 0 0 1 12 0M19 8v6M16 11h6"/></svg><span>ADD FRIEND</span></button>`}
+    ${(window.NBA4K_ACCOUNT&&p.uid&&p.uid===NBA4K_ACCOUNT.uid())?'':`<button class="pv-fr" id="pvFr"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.4"/><path d="M3 20a6 6 0 0 1 12 0M19 8v6M16 11h6"/></svg><span>ADD FRIEND</span></button><button class="pv-fr" id="pvGift" style="margin-top:8px"><span>🎁 SEND A GIFT</span></button>`}
     <div class="pv-tiles"><div class="pv-tile"><b>${p.lvl||1}</b><small>LEVEL</small></div><div class="pv-tile"><b>${w}</b><small>WINS</small></div><div class="pv-tile"><b>${l}</b><small>LOSSES</small></div><div class="pv-tile"><b>${gp?Math.round(w/gp*100):0}%</b><small>WIN %</small></div></div>
     <div class="pv-sec">ATTRIBUTES</div>${ATTRS.filter(([k])=>k!=='bag').map(([k,n])=>{ const v2=at[k]|0, b=Math.min(100,v2), cb=Math.max(0,v2-100); return `<div class="pv-at"><span>${n}</span><div class="bar"><i style="width:${b}%"></i></div><b>${b}${cb?`<small>+${cb}</small>`:''}</b></div>`; }).join('')}
     <div class="pv-sec">WEARING</div><div class="pv-eq">${eqList.length?eqList.map(id=>`<span style="--rc:${RAR[ITEM[id].r].c}">${ITEM[id].n}</span>`).join(''):'<span>Default fit</span>'}</div>`;
-  const fb=v.querySelector('#pvFr'); if(fb) fb.onclick=()=>pplFriend(fb,p.name);
+  const fb=v.querySelector('#pvFr'); if(fb) fb.onclick=()=>pplFriend(fb,p.name); const gfb=v.querySelector('#pvGift'); if(gfb) gfb.onclick=()=>giftOpen({to:p.uid,toName:p.name});
   v.classList.remove('hide'); if(!quiet&&innerWidth<=820) try{ v.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){} try{ stageRefresh(true); }catch(e){} }
 
 async function pplFriend(btn,name){ const lab=btn.querySelector('span'); const set=(t,cls)=>{ lab.textContent=t; btn.className='pv-fr'+(cls?' '+cls:''); };
@@ -13512,7 +13532,7 @@ const PACKS={
   pk_win_bad:{n:'BASIC',c:['#8e9aaf','#2a303c'],ic:'play',cats:[],win:'BAD PACK',cnt:'COINS · SKILL POINTS'},
   pk_win_good:{n:'GOOD',c:['#45b1ff','#0d2f7a'],ic:'play',cats:[],win:'GOOD PACK',cnt:'1 ITEM · COINS · SP'},
   pk_win_great:{n:'ELITE',c:['#bd7bff','#2c0f63'],ic:'play',cats:[],win:'GREAT PACK',cnt:'1 RARE+ ITEM · COINS · SP'},
-  pk_win_legend:{n:'LEGENDARY',c:['#ffd23a','#a3300a'],ic:'play',cats:[],legend:1,win:'LEGENDARY PACK',cnt:'2 ITEMS · BIG COINS · SP'}};
+  pk_win_legend:{n:'LEGENDARY',c:['#ffd23a','#a3300a'],ic:'play',cats:[],legend:1,win:'LEGENDARY PACK',cnt:'4 ITEMS · BIG COINS · SP'}};
 const DIA_SVG='<svg viewBox="0 0 24 24" class="dia-ic"><defs><linearGradient id="diaG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9fbff"/><stop offset=".45" stop-color="#6fe3ff"/><stop offset="1" stop-color="#2a7bff"/></linearGradient></defs><path d="M6.5 3h11l4 5.5L12 21 2.5 8.5z" fill="url(#diaG)" stroke="#bff3ff" stroke-width=".8"/><path d="M2.5 8.5h19M9 3 7.5 8.5 12 21l4.5-12.5L15 3" fill="none" stroke="rgba(255,255,255,.55)" stroke-width=".7"/></svg>';
 function catName(c){ const r=CATS.find(x=>x[0]===c); return r?r[1].replace(/\s*×\d/,''):String(c).toUpperCase(); }
 function catIconSvg(c){ if(c==='play') return '<svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>'; const r=CATS.find(x=>x[0]===c); return r?`<svg viewBox="0 0 24 24"><path d="${r[2]}"/></svg>`:''; }
@@ -13648,16 +13668,18 @@ function svShot(it){ if(typeof FACE==='undefined'||!FACE) return null; const W=2
 function svCard(x,i,feat){ const it=ITEM[x.id]; if(!it) return ''; const C=SV_RC[x.rarity||it.r]||SV_RC.common, own=SAVE.owned.includes(x.id);
   return `<button class="svc${own?' owned':''}" data-id="${x.id}" style="--rc:${C[0]};--rc2:${C[1]};--i:${i}">${feat&&i===0?'<span class="svc-tag">⭐ FEATURED</span>':''}<div class="svc-art">${svItemArt(it,feat)}</div>
     <div class="svc-info"><small>${catName(it.cat)} · ${RAR[it.r].n}</small><b>${it.n}</b><span class="svc-pr"><span class="coin"></span>${(x.price|0).toLocaleString()}</span></div>${own?'<i class="svc-own">✓ OWNED</i>':''}</button>`; }
-function packArt(id){ const P=PACKS[id]; if(!P) return ''; return `<div class="pk${P.legend?' legend':''}" style="--p1:${P.c[0]};--p2:${P.c[1]}"><div class="pk-crimp t"></div><div class="pk-body"><div class="pk-dots"></div><div class="pk-foil"></div><div class="pk-shine"></div><div class="pk-brand">NBA4K</div><div class="pk-emb">${catIconSvg(P.ic)}</div><div class="pk-name">${P.n}<b>${P.win?'WIN PACK':'PACK'}</b></div><div class="pk-cnt">${P.cnt||((P.legend?'2 ITEMS':P.cats.length===1&&P.cats[0]==='body'?'1 COSTUME':'1–2 ITEMS')+' · MAYBE COINS')}</div></div><div class="pk-crimp b"></div></div>`; }
+function packArt(id){ const P=PACKS[id]; if(!P) return ''; return `<div class="pk${P.legend?' legend':''}" style="--p1:${P.c[0]};--p2:${P.c[1]}"><div class="pk-crimp t"></div><div class="pk-body"><div class="pk-dots"></div><div class="pk-foil"></div><div class="pk-shine"></div><div class="pk-brand">NBA4K</div><div class="pk-emb">${catIconSvg(P.ic)}</div><div class="pk-name">${P.n}<b>${P.win?'WIN PACK':'PACK'}</b></div><div class="pk-cnt">${P.cnt||((P.legend?'4 ITEMS':P.cats.length===1&&P.cats[0]==='body'?'1 COSTUME':'1–2 ITEMS')+' · MAYBE COINS')}</div></div><div class="pk-crimp b"></div></div>`; }
 function svPackCard(p,i){ const P=PACKS[p.id]; if(!P) return ''; return `<button class="svp" data-pk="${p.id}" style="--i:${i}">${packArt(p.id)}<div class="svp-pr">${p.coins?`<span><span class="coin"></span>${(+p.coins).toLocaleString()}</span>`:''}${p.diamonds?`<span>${DIA_SVG}${p.diamonds}</span>`:''}</div></button>`; }
 function svRender(){ const el=svEnsure(), sc=el.querySelector('.sv-scroll'); const D=SV.data;
   if(!D){ sc.innerHTML=`<div class="sv-head"><div><h1>ITEM SHOP</h1></div></div><div class="sv-msg">${SV.err?SV.err.toUpperCase():'LOADING THE SHOP…'}</div>`; if(!SV.loading&&!SV.err) svFetch(); return; }
   const top=sc.scrollTop, F=D.items.filter(x=>x.section==='featured'&&ITEM[x.id]), Dl=D.items.filter(x=>x.section==='daily'&&ITEM[x.id]);
-  sc.innerHTML=`<div class="sv-head"><div><h1>ITEM SHOP</h1><div class="sv-timer"><i></i>NEW ITEMS IN <b id="svT">${svFmt(D.endsAt-svNow())}</b></div></div></div>
+  const GP=(typeof GIFT!=='undefined'&&GIFT.packs)||[];
+  sc.innerHTML=`<div class="sv-head"><div><h1>ITEM SHOP</h1><div class="sv-timer"><i></i>NEW ITEMS IN <b id="svT">${svFmt(D.endsAt-svNow())}</b></div></div><button class="svd-sec" id="svGift" style="height:46px">🎁 SEND A GIFT</button></div>
+    ${GP.length?`<div class="sv-sec">GIFTS FOR YOU <small>${GP.length} PACK${GP.length>1?'S':''} TO RIP</small></div><div class="sv-gifts">${GP.map(g=>`<button class="sv-gift" data-gift="${g.id}" data-ref="${g.ref}" data-from="${String(g.from||'').replace(/"/g,'')}">${packArt(g.ref)}<span class="gtag">RIP IT</span><small>FROM ${String(g.from||'A FRIEND').toUpperCase().replace(/[<>]/g,'')}</small></button>`).join('')}</div>`:''}
     <div class="sv-sec">FEATURED <small>${F.length} ITEMS</small></div><div class="sv-feat">${F.map((x,i)=>svCard(x,i,true)).join('')}</div>
     <div class="sv-sec">DAILY <small>${Dl.length} ITEMS</small></div><div class="sv-daily">${Dl.map((x,i)=>svCard(x,i+F.length,false)).join('')}</div>
     <div class="sv-sec">CARD PACKS <small>RIP ONE OPEN</small></div><div class="sv-packs">${(D.packs||[]).map((p,i)=>svPackCard(p,i)).join('')}</div>`;
-  sc.scrollTop=top; }
+  sc.scrollTop=top; const gb=sc.querySelector('#svGift'); if(gb) gb.onclick=()=>giftOpen({tab:'coins'}); sc.querySelectorAll('[data-gift]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); giftRip(+b.dataset.gift,b.dataset.ref,b.dataset.from); }); }
 setInterval(()=>{ if(!SV.data) return; const t=$('#svT'); if(t) t.textContent=svFmt(SV.data.endsAt-svNow()); if(svNow()>=SV.data.endsAt&&!SV.loading&&document.body.classList.contains('shopmode')) svFetch(true); },1000);
 const SV_PERK={wb_chef:'Perk: your green window is a little bigger.'};
 const SV_DESC={jersey:'A new jersey look for your player.',body:'A full-body suit with its own physics. Looks only, no boosts.',hair:'A new cut. Pick any hair color in the Locker.',head:'Headwear. Wear two at once.',face:'Face gear. Wear two at once.',fun:'An extra. Wear three at once.',arms:'Chains & gear. Wear three at once.',shoes:'Fresh shoes.',aura:'An aura that follows you around the court.',trail:'A trail behind you when you sprint.',green:'The effect when you hit a green.',dunk:'The effect when you dunk.',celeb:'Your celebration after big plays.',ankle:'A cinematic ankle breaker.',ball:'Your basketball.'};
@@ -13668,10 +13690,11 @@ function svOpenItem(id,card){ const x=SV.data&&SV.data.items.find(q=>q.id===id),
   d.innerHTML=`<button class="svd-back">← BACK TO SHOP</button><div class="svd-rar" style="color:${C[0]}">${RAR[it.r].n}</div><h2>${it.n}</h2><div class="svd-cat">${catIconSvg(it.cat)}${catName(it.cat)}</div>
     ${wear?'':`<div class="svd-art"><div class="sv-ic">${itemIcon(it)}</div></div>`}<p>${SV_PERK[id]||SV_DESC[it.cat]||''}${tintable(id)?' Recolor it any way you want after you buy it.':''}</p>
     <div class="svd-left">LEAVES THE SHOP IN ${svFmt(SV.data.endsAt-svNow())}</div>
-    <div class="svd-btns">${own?'<button class="svd-buy" data-a="eq">OWNED · EQUIP IN LOCKER</button>':`<button class="svd-buy" data-a="buy" ${can?'':'disabled'}>${can?`BUY · <span class="coin"></span>${(x.price|0).toLocaleString()}`:`NEED ${((x.price|0)-SAVE.coins).toLocaleString()} MORE`}</button>`}${fx?`<button class="svd-sec" data-a="prev">${it.cat==='ankle'?'▶ WATCH':'PREVIEW'}</button>`:''}</div>`;
+    <div class="svd-btns">${own?'<button class="svd-buy" data-a="eq">OWNED · EQUIP IN LOCKER</button>':`<button class="svd-buy" data-a="buy" ${can?'':'disabled'}>${can?`BUY · <span class="coin"></span>${(x.price|0).toLocaleString()}`:`NEED ${((x.price|0)-SAVE.coins).toLocaleString()} MORE`}</button>`}${fx?`<button class="svd-sec" data-a="prev">${it.cat==='ankle'?'▶ WATCH':'PREVIEW'}</button>`:''}<button class="svd-sec" data-a="gift">🎁 GIFT</button></div>`;
   lockCat=it.cat; lockSel=id; stage.preview={cat:it.cat,id}; stageRefresh(); try{ sfx('ui'); }catch(e){}
   d.querySelector('.svd-back').onclick=svBack;
   d.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ const a=b.dataset.a;
+    if(a==='gift'){ giftOpen({tab:'item',item:id}); return; }
     if(a==='prev'){ if(it.cat==='ankle') return runAnklePreview(id); previewFx(); return; }
     if(a==='eq'){ svBack(); showTab('locker'); lockCat=it.cat; lockSel=id; renderLocker(); return; }
     if(a==='buy'){ b.disabled=true; walletCall('wallet_buy_item',{p_item:id}).then(r=>{ if(!r||!r.ok){ b.disabled=false; if(r===null) svFetch(true); return; } x.owned=true; sfx('buy'); flyToLocker(card&&card.isConnected?card:d.querySelector('.svd-buy'),it); toastMenu('BOUGHT',it.n+' is in your Locker',RAR[it.r].c);
@@ -13683,12 +13706,12 @@ function svOpenPack(pid){ const p=SV.data&&(SV.data.packs||[]).find(q=>q.id===pi
   const cats=(P.legend?['EVERYTHING']:P.cats.map(catName)).join(' · '), odds=PK_ODDS[P.legend?'legend':'normal'];
   const cC=p.coins&&SAVE.coins>=p.coins, cD=p.diamonds&&(SAVE.diamonds|0)>=p.diamonds;
   d.innerHTML=`<button class="svd-back">← BACK TO SHOP</button>${packArt(pid)}<div class="svd-rar" style="color:${P.c[0]}">CARD PACK</div><h2 style="margin:0;font:900 34px/.95 var(--disp);font-style:italic">${P.n} PACK</h2>
-    <p>Always ${P.legend?'2 items':pid==='pk_costume'?'a costume':'1 or 2 items'} you don't have yet (${cats}), and sometimes coins on top. Packs with fewer items to get cost more.${p.pool?` ${p.pool} items in this pack.`:''}</p>
+    <p>Always ${P.legend?'4 items':pid==='pk_costume'?'a costume':'1 or 2 items'} you don't have yet (${cats}), and sometimes coins on top. Packs with fewer items to get cost more.${p.pool?` ${p.pool} items in this pack.`:''}</p>
     <div class="pkd-odds">${odds.map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('')}</div>
-    <div class="svd-btns">${p.coins?`<button class="svd-buy" data-pay="coins" ${cC?'':'disabled'}><span class="coin"></span>${(+p.coins).toLocaleString()}</button>`:''}${p.diamonds?`<button class="svd-buy dia" data-pay="diamonds" ${cD?'':'disabled'}>${DIA_SVG}${p.diamonds}</button>`:''}</div>
+    <div class="svd-btns">${p.coins?`<button class="svd-buy" data-pay="coins" ${cC?'':'disabled'}><span class="coin"></span>${(+p.coins).toLocaleString()}</button>`:''}${p.diamonds?`<button class="svd-buy dia" data-pay="diamonds" ${cD?'':'disabled'}>${DIA_SVG}${p.diamonds}</button>`:''}<button class="svd-sec" id="pkGift">🎁 GIFT</button></div>
     <div class="svd-left">YOU HAVE ${(SAVE.coins|0).toLocaleString()} COINS · ${(SAVE.diamonds|0).toLocaleString()} DIAMONDS</div>`;
   d.querySelector('.svd-back').onclick=svBack; try{ pkSnd('open',0.5); }catch(e){}
-  d.querySelectorAll('[data-pay]').forEach(b=>b.onclick=()=>packBuy(pid,b.dataset.pay,b)); }
+  d.querySelectorAll('[data-pay]').forEach(b=>b.onclick=()=>packBuy(pid,b.dataset.pay,b)); d.querySelector('#pkGift').onclick=()=>giftOpen({tab:'pack',pack:pid}); }
 async function packBuy(pid,pay,btn){ if(btn) btn.disabled=true; const r=await walletCall('pack_open',{p_pack:pid,p_pay:pay}); if(btn) btn.disabled=false; if(!r||!r.ok) return; try{ renderTop(); }catch(e){} packRip(pid,pay,r.reward||{}); }
 
 /* ===== pack opening: slice across the top to rip it, cards come out face down, tap to flip ===== */
@@ -13907,6 +13930,67 @@ function standsCamTick(dt){ const S=SCAM, t=performance.now()/1000; dt=Math.min(
   camera.fov=S.fov; camera.updateProjectionMatrix(); camPos.copy(camera.position);
   camera.getWorldDirection(camFwd); camFwd.y=0; if(camFwd.lengthSq()<1e-6) camFwd.set(1,0,0); camFwd.normalize(); fp.yaw=Math.atan2(camFwd.x,camFwd.z); }
 
+/* ===================== GIFTS: send coins, an item from today's shop, or a card pack to anyone ===================== */
+var GIFT={packs:[],open:false};
+function giftCss(){ if($('#giftCss')) return; svCss(); const st=document.createElement('style'); st.id='giftCss'; st.textContent=`
+#giftM{position:fixed;inset:0;z-index:9550;display:grid;place-items:center;background:rgba(4,6,10,.72);backdrop-filter:blur(8px);animation:prFade .25s ease;font-family:var(--disp);color:#fff}
+#giftM .gm{width:min(560px,94vw);max-height:90dvh;overflow:auto;padding:22px;border-radius:22px;background:linear-gradient(170deg,#141a28,#090c14);border:1px solid rgba(255,255,255,.1);box-shadow:0 30px 70px rgba(0,0,0,.6);animation:trPop .4s cubic-bezier(.2,1.5,.4,1)}
+#giftM h3{margin:0 0 4px;font:900 30px var(--disp);font-style:italic}#giftM .gm-sub{font:800 11px var(--disp);letter-spacing:.18em;color:#8f99ad;margin-bottom:14px}
+#giftM input{width:100%;box-sizing:border-box;height:44px;border-radius:12px;border:1.5px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#fff;font:700 15px var(--body);padding:0 14px;outline:none;margin-bottom:12px}
+#giftM .gm-tabs{display:flex;gap:6px;margin-bottom:12px}#giftM .gm-tabs button{flex:1;height:40px;border-radius:11px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#fff;font:900 12px var(--disp);letter-spacing:.14em;cursor:pointer}#giftM .gm-tabs button.on{background:#fff;color:#0b0e15}
+#giftM .gm-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}#giftM .gm-chips button{padding:9px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;font:900 13px var(--disp);cursor:pointer;display:inline-flex;gap:6px;align-items:center}#giftM .gm-chips button.on{border-color:#ffd23a;background:rgba(255,210,58,.15)}
+#giftM .gm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-bottom:10px}
+#giftM .gm-it{position:relative;border:2px solid transparent;border-radius:12px;padding:8px 6px;background:radial-gradient(circle at 50% 30%,var(--rc),var(--rc2) 80%);color:#fff;cursor:pointer;text-align:center}
+#giftM .gm-it.on{border-color:#fff;box-shadow:0 0 0 2px #fff}#giftM .gm-it svg{width:44px;height:44px}#giftM .gm-it b{display:block;font:900 10px var(--disp);letter-spacing:.04em;margin-top:2px}#giftM .gm-it small{font:800 10px var(--disp)}
+#giftM .gm-pk2 svg{width:34px;height:34px;fill:none;stroke:#fff;stroke-width:2}#giftM .gm-pk2 small{display:block;font:700 9px var(--disp);opacity:.8;margin-top:3px}
+#giftM .gm-it.dis{opacity:.35;pointer-events:none}
+#giftM .gm-pk{width:100%;padding:0;border:2px solid transparent;border-radius:12px;background:none;cursor:pointer}#giftM .gm-pk.on{border-color:#fff}
+#giftM .gm-go{width:100%;height:54px;border-radius:14px;border:0;background:linear-gradient(135deg,#ffd23a,#ff8a35);color:#170c04;font:900 17px var(--disp);letter-spacing:.08em;cursor:pointer;margin-top:6px}
+#giftM .gm-go:disabled{opacity:.4}#giftM .gm-x{float:right;width:38px;height:38px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:none;color:#fff;font:900 14px var(--disp);cursor:pointer}
+#giftM .gm-st{min-height:18px;margin-top:8px;font:800 11px var(--disp);letter-spacing:.12em;color:#ff8a8a;text-align:center}
+.sv-gifts{display:flex;gap:14px;flex-wrap:wrap}.sv-gift{display:flex;flex-direction:column;align-items:center;gap:8px;width:150px;border:0;background:none;color:#fff;cursor:pointer;font-family:var(--disp)}.sv-gift .pk{width:100%}.sv-gift b{font:900 11px var(--disp);letter-spacing:.12em}.sv-gift small{font:700 10px var(--disp);color:#8f99ad;letter-spacing:.1em}
+.sv-gift .gtag{padding:6px 12px;border-radius:999px;background:#ffd23a;color:#170c04;font:900 11px var(--disp);letter-spacing:.14em}
+`; document.head.appendChild(st); }
+async function giftOpen(o){ o=o||{}; giftCss(); if(!SV.data) await svFetch(true); let m=$('#giftM'); if(m) m.remove(); m=document.createElement('div'); m.id='giftM'; document.body.appendChild(m);
+  const S={tab:o.tab||'coins',amt:1000,item:o.item||null,pack:o.pack||null,pay:'coins'};
+  const draw=()=>{ const D=SV.data||{items:[],packs:[]};
+    const body=S.tab==='coins'?`<div class="gm-chips">${[500,1000,2500,5000,10000,25000].map(v=>`<button data-amt="${v}" class="${S.amt===v?'on':''}"><span class="coin" style="width:14px;height:14px;display:inline-block"></span>${v.toLocaleString()}</button>`).join('')}</div><input id="gmAmt" type="number" min="100" max="50000" step="100" value="${S.amt}">`
+      :S.tab==='item'?`<div class="gm-grid">${D.items.filter(x=>ITEM[x.id]).map(x=>{ const it=ITEM[x.id], C=SV_RC[x.rarity||it.r]||SV_RC.common; return `<button class="gm-it${S.item===x.id?' on':''}" data-it="${x.id}" style="--rc:${C[0]};--rc2:${C[1]}">${itemIcon(it)}<b>${it.n}</b><small>${(x.price|0).toLocaleString()}</small></button>`; }).join('')}</div>`
+      :`<div class="gm-grid">${(D.packs||[]).map(p=>(PACKS[p.id]?`<button class="gm-it gm-pk2${S.pack===p.id?' on':''}" data-pk="${p.id}" style="--rc:${PACKS[p.id].c[0]};--rc2:${PACKS[p.id].c[1]}">${catIconSvg(PACKS[p.id].ic)}<b>${PACKS[p.id].n} PACK</b><small>${PACKS[p.id].sub||''}</small></button>`:'')).join('')}</div>${S.pack?(()=>{ const p=(D.packs||[]).find(q=>q.id===S.pack)||{}; return `<div class="gm-chips">${p.coins?`<button data-pay="coins" class="${S.pay==='coins'?'on':''}"><span class="coin" style="width:14px;height:14px;display:inline-block"></span>${(+p.coins).toLocaleString()}</button>`:''}${p.diamonds?`<button data-pay="diamonds" class="${S.pay==='diamonds'?'on':''}">${DIA_SVG}${p.diamonds}</button>`:''}</div>`; })():''}`;
+    m.innerHTML=`<div class="gm"><button class="gm-x">✕</button><h3>🎁 SEND A GIFT</h3><div class="gm-sub">YOU PAY · THEY GET IT RIGHT AWAY</div>
+      <input id="gmTo" placeholder="Username" value="${String(o.toName||'').replace(/"/g,'')}" ${o.to?'disabled':''} autocomplete="off">
+      <div class="gm-tabs">${[['coins','COINS'],['item','ITEM'],['pack','PACK']].map(([k,n])=>`<button data-tab="${k}" class="${S.tab===k?'on':''}">${n}</button>`).join('')}</div>${body}
+      <input id="gmMsg" maxlength="80" placeholder="Message (optional)" value="${S.msg||''}"><button class="gm-go">SEND GIFT</button><div class="gm-st"></div></div>`;
+    m.querySelector('.gm-x').onclick=()=>m.remove(); m.onclick=e=>{ if(e.target===m) m.remove(); };
+    const keep=()=>{ S.toName=m.querySelector('#gmTo').value; S.msg=m.querySelector('#gmMsg').value; const a=m.querySelector('#gmAmt'); if(a) S.amt=Math.max(0,a.value|0); o.toName=o.to?o.toName:S.toName; };
+    m.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ keep(); S.tab=b.dataset.tab; draw(); });
+    m.querySelectorAll('[data-amt]').forEach(b=>b.onclick=()=>{ keep(); S.amt=+b.dataset.amt; draw(); });
+    m.querySelectorAll('[data-it]').forEach(b=>b.onclick=()=>{ keep(); S.item=b.dataset.it; draw(); });
+    m.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{ keep(); S.pack=b.dataset.pk; draw(); });
+    m.querySelectorAll('[data-pay]').forEach(b=>b.onclick=()=>{ keep(); S.pay=b.dataset.pay; draw(); });
+    m.querySelectorAll('input').forEach(i=>i.addEventListener('keydown',e=>e.stopPropagation()));
+    m.querySelector('.gm-go').onclick=async()=>{ keep(); const st=m.querySelector('.gm-st'), go=m.querySelector('.gm-go'); const to=o.to||S.toName.trim(); if(!to){ st.textContent='WHO IS IT FOR?'; return; }
+      const args={p_to:to,p_kind:S.tab,p_ref:S.tab==='item'?S.item:S.tab==='pack'?S.pack:null,p_amount:S.tab==='coins'?S.amt:0,p_pay:S.pay,p_msg:S.msg||''};
+      if(S.tab==='item'&&!S.item){ st.textContent='PICK AN ITEM'; return; } if(S.tab==='pack'&&!S.pack){ st.textContent='PICK A PACK'; return; }
+      go.disabled=true; go.textContent='SENDING…'; let r=null; try{ r=await NBA4K_ACCOUNT.rpc('gift_send',args); }catch(e){ r=null; }
+      if(!r||!r.ok){ go.disabled=false; go.textContent='SEND GIFT'; st.textContent=String((r&&r.error)||'COULD NOT SEND').toUpperCase(); return; }
+      if(r.wallet) walletSync(r.wallet); try{ NBA4K_ACCOUNT.rt.send('gift',{uid:r.to}); }catch(e){} try{ pkSnd('coins',0.7); sfx('buy'); }catch(e){}
+      m.querySelector('.gm').innerHTML=`<h3 style="text-align:center">🎁 SENT!</h3><div class="gm-sub" style="text-align:center">${String(r.toName||to).toUpperCase()} GOT YOUR GIFT</div><button class="gm-go">NICE</button>`; m.querySelector('.gm-go').onclick=()=>m.remove(); setTimeout(()=>{ if(m.isConnected) m.remove(); },2500); };
+  };
+  draw(); }
+async function giftInbox(){ if(!window.NBA4K_ACCOUNT||!NBA4K_ACCOUNT.uid()) return; let r=null; try{ r=await NBA4K_ACCOUNT.rpc('gift_inbox',{}); }catch(e){ return; } if(!r||!r.ok) return;
+  if(r.wallet) walletSync(r.wallet,true); GIFT.packs=Array.isArray(r.packs)?r.packs:[]; try{ renderTop(); }catch(e){}
+  for(const g of (r.new||[])){ const fr=String(g.from||'SOMEONE').toUpperCase(), msg=g.msg?` · “${String(g.msg).slice(0,60)}”`:'';
+    if(g.kind==='coins') toastMenu('🎁 GIFT FROM '+fr,'+'+(g.amount|0).toLocaleString()+' coins'+msg,'#ffd23a');
+    else if(g.kind==='item'&&ITEM[g.ref]) toastMenu('🎁 GIFT FROM '+fr,ITEM[g.ref].n+' is in your Locker'+msg,RAR[ITEM[g.ref].r].c);
+    else if(g.kind==='pack'){ const P=PACKS[g.ref]; try{ frNote(`🎁 <b>${fr}</b> sent you a ${P?P.n+' PACK':'pack'}${msg.replace(/[<>]/g,'')}`,[['RIP IT NOW',()=>giftRip(g.id,g.ref,fr)]]); }catch(e){ toastMenu('🎁 GIFT FROM '+fr,'A card pack is waiting in the shop','#ffd23a'); } }
+    try{ pkSnd('gem',0.6); }catch(e){} }
+  if(document.body.classList.contains('shopmode')) try{ svRender(); }catch(e){} }
+async function giftRip(id,ref,from){ let r=null; try{ r=await NBA4K_ACCOUNT.rpc('gift_open',{p_id:id}); }catch(e){ r=null; } if(!r||!r.ok){ toastMenu('COULD NOT OPEN',(r&&r.error)||'Try again.','#ff4d5e'); return; }
+  if(r.wallet) walletSync(r.wallet); GIFT.packs=GIFT.packs.filter(g=>g.id!==id); packRip(ref,null,r.reward||{},{title:'GIFT FROM '+String(from||'A FRIEND').toUpperCase(),sub:'🎁 SOMEONE SENT YOU A PACK',onDone:()=>{ if(document.body.classList.contains('shopmode')) svRender(); }}); }
+setTimeout(()=>{ try{ NBA4K_ACCOUNT.rt.on('gift',p=>{ if(p&&p.uid===NBA4K_ACCOUNT.uid()) giftInbox(); }); }catch(e){} giftInbox(); },2200);
+setInterval(giftInbox,45000);
+
 </script>
 
 <div id="updateNotes" role="dialog" aria-modal="true" aria-labelledby="unTitle">
@@ -13916,6 +14000,8 @@ function standsCamTick(dt){ const S=SCAM, t=performance.now()/1000; dt=Math.min(
     <p class="un-sub">A brand new Item Shop, card packs and diamonds, real sound effects, and a new Stands camera.</p>
     <section class="un-section"><h3>NEW ITEM SHOP</h3><p>One page, no tabs. Featured items and daily items change every 3 hours for everyone, with a countdown at the top. Tap an item to see it on your player and buy it.</p></section>
     <section class="un-section"><h3>CARD PACKS + DIAMONDS</h3><p>Six packs, and each one only gives what it says: Ankle Breaker (only ankle breakers), Costume (always a costume), FX (shooting, dunk and walking effects), Drip and Accessory (everything that isn't an effect), and Legend (everything, better odds). Packs with fewer items to get cost a lot more. Sometimes you get coins on top. Swipe across the top to rip one open. Win games to earn diamonds.</p></section>
+    <section class="un-section"><h3>GIFTS</h3><p>Send coins, an item from the shop, or a card pack to anyone. Tap 🎁 SEND A GIFT in the shop, on an item or pack, or on someone's profile in People. Gifted packs wait in the shop until you rip them.</p></section>
+    <section class="un-section"><h3>MORE</h3><p>Battle pass now goes to tier 100. Legend packs give 4 items. New CHEF costume with physics. Angel wings rebuilt with real feathers. No daily cap on XP.</p></section>
     <section class="un-section"><h3>WIN PACKS</h3><p>Every win now gives you a Win Pack instead of a chest. Play well and beat tougher teams for a Great or Legendary pack; a sloppy win gets a Bad pack. Rip it open for coins, skill points, items and sometimes diamonds.</p></section>
     <section class="un-section"><h3>SHOOTING</h3><p>The green spot on your meter moves to a new place every shot. Quick-tap shoot for a pump fake that keeps your dribble alive. New Head Chef costume: a slightly bigger green window.</p></section>
     <section class="un-section"><h3>REAL SOUNDS</h3><p>Rim hits, backboard, blocks, dunks, menu clicks and packs now use recorded open-source sound effects.</p></section>

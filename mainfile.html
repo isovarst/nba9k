@@ -1434,10 +1434,33 @@ body.gpc,body.gpc *{cursor:none!important}
     </div>
   </div>
 </div>
-<div id="boot" class="scr show" style="display:flex">
-  <div class="wm"><img class="brand-img" src="https://raw.githubusercontent.com/isovarst/nba9k/main/NBA4K%20Crown%20Basketball%20Logo.png" alt="NBA4K"></div>
+<div id="boot" class="scr show b2" style="display:flex">
+  <style>
+  #boot.b2{position:fixed;inset:0;display:block;padding:0;gap:0;background:#07080c;overflow:hidden;z-index:99999}
+  #boot.b2 .b2-img{position:absolute;inset:0;background:#07080c url('https://raw.githubusercontent.com/isovarst/nba9k/main/NBA4K%20Basketball%20Court%20Splash%20Screen.png') center 40%/cover no-repeat}
+  #boot.b2 .b2-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,8,12,0) 60%,rgba(7,8,12,.7) 100%)}
+  #boot.b2 .b2-load{position:absolute;left:clamp(20px,4vw,48px);bottom:clamp(20px,4.5vh,40px);display:flex;align-items:center;gap:12px;font-family:var(--disp,system-ui)}
+  #boot.b2 .b2-ring{position:relative;width:22px;height:22px;flex:none}
+  #boot.b2 .b2-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+  #boot.b2 .b2-ring .bg{fill:none;stroke:rgba(255,255,255,.18);stroke-width:9}
+  #boot.b2 .b2-ring .fg{fill:none;stroke:#fff;stroke-width:9;stroke-linecap:round;transition:stroke-dashoffset .15s linear}
+  #boot.b2 .b2-txt{font:800 11px/1 var(--disp,system-ui);letter-spacing:.28em;color:rgba(255,255,255,.85)}
+  #boot.b2 #b2Pct{font:800 11px/1 var(--disp,system-ui);letter-spacing:.12em;color:rgba(255,255,255,.5);min-width:3.2em}
+  #boot.b2 #bootTip{position:absolute;right:clamp(20px,4vw,48px);bottom:clamp(20px,4.5vh,40px);max-width:min(380px,50vw);margin:0;min-height:0;color:rgba(255,255,255,.5);font:600 11px/1.4 var(--body,system-ui);text-align:right}
+  #boot.b2 .pbar{display:none}
+  @media(max-width:560px){#boot.b2 .b2-img{background-position:center 40%}#boot.b2 #bootTip{display:none}}
+  </style>
+  <div class="b2-img"></div><div class="b2-shade"></div>
+  <div class="b2-load"><div class="b2-ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" id="b2Arc" cx="50" cy="50" r="44" stroke-dasharray="276.46" stroke-dashoffset="276.46"/></svg></div><span class="b2-txt">LOADING</span><span id="b2Pct">0%</span></div>
+  <div id="bootTip"></div><i id="b2Bar" style="display:none"></i>
   <div class="pbar"><i id="bootBar"></i></div>
-  <div id="bootTip">Loading</div>
+  <script>(function(){ var bar=document.getElementById('bootBar'), arc=document.getElementById('b2Arc'), pct=document.getElementById('b2Pct'), lb=document.getElementById('b2Bar'), boot=document.getElementById('boot'); var shown=0, target=6, t0=performance.now();
+    function read(){ var w=parseFloat(bar.style.width)||0; if(w>target) target=w; }
+    try{ new MutationObserver(read).observe(bar,{attributes:true,attributeFilter:['style']}); }catch(e){}
+    function tick(){ if(!boot||boot.style.display==='none'){ return; } read(); var goal=target>=100?100:Math.min(99,Math.max(target,Math.min(target+9,shown+0.04)));
+      shown+=Math.max(0,goal-shown)*(target>=100?0.35:0.08); if(target>=100&&shown>99.5) shown=100; var p=Math.floor(shown);
+      arc.setAttribute('stroke-dashoffset',(276.46*(1-shown/100)).toFixed(2)); lb.style.width=shown.toFixed(1)+'%'; pct.textContent=p+'%'; requestAnimationFrame(tick); }
+    requestAnimationFrame(tick); })();</script>
 </div>
 
 <div id="splash" class="scr">
@@ -7753,8 +7776,8 @@ function aiDefense(p,dt){
       else {
       tx=lerp(man.x,ball.x,frac); tz=lerp(man.z,ball.z,frac); tx=lerp(tx,0,0.15); tz=lerp(tz,hz,0.15+(dBall>7?0.15:0));
       if(G.full&&man.z*attackSign(man.team)<0&&scheme!=='press'){ tx=lerp(tx,0,0.4); tz=lerp(tz,hz*0.3,0.4); }
-      if(h&&h.team!==team&&hoopDist(h)<6.8&&h.speed>2.4){ let helper=null,hb=1e9; for(const q of G.teams[team]){ if(q.ai.guard===h||q.ctrl) continue; const d=dist2(q,h); if(d<hb){hb=d;helper=q;} }
-        if(helper===p&&hb<7){ const ux=-h.x, uz=hz-h.z, ul=Math.hypot(ux,uz)||1; tx=h.x+ux/ul*1.3; tz=h.z+uz/ul*1.3; p.stance=true; p.ai.helping=true; if(dist2(p,h)<1.5&&chance(dt*0.6)) p.charge=true; } } } }
+      if(h&&h.team!==team&&hoopDist(h)<(G.ranked?lerp(6.2,8.4,G.rankK||0):6.8)&&h.speed>(G.ranked?lerp(2.8,1.2,G.rankK||0):2.4)){ let helper=null,hb=1e9; for(const q of G.teams[team]){ if(q.ai.guard===h||q.ctrl) continue; const d=dist2(q,h); if(d<hb){hb=d;helper=q;} }
+        if(helper===p&&hb<(G.ranked?lerp(6,9.5,G.rankK||0):7)){ const ux=-h.x, uz=hz-h.z, ul=Math.hypot(ux,uz)||1; tx=h.x+ux/ul*1.3; tz=h.z+uz/ul*1.3; p.stance=true; p.ai.helping=true; if(dist2(p,h)<1.5&&chance(dt*0.6)) p.charge=true; } } } }
   }
   if(onBall&&h){
     const Dm=Math.hypot(h.x,h.z-hz), ux=-h.x, uz=hz-h.z, ul=Math.hypot(ux,uz)||1;
@@ -9158,7 +9181,7 @@ function startResend(){ const sid=G.cfg&&G.cfg.startId; let n=0; const tick=()=>
    BUILD is this file's number. The server keeps the minimum build (app_config,
    set in the SQL editor). An older build gets a blocking update screen. If the
    server cannot be reached, the game keeps working. */
-const BUILD=20261260;
+const BUILD=20261263;
 function updGate(min){
   if(document.getElementById('updGate')) return;
   const d=document.createElement('div'); d.id='updGate';
@@ -17725,16 +17748,30 @@ admWatch=async function(P){ const r=await mmRpc('admin_player_get',{p_user:P.id}
 
 /* ===================== COSTUMES: color every part ===================== */
 /* saved as eq['cp_<costume>'] = "key=rrggbb,key=rrggbb" */
-const CP_DEF={
-  wb_emperor:[['robe','ROBE','#3d0b5c'],['rpat','ROBE PATTERN','#e0b030'],['rhem','ROBE HEM','#e0b030'],['rstr','HEM STRIPE','#8a0f1e'],['tun','TUNIC','#3d0b5c'],['ttrim','TUNIC TRIM','#e0b030'],['slv','SLEEVES','#3d0b5c'],['cuff','CUFFS','#e0b030'],['paul','SHOULDER PLATES','#e0b030'],['gemr','RIGHT GEM','#e0102a'],['geml','LEFT GEM','#12b04a'],['fur','FUR COLLAR','#f6f3ea'],['sash','SASH','#8a0f1e'],['chain','CHAIN + MEDAL','#e0b030'],['mgem','MEDAL GEM','#1a4ae0'],['belt','BELT','#e0b030'],['bgem','BELT GEM','#e0102a'],['leg','LEGGINGS','#2a0840'],['boot','BOOTS','#e0b030'],['crown','CROWN','#e8b830'],['cfur','CROWN FUR','#f6f3ea'],['cap','CROWN VELVET','#8a0f1e'],['cape','CAPE','#5a0a1e'],['clin','CAPE LINING','#d4a017'],['ctrim','CAPE TRIM','#ffd76a'],['cfur2','CAPE FUR','#ffffff'],['cg1','CROWN GEMS 1','#e0102a'],['cg2','CROWN GEMS 2','#1a4ae0'],['cg3','CROWN GEMS 3','#12b04a']],
+const CP_FULL={
+  wb_emperor:[['robe','ROBE','#3d0b5c'],['rpat','ROBE PATTERN','#e0b030'],['rhem','ROBE HEM','#e0b030'],['rstr','HEM STRIPE','#8a0f1e'],['tun','TUNIC','#3d0b5c'],['ttrim','TUNIC TRIM','#e0b030'],['slv','SLEEVES','#3d0b5c'],['cuff','CUFFS','#e0b030'],['paul','SHOULDER PLATES','#e0b030'],['gemr','RIGHT GEM','#e0102a'],['geml','LEFT GEM','#12b04a'],['fur','FUR COLLAR','#f6f3ea'],['sash','SASH','#8a0f1e'],['chain','CHAIN + MEDAL','#e0b030'],['mgem','MEDAL GEM','#1a4ae0'],['belt','BELT','#e0b030'],['bgem','BELT GEM','#e0102a'],['leg','LEGGINGS','#2a0840'],['boot','BOOTS','#e0b030'],['crown','CROWN','#e8b830'],['cfur','CROWN FUR','#f6f3ea'],['cap','CROWN VELVET','#8a0f1e'],['cg1','CROWN GEMS 1','#e0102a'],['cg2','CROWN GEMS 2','#1a4ae0'],['cg3','CROWN GEMS 3','#12b04a']],
   wb_ninja:[['gi','GI','#15161a'],['lap','GI LAPELS','#25272d'],['slv','SLEEVES','#15161a'],['wrap','ARM WRAPS','#2a2c33'],['pants','PANTS','#1a1b20'],['swrap','SHIN WRAPS','#2a2c33'],['shoe','SHOES','#15161a'],['obi','BELT','#7a0e18'],['knot','BELT KNOT','#7a0e18'],['hood','HOOD','#15161a'],['mask','MASK','#15161a'],['tail','HOOD TAILS','#15161a'],['sheath','SHEATH','#0c0c0e'],['guard','SWORD GUARD','#c9a24a'],['grip','GRIP','#5a0a12'],['gwrap','GRIP WRAP','#d8d0bc']],
   wb_knight:[['chest','BREASTPLATE','#b9c0ca'],['ridge','CHEST RIDGE','#b9c0ca'],['back','BACKPLATE','#7d8591'],['paul','PAULDRONS','#b9c0ca'],['paul2','PAULDRON BANDS','#7d8591'],['vamb','FOREARMS','#b9c0ca'],['couter','ELBOWS','#7d8591'],['gaunt','GAUNTLETS','#7d8591'],['fauld','HIP PLATES','#b9c0ca'],['fauld2','HIP BANDS','#7d8591'],['cuis','THIGH PLATES','#b9c0ca'],['knee','KNEES','#7d8591'],['greave','SHIN PLATES','#b9c0ca'],['boot','BOOTS','#7d8591'],['mail','CHAINMAIL','#4a5058'],['belt','BELT','#3a2a1e'],['gold','BUCKLE','#c9a24a'],['sash','SASH','#8a0f1e']],
   wb_pilot:[['suit','SUIT','#4b5a3a'],['slv','SLEEVES','#4b5a3a'],['pants','PANTS','#4b5a3a'],['zip','ZIPPER','#c0c6d6'],['col','COLLAR','#4b5a3a'],['pock','POCKETS','#45532f'],['harn','HARNESS','#1d2026'],['buck','BUCKLE','#c0c6d6'],['patch','FLAG PATCH','#c8102e'],['wing','WING PATCH','#1a3a8a'],['wstr','WING STRIPE','#ffd23a'],['spatch','SHOULDER PATCHES','#c8102e'],['glove','GLOVES','#1d2026'],['boot','BOOTS','#1a1a1a']]};
+
+/* what the Locker shows: six colors per costume; each one drives a group of pieces */
+const CP_DEF={
+  wb_emperor:[['robe','ROBE','#3d0b5c'],['gold','GOLD','#e0b030'],['fur','FUR','#f6f3ea'],['sash','SASH + VELVET','#8a0f1e'],['gems','GEMS','#e0102a'],['cape','CAPE','#5a0a1e']],
+  wb_ninja:[['gi','GI','#15161a'],['pants','PANTS','#1a1b20'],['obi','BELT','#7a0e18'],['wrap','WRAPS + SHOES','#2a2c33'],['hood','HOOD + MASK','#15161a'],['sword','SWORD','#0c0c0e']],
+  wb_knight:[['plate','ARMOR','#b9c0ca'],['dark','DARK PLATES','#7d8591'],['mail','CHAINMAIL','#4a5058'],['sash','SASH','#8a0f1e'],['belt','BELT','#3a2a1e'],['gold','BUCKLE','#c9a24a']],
+  wb_pilot:[['suit','FLIGHT SUIT','#4b5a3a'],['harn','HARNESS + GLOVES','#1d2026'],['buck','METAL','#c0c6d6'],['patch','PATCHES','#c8102e'],['wing','WING PATCH','#1a3a8a'],['boot','BOOTS','#1a1a1a']]};
+const CP_GRP={
+  wb_emperor:{robe:'robe',tun:'robe',slv:'robe',leg:'robe',rpat:'gold',rhem:'gold',ttrim:'gold',cuff:'gold',paul:'gold',chain:'gold',belt:'gold',boot:'gold',crown:'gold',clin:'gold',ctrim:'gold',fur:'fur',cfur:'fur',cfur2:'fur',sash:'sash',rstr:'sash',cap:'sash',gemr:'gems',geml:'gems',mgem:'gems',bgem:'gems',cg1:'gems',cg2:'gems',cg3:'gems',cape:'cape'},
+  wb_ninja:{gi:'gi',slv:'gi',lap:'gi',pants:'pants',obi:'obi',knot:'obi',wrap:'wrap',swrap:'wrap',shoe:'wrap',hood:'hood',mask:'hood',tail:'hood',sheath:'sword',grip:'sword'},
+  wb_knight:{chest:'plate',ridge:'plate',paul:'plate',vamb:'plate',fauld:'plate',cuis:'plate',greave:'plate',back:'dark',paul2:'dark',couter:'dark',gaunt:'dark',fauld2:'dark',knee:'dark',boot:'dark',mail:'mail',sash:'sash',belt:'belt',gold:'gold'},
+  wb_pilot:{suit:'suit',slv:'suit',pants:'suit',col:'suit',pock:'suit',harn:'harn',glove:'harn',buck:'buck',zip:'buck',patch:'patch',spatch:'patch',wing:'wing',boot:'boot'}};
+/* pieces that sit a shade off their group color */
+const CP_SHADE={wb_emperor:{leg:-0.12},wb_ninja:{lap:0.07},wb_pilot:{pock:-0.05}};
 function cpParse(s){ const o={}; String(s||'').split(',').forEach(p=>{ const m=/^([a-z0-9]{1,8})=([0-9a-f]{6})$/i.exec(p.trim()); if(m) o[m[1].toLowerCase()]='#'+m[2].toLowerCase(); }); return o; }
 function cpPack(o){ return Object.entries(o).filter(([k,v])=>/^[a-z0-9]{1,8}$/.test(k)&&/^#[0-9a-f]{6}$/.test(v)).slice(0,30).map(([k,v])=>k+'='+v.slice(1)).join(','); }
 function cpMap(eq,id){ return cpParse(eq&&id&&eq['cp_'+id]); }
 /* inside a costume build: the chosen color for a part, or its default */
-function pc(id,key){ const d=(CP_DEF[id]||[]).find(x=>x[0]===key); const m=cpMap(TOPCTX&&TOPCTX.info&&TOPCTX.info.eq,id); return m[key]||(d&&d[2])||'#888888'; }
+function pc(id,key){ const full=(CP_FULL[id]||[]).find(x=>x[0]===key); const m=cpMap(TOPCTX&&TOPCTX.info&&TOPCTX.info.eq,id); const g=(CP_GRP[id]||{})[key]; if(g&&m[g]){ const sh=(CP_SHADE[id]||{})[key]; return sh?'#'+new THREE.Color(m[g]).offsetHSL(0,0,sh).getHexString():m[g]; } return (full&&full[2])||'#888888'; }
 
 /* every other costume: its own colors, found by building it once */
 const CP_AUTO={};
@@ -17744,7 +17781,7 @@ function cpAuto(id){ if(CP_AUTO[id]) return CP_AUTO[id]; let out=[];
   try{ const base={name:'T',num:1,skin:2,h:2,js:'solid',fid:''}; const T={c:'#c8102e',a:'#ffffff'};
     const col=root=>{ const m=new Map(); root.traverse(o=>{ if(!o.isMesh||!o.visible) return; for(const mt of [].concat(o.material||[])){ if(!mt||!mt.color||mt.map) continue; const k=mt.color.getHexString(); m.set(k,(m.get(k)||0)+1); } }); return m; };
     const build=b=>{ const info={...profToInfo({...base,eq:{}}),eq:{body:b,head:'hd_none',face:'f_none',hair:'h_fade',arms:'a_none',fun:'x_none'}}; const M=buildModel(info,T); const m=col(M.root); try{ M.root.traverse(o=>{ if(o.geometry&&o.userData.own) o.geometry.dispose(); }); }catch(e){} return m; };
-    const A=build(id), B=build('wb_none'); out=[...A.entries()].filter(([k])=>!B.has(k)).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k])=>k);
+    const A=build(id), B=build('wb_none'); out=[...A.entries()].filter(([k])=>!B.has(k)).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k])=>k);
   }catch(e){ console.warn('parts',id,e); }
   const used={}; CP_AUTO[id]=out.map(k=>{ let n=cpName('#'+k); used[n]=(used[n]||0)+1; return [k,n+(used[n]>1?' '+used[n]:''),'#'+k]; }); return CP_AUTO[id]; }
 const cpParts=id=>CP_DEF[id]||cpAuto(id);
@@ -17778,7 +17815,7 @@ const cpAble=id=>!!(id&&id!=='wb_none'&&id!=='wb_log'&&ITEM[id]&&ITEM[id].cat===
 
 /* the Emperor's flowing mantle follows the part colors too */
 { const cb=clothBuild; clothBuild=function(M,info,id){ const D=CLOTH_DEF[id]; if(id!=='a_emperor'||!D) return cb.apply(this,arguments); const m=cpMap(info&&info.eq,'wb_emperor'); if(!Object.keys(m).length) return cb.apply(this,arguments);
-    const keep={...D}; try{ if(m.cape) D.out=m.cape; if(m.clin) D.lin=m.clin; if(m.ctrim){ D.trim=m.ctrim; D.emb=m.ctrim; D.clasp=m.ctrim; } if(m.cfur2) D.fur=m.cfur2; return cb.apply(this,arguments); } finally{ Object.assign(D,keep); } }; }
+    const keep={...D}; try{ if(m.cape) D.out=m.cape; if(m.gold){ D.lin=m.gold; D.trim=m.gold; D.emb=m.gold; D.clasp=m.gold; } if(m.fur) D.fur=m.fur; return cb.apply(this,arguments); } finally{ Object.assign(D,keep); } }; }
 
 
 /* ===================== RANKED CPU: scales with your rank AND your build ===================== */
@@ -17836,10 +17873,27 @@ function buildDress2(P,c){ const body=P.hips.parent; P.root&&P.root.updateMatrix
       const S=shortsParts(P); for(const g of S.waist) g.traverse(o=>{ if(o.isMesh) o.visible=false; });
       const sw=buildDress2(P,col||'#1d2330'); const c2=P.hips.userData.c2||{}; c2.sw=sw; P.hips.userData.c2=c2; } }catch(e){ console.warn('dress pants',e); } return r; }; }
 { const rl=renderLockColors; renderLockColors=function(){ rl.apply(this,arguments); try{ if(lockCat!=='body') return; const cur=lockSel?(SUIT_LOOK[lockSel]?lockSel:null):(SUIT_LOOK[SAVE.eq.body]?SAVE.eq.body:null); if(!cur) return; const el=$('#lockColors'); const v=SAVE.eq.spants==='baggy'?'baggy':'regular';
-    const st=[...el.querySelectorAll('.lc-l')].find(n=>n.textContent.trim()==='SUIT STYLE'); const h=`<div class="lc-l">PANTS</div><div class="lc-sw"><button class="def ${v==='regular'?'on':''}" data-spn="regular">REGULAR</button><button class="def ${v==='baggy'?'on':''}" data-spn="baggy">BAGGY DRESS PANTS</button></div>`;
+    const st=[...el.querySelectorAll('.lc-l')].find(n=>n.textContent.trim()==='SUIT STYLE'); const h=`<div class="lc-l">PANTS FIT</div><div class="lc-sw"><button class="def ${v==='regular'?'on':''}" data-spn="regular">REGULAR</button><button class="def ${v==='baggy'?'on':''}" data-spn="baggy">BAGGY DRESS PANTS</button></div>`;
     const more=el.querySelector('#scMore'); if(more) more.insertAdjacentHTML('beforebegin',h); else el.insertAdjacentHTML('beforeend',h);
     el.querySelectorAll('[data-spn]').forEach(b=>b.onclick=()=>{ if(b.dataset.spn==='baggy') SAVE.eq.spants='baggy'; else delete SAVE.eq.spants; try{ sfx('ui'); }catch(e){} profChanged(); stageRefresh(true); renderLockColors(); }); }catch(e){} }; }
 { const sp=sanitizeProf; sanitizeProf=function(p){ const r=sp.apply(this,arguments); try{ if(p&&p.eq&&r&&r.eq&&p.eq.spants==='baggy') r.eq.spants='baggy'; }catch(e){} return r; }; }
+
+
+/* ===================== CAPES: never launch when you equip something, start an emote, or get moved ===================== */
+{ const cu=clothUpdate; clothUpdate=function(M,dt){ const CL=M&&M.cloth; if(!CL||!(dt>0)) return cu.apply(this,arguments);
+    try{ M.root.updateMatrixWorld(true); const e=M.spine.matrixWorld.elements, x=e[12], y=e[13], z=e[14];
+      const jump=CL.lp?Math.hypot(x-CL.lp[0],y-CL.lp[1],z-CL.lp[2]):0; CL.fr=(CL.fr|0)+1;
+      /* first frames after a rebuild, or any snap/teleport (stage spots, emote poses, respawns): drop it straight into place */
+      if(CL.fr<=4||jump>Math.max(0.3,9*Math.min(dt,0.1))) CL.init=false; CL.lp=[x,y,z]; }catch(e){}
+    const r=cu.apply(this,arguments);
+    /* and it can never pick up crazy speed */
+    try{ const P=CL.p, O=CL.o, MX=0.045; for(let i=CL.C;i<CL.N;i++){ const k=i*3, vx=P[k]-O[k], vy=P[k+1]-O[k+1], vz=P[k+2]-O[k+2], v=Math.hypot(vx,vy,vz); if(v>MX){ const s=MX/v; O[k]=P[k]-vx*s; O[k+1]=P[k+1]-vy*s; O[k+2]=P[k+2]-vz*s; } if(vy>0.02) O[k+1]=P[k+1]-0.02; } }catch(e){}
+    return r; }; }
+
+/* ===================== SUITS: your part colors are exactly what shows ===================== */
+/* an old one-color tint from before the suit color rows could sit on top of every part: suits ignore it now */
+{ const bm=buildModel; buildModel=function(info,T){ try{ const eq=info&&info.eq, id=eq&&eq.body; if(id&&typeof SUIT_LOOK!=='undefined'&&SUIT_LOOK[id]){ let had=false; const e2={...eq}; for(const k of Object.keys(e2)) if(/^tc[23]?_wb_suit/.test(k)){ delete e2[k]; had=true; } if(had) info={...info,eq:e2}; } }catch(e){} return bm.call(this,info,T); }; }
+(()=>{ try{ let ch=false; for(const k of Object.keys(SAVE.eq||{})) if(/^tc[23]?_wb_suit/.test(k)){ delete SAVE.eq[k]; ch=true; } if(ch) persist(); }catch(e){} })();
 
 
 </script>
@@ -17848,12 +17902,12 @@ function buildDress2(P,c){ const body=P.hips.parent; P.root&&P.root.updateMatrix
   <div class="un-card">
     <div class="un-top"><span class="un-kicker">NBA4K · LATEST UPDATE</span><span class="un-kicker">PATCH NOTES</span></div>
     <h2 id="unTitle">WHAT'S NEW</h2>
-    <p class="un-sub">Ranked bots that match your rank, the Titan Cloak, baggy dress pants, your ball on every touch and full color control on the new costumes.</p>
-    <section class="un-section"><h3>RANKED BOTS, REBUILT</h3><p>Ranked CPUs now get set stats for your rank (no more random rolls) and they keep up with your build. Bronze bots are around 25 in everything, jump at pump fakes and brick shots. Each rank gets tougher. Legend bots have 100 in every stat, plus extra if your stats are past 100. They almost never bite on pump fakes, finish layups, hit open mid-range shots, and help on drives so you stop getting free layups.</p></section>
-    <section class="un-section"><h3>TITAN CLOAK</h3><p>A massive mythic cloak. It flares out wide around you, drags along the floor behind you and flows when you move. Recolor the outside, trim and lining.</p></section>
-    <section class="un-section"><h3>BAGGY DRESS PANTS</h3><p>Suits have a new PANTS row: REGULAR or BAGGY DRESS PANTS. They're wide and straight, break over your shoes and sway when you run.</p></section>
-    <section class="un-section"><h3>YOUR BALL, EVERY TOUCH</h3><p>The ball switches to your custom ball any time you touch it: rebounds, steals, loose balls, inbounds, passes and shots.</p></section>
-    <section class="un-section"><h3>COLOR EVERY PART</h3><p>Golden Emperor, Shadow Ninja, Plate Knight and Flight Suit now let you color every piece, the same way suits do. On the Emperor that's the robe, pattern, hem, tunic, sleeves, cuffs, shoulder plates, each gem, fur, sash, chain, belt, boots, crown, crown velvet, crown gems and the whole cape.</p></section><div class="un-actions"><small>YOU'LL ONLY SEE THIS ONCE PER UPDATE.</small><button class="un-ok" id="unGotIt">GOT IT</button></div>
+    <p class="un-sub">A cleaner loading screen, simpler costume colors, steady capes and suit colors that do what you pick.</p>
+    <section class="un-section"><h3>NEW LOADING SCREEN</h3><p>Full splash art with a small loading ring and percent in the corner. Nothing else in the way.</p></section>
+    <section class="un-section"><h3>COSTUME COLORS: 6 MAX</h3><p>Every costume now has at most 6 colors to pick. On the Golden Emperor they're Robe, Gold, Fur, Sash + Velvet, Gems and Cape, and each one colors every matching piece at once.</p></section>
+    <section class="un-section"><h3>CAPES STAY DOWN</h3><p>Capes and cloaks no longer fly up when you equip something, start an emote or get moved. They drop straight into place.</p></section>
+    <section class="un-section"><h3>SUIT COLORS FIXED</h3><p>An old whole-suit tint could sit on top of your part colors and change them. It's gone, so every part shows exactly the color you pick. The pants row is now called PANTS FIT so it isn't confused with the pants color.</p></section>
+    <section class="un-section"><h3>RANKED DEFENSE</h3><p>The tougher help defense from the last update is fully on now: at higher ranks, defenders slide over earlier on drives, so open layups dry up.</p></section><div class="un-actions"><small>YOU'LL ONLY SEE THIS ONCE PER UPDATE.</small><button class="un-ok" id="unGotIt">GOT IT</button></div>
   </div>
 </div>
 <script>

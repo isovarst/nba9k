@@ -1470,7 +1470,7 @@ body.gpc,body.gpc *{cursor:none!important}
   </style>
   <div class="b2-img"></div><div class="b2-shade"></div>
   <div class="b2-load"><div class="b2-ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" id="b2Arc" cx="50" cy="50" r="44" stroke-dasharray="276.46" stroke-dashoffset="276.46"/></svg><i class="b2-spin"></i></div><span class="b2-txt" id="b2Txt">LOADING</span><span id="b2Pct">0%</span></div>
-  <div id="bootTip"></div><div class="b2-ver">BUILD 20261266</div><div class="b2-err" id="b2Err"></div><i id="b2Bar" style="display:none"></i>
+  <div id="bootTip"></div><div class="b2-ver">BUILD 20261268</div><div class="b2-err" id="b2Err"></div><i id="b2Bar" style="display:none"></i>
   <div class="pbar"><i id="bootBar"></i></div>
   <script>(function(){ var el=document.querySelector('#boot .b2-img'), f='Beachside%20Basketball%20Dunk.png', src=['https://raw.githubusercontent.com/isovarst/nba9k/main/'+f,'https://cdn.jsdelivr.net/gh/isovarst/nba9k@main/'+f], i=0;
     (function next(){ if(i>=src.length) return; var u=src[i++], im=new Image(), done=false, t=setTimeout(function(){ if(!done){ done=true; next(); } },6000); im.onload=function(){ if(done) return; done=true; clearTimeout(t); el.style.backgroundImage='url("'+u+'")'; el.classList.add('on'); }; im.onerror=function(){ if(done) return; done=true; clearTimeout(t); next(); }; im.src=u; })(); })();</script>
@@ -1960,6 +1960,7 @@ function rtInit(){ if(RT.ch||!initDb()) return RT.ch; try{ RT.ch=db.channel('nba
   for(const ev of ['ban','unban','acct','inv','pacc','pans','spec','troll']) RT.ch.on('broadcast',{event:ev},m=>{ for(const f of (RT.ls[ev]||[])) try{ f((m&&m.payload)||{}); }catch(e){} });
   RT.ch.subscribe(st=>{ RT.ready=st==='SUBSCRIBED'; }); }catch(e){ RT.ch=null; } return RT.ch; }
 const rt={ on(ev,fn){ (RT.ls[ev]=RT.ls[ev]||[]).push(fn); rtInit(); }, send(ev,payload){ const c=rtInit(); if(!c) return; try{ c.send({type:'broadcast',event:ev,payload}); }catch(e){} } };
+window.__nbaFn=async(n,b)=>{ if(!initDb()) throw new Error('offline'); const r=await db.functions.invoke(n,{body:b}); if(r.error){ let m=r.error.message||String(r.error); try{ const j=await r.error.context.json(); if(j&&j.error) m=j.error; }catch(e){} throw new Error(m); } return r.data; };
 window.NBA4K_ACCOUNT={channel:(name,cfg)=>{ try{ return initDb()?db.channel(name,cfg):null; }catch(e){ return null; } },unchannel:c=>{ try{ db.removeChannel(c); }catch(e){} },rt,gate,uid:()=>ACC?ACC.uid:null,acct:()=>ACC,submitRank,rpc,board,saveState,loadState,setDisplayName,setShow,setEmail,changePassword,logout,deleteAccount,pwOK};
 
 /* one-time reset of old local data from before accounts existed */
@@ -3078,7 +3079,7 @@ const FAN_SHOE=['#f4f4f4','#1b1b1f','#c9302c','#2f6fd6','#8a8f9c'];
 const FAN_ACC=['#f2c230','#c9302c','#2f6fd6','#3aa65b','#ffffff','#7a3fd1'];
 const FAN_PATS=['solid','stripe','band','chev','dots','check','camo','pin','fade','split','argyle','tiger','circuit','flames','retro','tie'];
 let fanTex=null, fanMat=null, seatMatFlat=null;
-function fanRR(g,x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
+var FAN_NB=false; function fanRR(g,x,y,w,h,r){ if(!FAN_NB) g.beginPath(); else g.moveTo(x+r,y); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
 function jerseyPattern(g,J){
   const a=J.jc, b=J.jt, ff=(x,y,w,h)=>g.fillRect(x,y,w,h);
   g.fillStyle=b;
@@ -3104,7 +3105,7 @@ function jerseyPattern(g,J){
 function drawFan(g,ox,oy,L,up,mask,stand){
   const J=L.special||null, shirtFill=J?J.jc:L.shirt, shirtOK=!(mask&&J);
   g.save(); g.beginPath(); g.rect(ox,oy,FAN_CELL,FAN_CELL); g.clip(); g.translate(ox,oy);
-  const part=(fill,shirt,draw)=>{ if(mask&&!shirt) return; g.beginPath(); draw(); g.fillStyle=mask?'#ffffff':fill; g.fill(); if(!mask){ g.strokeStyle='#141414'; g.lineWidth=5; g.lineJoin='round'; g.stroke(); } };
+  const part=(fill,shirt,draw)=>{ if(mask&&!shirt) return; g.beginPath(); FAN_NB=true; try{ draw(); } finally{ FAN_NB=false; } g.fillStyle=mask?'#ffffff':fill; g.fill(); if(!mask){ g.strokeStyle='#141414'; g.lineWidth=5; g.lineJoin='round'; g.stroke(); } };
   const limb=(pts,w,fill,shirt)=>{ if(mask&&!shirt) return; g.lineCap='round'; g.lineJoin='round';
     if(!mask){ g.beginPath(); g.moveTo(pts[0],pts[1]); g.lineTo(pts[2],pts[3]); g.strokeStyle='#141414'; g.lineWidth=w+6; g.stroke(); }
     g.beginPath(); g.moveTo(pts[0],pts[1]); g.lineTo(pts[2],pts[3]); g.strokeStyle=mask?'#ffffff':fill; g.lineWidth=w; g.stroke(); };
@@ -3255,7 +3256,7 @@ function fanMesh(list,teamColor,scale){
   geo.setAttribute('aStand',new THREE.InstancedBufferAttribute(sd,1));
   const im=new THREE.InstancedMesh(geo,fanMaterial(),n), m4=new THREE.Matrix4(), qI=new THREE.Quaternion(), v=new THREE.Vector3(), sv=new THREE.Vector3(), c=new THREE.Color();
   list.forEach((st,i)=>{
-    const sc=rand(0.92,1.08), stood=!!st.stand&&!st.seat&&(st.y||0)<0.2; sv.set(sc,stood?sc*1.52:sc,sc);
+    const sc=rand(0.84,1.2), sw=sc*rand(0.86,1.16), stood=!!st.stand&&!st.seat&&(st.y||0)<0.2; sv.set(sw,stood?sc*1.52:sc,sw);
     const y0=st.y+(st.seat?0.3:0)+((!stood&&(st.stand||st.sy>1.5))?0.62*sc:0);
     m4.compose(v.set(st.x,y0,st.z),qI,sv); im.setMatrixAt(i,m4);
     if(SP&&Math.random()<0.14){ const k=Math.floor(Math.random()*SP); cell[i*2]=12+(k%4); cell[i*2+1]=Math.floor(k/4); tn[i*3]=tn[i*3+1]=tn[i*3+2]=1; }
@@ -3806,7 +3807,7 @@ function buildModel(info,T){
   const head=new THREE.Group(); head.position.y=0.77; spine.add(head);
   const HSV=HSHAPES[info.hs]||HSHAPES.default; mk(head,GEO.head,skin,0,0.03+HSV.y,0,HSV.s[0],HSV.s[1],HSV.s[2]);
   mk(head,GEO.sph(0.028),skin,0.112*HSV.ear,0.03,0); mk(head,GEO.sph(0.028),skin,-0.112*HSV.ear,0.03,0); mk(head,GEO.sph(0.02),skin,0,0.02,0.112*HSV.s[2]);
-  mk(head,GEO.sph(0.017),dark,0.042,0.048,0.1,1,1.3,0.6); mk(head,GEO.sph(0.017),dark,-0.042,0.048,0.1,1,1.3,0.6);
+  { const EW=toon('#f6f2ea'), HL=basic('#ffffff'); for(const s of [1,-1]){ const e=mk(head,GEO.sph(0.0185),EW,s*0.042,0.048,0.1,1,1.2,0.6); e.userData.eye=1; mk(e,GEO.sph(0.0125),dark,s*-0.001,-0.0015,0.016,1,1,0.6); mk(e,GEO.sph(0.0034),HL,s*0.004,0.0055,0.027); } const mo=mk(head,GEO.box(0.03,0.005,0.004),dark,0,-0.036,0.1035); mo.userData.mouth=1; }
   mk(head,GEO.box(0.045,0.011,0.012),hairM,0.043,0.083,0.106).rotation.z=-0.12; mk(head,GEO.box(0.045,0.011,0.012),hairM,-0.043,0.083,0.106).rotation.z=0.12;
   const phys={strands:[],jig:[]}; HAIR_FILL=(eq.hfc&&/^#[0-9a-f]{6}$/i.test(eq.hfc))?eq.hfc:null; buildHair(head,eq.hair,hairM,phys); HAIR_FILL=null; const TX=new Set([skin,hairM,jersey]); for(const hid of EQALL.filter(x=>x.startsWith('hd_'))) withTint(root,eq,hid,phys,TX,()=>buildHeadwear(head,hid,T,phys,(eq.hdc&&/^#[0-9a-f]{6}$/i.test(eq.hdc))?eq.hdc:null)); { const FC=EQALL.filter(x=>x.startsWith('f_')); for(const f of FC) withTint(root,eq,f,phys,TX,()=>buildFace(head,f,phys,T,eq,info)); if(FC.some(f=>f.startsWith('f_bala_'))){ const rm=[]; head.traverse(o=>{ if(o.isMesh&&(o.material===hairM||o.material.userData.hairD)) rm.push(o); }); for(const o of rm) o.parent&&o.parent.remove(o); phys.strands=phys.strands.filter(st=>st.mat!==hairM); } }
   const arms={}, legs={};
@@ -8005,8 +8006,8 @@ function awardBasket(sh,teamOverride){
   if(p&&p.ctrl) emitTo(p.ctrl,'feed',{t:text,v:pts*20+(sh.green?20:0)}); if(sh.passer&&sh.passer.ctrl) emitTo(sh.passer.ctrl,'feed',{t:'ASSIST',v:25});
   G.phase='dead';
   if(G.ffa&&!(sh.foul&&p)){ ffaScore(sh); return; } if(G.ffa&&sh.foul&&p){ G.ffa.pts[p.gi]=(G.ffa.pts[p.gi]||0)+pts; renderFfa(); }
+  if(!G.full&&!G.ffa&&G.score[team]>=G.target){ deadThen(gameOver,1.8); return; }
   if(sh.foul&&p){ deadThen(()=>startFT(p,1),1.5); return; }
-  if(!G.full&&G.score[team]>=G.target){ deadThen(gameOver,1.8); return; }
   if(G.full&&(G.buzzer||G.clock<=0)){ deadThen(endPeriod,1.5); return; }
   const nxt=(!G.full&&settings.mitt==='on')?team:1-team;
   deadThen(()=>setupPossession(nxt,G.full?'inbound':'check'),1.7);
@@ -8366,7 +8367,7 @@ function updateCamera(dt){ camera.up.set(0,1,0);
 let cineEndT=0; function cineFade(){ let f=document.getElementById('cineFade'); if(!f){ f=document.createElement('div'); f.id='cineFade'; document.body.appendChild(f); } f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
 let _cineP=null,_cineL=null,_cineH=null,_cineD=null,_cineB=null,_cineLastP=null,_cineLastL=null;
 function updateCameraBase(dt){
-  if(typeof FREECAM!=='undefined'&&FREECAM.on&&G.spec&&G.running){ freecamTick(dt); return; }
+  if(typeof FREECAM!=='undefined'&&FREECAM.on&&G.spec&&G.running&&!(ADMTK.want&&ADMTK.cam!=='free'&&admTkTarget())){ freecamTick(dt); return; }
   if(G.running&&G.role!=='attract'&&G.phase!=='over'&&!stage.on&&!G.coach&&effCam()==='stands'&&!fpActive()){ standsCamTick(dt); return; }
   const k=1-Math.exp(-dt*3.4), tp=_v1, tl=_v2;
   if(!(IG.on&&stage.mode==='insta')) camera.fov+=((stage.on?(stage.cine&&stage.cine.C&&stage.cine.C.fovS&&PROPC[stage.cine.st]?stage.cine.C.fovS:34):fpActive()?settings.fpfov+((myPlayer()&&myPlayer().speed>5.6)?7:0)+(fp.dunkFov||0):settings.fov)-camera.fov)*Math.min(1,dt*4); camera.updateProjectionMatrix();
@@ -8388,9 +8389,9 @@ function updateCameraBase(dt){
   { const nr=IG.on&&stage.on&&stage.mode==='insta'?0.01:0.1; if(camera.near!==nr){ camera.near=nr; camera.updateProjectionMatrix(); } } /* the phone cam sits right by your head: a 10cm near plane was slicing your head and arms off */
   const zm=settings.zoom/100, ch=settings.camh/100;
   if(G.role==='attract'||G.phase==='over'||!G.running){ orbitA+=dt*0.07; const cz=G.full?0:7; tp.set(Math.sin(orbitA)*19,7.5,cz+Math.cos(orbitA)*19); tl.set(0,1.8,cz+(G.full?0:2)); }
-  else { if(G.hub&&G.running){ hubCam(dt); return; } let fx=ball.x, fz=ball.z; const m=effCam();
+  else { if(G.hub&&G.running){ hubCam(dt); return; } let fx=ball.x, fz=ball.z; const m=(G.spec&&ADMTK.want&&ADMTK.cam!=='free'&&admTkTarget())?ADMTK.cam:effCam();
     if(G.phase==='check' && G.check){ fx = G.check.anchorX ?? G.check.h?.x ?? fx; fz = G.check.anchorZ ?? G.check.h?.z ?? fz; }
-    if(m==='gta'){ const p=myPlayer()||ball.owner; if(p){ // over-the-shoulder chase cam: smoothed, ignores players/props (map/hoop only)
+    if(m==='gta'){ const p=camSubject()||ball.owner; if(p){ // over-the-shoulder chase cam: smoothed, ignores players/props (map/hoop only)
         const moving=p.speed>1.2, idle=performance.now()-fp.lastMouse>2500;
         if((!fp.locked||idle)&&moving){ const wantYaw=Math.atan2(p.vx,p.vz), df0=angDiff(fp.yaw,wantYaw); if(Math.abs(df0)<1.1){ const cw=Math.cos(df0); fp.yaw+=df0*cw*cw*Math.min(1,dt*(fp.locked?0.7:1.1)); } }
         if(!fp.locked&&idle&&!moving&&G.phase==='live'&&ball.owner&&ball.owner.team!==p.team){ const wantYaw=Math.atan2((ball.x+p.x)/2-p.x+(ball.x-p.x)*0.5,(ball.z+p.z)/2-p.z+(ball.z-p.z)*0.5); if(Math.hypot(ball.x-p.x,ball.z-p.z)>1.5) fp.yaw+=angDiff(fp.yaw,wantYaw)*Math.min(1,dt*0.6); }
@@ -8437,13 +8438,13 @@ function updateCameraBase(dt){
         T3.fov+=(((p.speed>5.6?4:0)+(p.action&&p.action.type==='dunk'?5:0))-T3.fov)*Math.min(1,dt*2.5); camera.fov=settings.fov+12+T3.fov; camera.updateProjectionMatrix();
         camera.lookAt(camLook); camFwd.set(sy,0,cy); return; } }
     if(m==='2k'){ // NBA 2K broadcast: high sideline, frames both you and the ball
-      const me = myPlayer();
+      const me = camSubject();
       const chk=(G.phase==='check'&&G.check&&G.check.h)?G.check:null;
       const att=chk?hoopZ(chk.h.team):ball.owner?hoopZ(ball.owner.team):(ball.shot?hoopZ(ball.shot.team):fz);
       let bx = chk?(chk.anchorX??chk.h.x):fx, bz = chk?(chk.anchorZ??chk.h.z):fz;
       let focusX = bx, focusZ = bz;
       let sep = 0;
-      if(me && !me.isRef && !chk){
+      if(me && (!me.isRef||(G.spec&&ADMTK.want)) && !chk){
         // Center between player and ball so both stay in frame; bias slightly toward ball during shots.
         const ballBias = (ball.mode==='shot' || (ball.owner && ball.owner!==me)) ? 0.62 : 0.5;
         focusX = lerp(me.x, bx, ballBias);
@@ -9205,7 +9206,7 @@ function startResend(){ const sid=G.cfg&&G.cfg.startId; let n=0; const tick=()=>
    BUILD is this file's number. The server keeps the minimum build (app_config,
    set in the SQL editor). An older build gets a blocking update screen. If the
    server cannot be reached, the game keeps working. */
-const BUILD=20261266;
+const BUILD=20261268;
 function updGate(min){
   if(document.getElementById('updGate')) return;
   const d=document.createElement('div'); d.id='updGate';
@@ -10056,7 +10057,7 @@ function frRender(){ frBadge(); if(!FR.open) return; const el=$('#frBody'); if(!
   if(FR.invites.length) h+=`<div class="lbl">PARTY INVITES</div>`+FR.invites.map(v=>`<div class="frr"><div class="fra">${esc(v.name)[0]||'?'}</div><div class="frm"><b>${esc(v.name)}</b><small>INVITED YOU · ${v.code}</small></div><button class="btn pri sm" data-joincode="${v.code}" data-id="${v.id}">JOIN</button></div>`).join('');
   if(FR.reqs.length) h+=`<div class="lbl">FRIEND REQUESTS</div>`+FR.reqs.map(r=>`<div class="frr"><div class="fra">${esc(r.name)[0]||'?'}</div><div class="frm"><b>${esc(r.name)}</b><small>LV ${r.lvl||1} · ${r.id}</small></div><button class="btn pri sm" data-acc="${r.id}">ACCEPT</button><button class="btn sm" data-dec="${r.id}">✕</button></div>`).join('');
   h+=`<div class="lbl">FRIENDS · ${fr.length}</div>`;
-  h+=fr.length?fr.map(f=>{ const s=st(f.id); const inP=frInParty(f.id)||(!!s.party&&!!net.code&&s.party===net.code); const canInv=s.on&&!s.inGame&&!inP, canJoin=s.on&&!s.inGame&&s.party&&s.party!==net.code&&!inP; return `<div class="frr${s.on?' on':''}"><div class="fra">${esc(f.name)[0]||'?'}</div><div class="frm fr-prof" data-fprof="${esc(f.id)}"><b>${esc(f.name)}</b><small>${label(f)}</small></div>${inP?'<span class="btn sm" style="pointer-events:none;opacity:.6">IN PARTY</span>':''}${s.on&&s.inGame?`<button class="btn sm" data-spec="${f.id}">WATCH</button>`:''}${canJoin?`<button class="btn sm" data-join="${f.id}">JOIN</button>`:''}${canInv?(invWaiting(f.id)?'<button class="btn sm" disabled>INVITED ✓</button>':`<button class="btn pri sm" data-inv="${f.id}">INVITE</button>`):''}<button class="btn sm ghost" data-gf="${f.id}" data-gn="${esc(f.name)}" title="Send a gift">🎁</button><button class="btn sm ghost" data-rm="${f.id}" title="Remove friend">✕</button></div>`; }).join(''):`<div class="fr-empty">No friends yet. Share your code or add theirs above.</div>`;
+  h+=fr.length?fr.map(f=>{ const s=st(f.id); const inP=frInParty(f.id)||(!!s.party&&!!net.code&&s.party===net.code); const canInv=s.on&&!inP, canJoin=s.on&&!s.inGame&&s.party&&s.party!==net.code&&!inP; return `<div class="frr${s.on?' on':''}"><div class="fra">${esc(f.name)[0]||'?'}</div><div class="frm fr-prof" data-fprof="${esc(f.id)}"><b>${esc(f.name)}</b><small>${label(f)}</small></div>${inP?'<span class="btn sm" style="pointer-events:none;opacity:.6">IN PARTY</span>':''}${s.on&&s.inGame?`<button class="btn sm" data-spec="${f.id}">WATCH</button>`:''}${canJoin?`<button class="btn sm" data-join="${f.id}">JOIN</button>`:''}${canInv?(invWaiting(f.id)?'<button class="btn sm" disabled>INVITED ✓</button>':`<button class="btn pri sm" data-inv="${f.id}">INVITE</button>`):''}<button class="btn sm ghost" data-gf="${f.id}" data-gn="${esc(f.name)}" title="Send a gift">🎁</button><button class="btn sm ghost" data-rm="${f.id}" title="Remove friend">✕</button></div>`; }).join(''):`<div class="fr-empty">No friends yet. Share your code or add theirs above.</div>`;
   if(SAVE.fout.length) h+=`<div class="lbl">SENT</div>`+SAVE.fout.map(id=>`<div class="frr"><div class="fra">?</div><div class="frm"><b>${id}</b><small>WAITING FOR THEM TO ACCEPT</small></div><button class="btn sm ghost" data-cancel="${id}">✕</button></div>`).join('');
   frRecentAdd(partyList()); const rec=FR.recent.filter(r=>!isFriend(r.id)&&!SAVE.fout.includes(r.id));
   if(rec.length) h+=`<div class="lbl">RECENT PLAYERS</div>`+rec.map(r=>`<div class="frr"><div class="fra">${esc(r.name)[0]||'?'}</div><div class="frm fr-prof" data-fprof="${esc(r.id)}"><b>${esc(r.name)}</b><small>LV ${r.lvl||1}</small></div><button class="btn sm" data-addid="${r.id}">ADD</button></div>`).join('');
@@ -13766,12 +13767,12 @@ body.mobile #specEye{bottom:calc(120px + env(safe-area-inset-bottom))}`; documen
   if(bump){ const p=el.querySelector('.se-p'); p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump'); try{ sfx('ui'); }catch(e){} }
   if(msg){ const m=el.querySelector('.se-m'); m.textContent=msg; m.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>m.classList.remove('on'),3200); if(!n) el.classList.remove('hid'), setTimeout(()=>{ if(!(net.specs||[]).length) el.classList.add('hid'); },3300); } }
 /* I want to watch someone */
-async function specWatch(id,nm){ id=String(id||'').toUpperCase(); if(inGameNow()){ toast('FINISH YOUR GAME FIRST',{size:'sm'}); return; } if(!FR.peer||!FR.ready){ if(FR.dup){ FR.dup=false; FR.dupN=0; } toast('CONNECTING…',{size:'sm',sub:'ONE SEC'}); try{ frStart(); }catch(e){} const t0=Date.now(); while((!FR.peer||!FR.ready)&&Date.now()-t0<12000) await new Promise(r=>setTimeout(r,250)); if(!FR.peer||!FR.ready){ toast('CAN\'T REACH THE ONLINE SERVICE',{size:'sm',sub:'CHECK YOUR INTERNET'}); return; } }
-  if(FR.peer.disconnected){ try{ FR.peer.reconnect(); }catch(e){} const t1=Date.now(); while(FR.peer&&FR.peer.disconnected&&Date.now()-t1<6000) await new Promise(r=>setTimeout(r,200)); if(!FR.peer) return; }
+async function specWatch(id,nm){ id=String(id||'').toUpperCase(); if(inGameNow()){ toast('FINISH YOUR GAME FIRST',{size:'sm'}); return; } if(!FR.peer||!FR.ready){ if(FR.dup){ FR.dup=false; FR.dupN=0; } toast('CONNECTING…',{size:'sm',sub:'ONE SEC'}); try{ frStart(); }catch(e){} const t0=Date.now(); while((!FR.peer||!FR.ready)&&Date.now()-t0<3500) await new Promise(r=>setTimeout(r,250)); }
+  if(FR.peer&&FR.peer.disconnected){ try{ FR.peer.reconnect(); }catch(e){} const t1=Date.now(); while(FR.peer&&FR.peer.disconnected&&Date.now()-t1<2500) await new Promise(r=>setTimeout(r,200)); }
   const f=SAVE.friends.find(x=>x.id===id)||(net.pending||[]).find(p=>p.fid===id)||{name:'PLAYER'}; SPEC.name=String(nm||f.name||'PLAYER').toUpperCase(); SPEC.id=id;
   try{ sfx('uib'); }catch(e){} toast('CONNECTING TO '+SPEC.name+'…',{size:'sm'});
   if(SPEC.conn) try{ SPEC.conn.close(); }catch(e){}
-  const c=FR.peer.connect(UID(id),{reliable:true,serialization:'json'}); SPEC.conn=c; let got=false;
+  const c=specConnect(id); SPEC.conn=c; let got=false;
   c.on('open',()=>safeSend(c,{t:'spec',from:SAVE.fid,name:frName(),lvl:SAVE.level}));
   c.on('data',d=>{ if(SPEC.conn!==c||!d||typeof d!=='object') return;
     if(d.t==='nospec'){ toast('CAN\'T WATCH',{size:'sm',sub:String(d.why||'').toUpperCase()}); try{ c.close(); }catch(e){} SPEC.conn=null; return; }
@@ -13780,7 +13781,7 @@ async function specWatch(id,nm){ id=String(id||'').toUpperCase(); if(inGameNow()
     if(d.t==='tkok'){ try{ ADMTK.live=true; admTkUI(); }catch(e){} return; }
     if(!G.spec) return; if(d.t==='gchat'){ const tx=String(d.m||'').slice(0,120); gcShow(d.rf!=null?(G.refs||[])[d.rf|0]:G.players.find(q=>q.gi===(d.gi|0)),tx); return; } if(d.t==='s') applySnap(d); else if(d.t==='e') handleEvent(d); else if(d.t==='end') toLobby('The game you were watching ended.'); });
   c.on('close',()=>{ if(SPEC.conn===c){ SPEC.conn=null; if(G.spec&&inGameNow()) toLobby('Stopped watching.'); } });
-  setTimeout(()=>{ if(SPEC.conn===c&&!got){ toast('COULD NOT REACH '+SPEC.name,{size:'sm'}); try{ c.close(); }catch(e){} SPEC.conn=null; } },9000); }
+  setTimeout(()=>{ if(SPEC.conn===c&&!got){ toast('COULD NOT REACH '+SPEC.name,{size:'sm',sub:'ARE THEY STILL IN A GAME?'}); try{ c.close(); }catch(e){} SPEC.conn=null; } },18000); }
 function specBar(){ let el=$('#specBar'); if(!G.spec){ if(el) el.remove(); document.body.classList.remove('spectating'); return; } if(!el){ el=document.createElement('div'); el.id='specBar'; document.body.appendChild(el); }
   document.body.classList.add('spectating'); el.innerHTML=`<i></i><span>WATCHING ${SPEC.name}</span><button>LEAVE</button>`; el.querySelector('button').onclick=()=>toLobby(); }
 
@@ -14576,7 +14577,7 @@ bctlToggle=async function(){ if(BCTL.want){ BCTL.want=false; BCTL.live=false; tr
 { const sw=specWatch; specWatch=async function(id,nm,tries){ tries=tries|0; const r=await sw.call(this,id,nm); const c=SPEC.conn; if(!c) return r;
   let done=false; c.on('data',d=>{ if(d&&(d.t==='start'||d.t==='nospec')) done=true; });
   c.on('error',()=>{ if(!done&&tries<2&&SPEC.conn===c){ SPEC.conn=null; setTimeout(()=>specWatch(id,nm,tries+1),900); } });
-  setTimeout(()=>{ if(!done&&tries<2&&SPEC.conn===c&&!G.spec){ try{ c.close(); }catch(e){} SPEC.conn=null; toast('RETRYING…',{size:'sm'}); specWatch(id,nm,tries+1); } },5200); return r; }; }
+  setTimeout(()=>{ if(!done&&tries<1&&SPEC.conn===c&&!G.spec){ try{ c.close(); }catch(e){} SPEC.conn=null; toast('RETRYING…',{size:'sm'}); specWatch(id,nm,tries+1); } },12000); return r; }; }
 
 /* ===================== ADMIN v2: roles + permissions, instant grant/revoke, online-first list, panel in game ===================== */
 const ADM_PERMS=[['edit','EDIT ACCOUNTS','Coins, diamonds, XP, levels, rank'],['items','ITEMS','Give and take items'],['ban','BAN','Ban and unban players (never admins)'],['troll','TROLL','Every troll button'],['watch','WATCH + BALL','Spectate anyone, free cam, steal the ball']];
@@ -17195,10 +17196,10 @@ var EXPR_IDS=['f_ex_smile','f_ex_grin','f_ex_smirk','f_ex_joy','f_ex_wink','f_ex
 function exParts(h){ const eyes=[], brows=[]; for(const o of h.children){ if(!o.isMesh) continue; const p=o.position; if(Math.abs(Math.abs(p.x)-0.042)<0.004&&Math.abs(p.y-0.048)<0.005&&Math.abs(p.z-0.1)<0.006) eyes.push(o); else if(Math.abs(Math.abs(p.x)-0.043)<0.004&&Math.abs(p.y-0.083)<0.005) brows.push(o); }
   eyes.sort((a,b)=>a.position.x-b.position.x); brows.sort((a,b)=>a.position.x-b.position.x); return {eyes,brows}; }
 function exArc(h,r,tube,arc,mid,x,y,z,mat){ const m=mk(h,new THREE.TorusGeometry(r,tube,6,16,arc),mat,x,y,z); m.rotation.z=mid-arc/2; m.userData.own=1; return m; }
-function buildExpr(h,id){ const {eyes,brows}=exParts(h); const D=toon('#2a1414'), TEETH=toon('#f6f2ea'), TONG=toon('#e5577a'), LIP=toon('#c2344a');
+function buildExpr(h,id){ if(!h||!id||h.userData.exDone) return; h.userData.exDone=id; for(const o of [...h.children]) if(o.userData&&o.userData.mouth) h.remove(o); const {eyes,brows}=exParts(h); const D=toon('#2a1414'), TEETH=toon('#f6f2ea'), TONG=toon('#e5577a'), LIP=toon('#c2344a');
   const R=eyes[0], L=eyes[1], BR=brows[0], BL=brows[1]; const z=0.101, my=-0.03;
   const brow=(b,dy,rz)=>{ if(!b) return; b.position.y+=dy; b.rotation.z=rz; };
-  const shut=(e,up)=>{ if(!e) return; e.visible=false; const a=exArc(h,0.016,0.004,Math.PI*0.9,up?Math.PI/2:-Math.PI/2,e.position.x,e.position.y+(up?-0.006:0.004),0.106,D); };
+  const shut=(e,up)=>{ if(!e) return; h.remove(e); const a=exArc(h,0.016,0.004,Math.PI*0.9,up?Math.PI/2:-Math.PI/2,e.position.x,e.position.y+(up?-0.006:0.004),0.106,D); };
   const smile=(r=0.028,arc=2.2,dx=0,tilt=0)=>{ const m=exArc(h,r,0.0055,arc,-Math.PI/2,dx,my+r*0.55,z,D); m.rotation.z+=tilt; return m; };
   const frown=(r=0.024,arc=1.9)=>exArc(h,r,0.0055,arc,Math.PI/2,0,my-r*0.75,z,D);
   const open=(w,hh,dy=0)=>{ const m=mk(h,GEO.sph(0.02),D,0,my+dy,z-0.004,w/0.04,hh/0.04,0.35); return m; };
@@ -17220,7 +17221,7 @@ function buildExpr(h,id){ const {eyes,brows}=exParts(h); const D=toon('#2a1414')
     case 'f_ex_sleepy': for(const e of [R,L]) if(e) e.scale.y*=0.3; brow(BR,-0.006,-0.05); brow(BL,-0.006,0.05); mk(h,GEO.box(0.022,0.005,0.004),D,0,my-0.002,z); break;
     case 'f_ex_kiss': shut(R,true); shut(L,true); { const k=exArc(h,0.009,0.0055,TAU,0,0,my,z+0.003,LIP); } blush(); break;
   } }
-{ const bf=buildFace; buildFace=function(h,id){ if(id&&id.startsWith('f_ex_')){ try{ buildExpr(h,id); }catch(e){ console.warn('expr',e); } return; } return bf.apply(this,arguments); }; }
+{ const bf=buildFace; buildFace=function(h,id){ if(id&&id.startsWith('f_ex_')) return; /* expressions are picked in My Player now */ return bf.apply(this,arguments); }; }
 
 /* ===================== HELMETS ===================== */
 var HELMS=new Set(['hd_spartan','hd_samurai','hd_knight','hd_viking','hd_warlord','hd_voidlord','hd_gladiator','hd_mecha','hd_plague','hd_oni']);
@@ -17446,7 +17447,7 @@ function buildShell(P,fit,tuck){ const sp=P.spine, body=P.hips.parent; P.root&&P
   return out?{F:fl.F,B:fl.B,L:fl.L,R:fl.R,rx:{F:0,B:0,L:0,R:0},v:{F:0,B:0,L:0,R:0},bag}:null; }
 
 /* jersey extras: sweats + fit/tuck (replaces the earlier sweats) */
-{ const je=jerseyExtras; jerseyExtras=function(eq,P,T){ try{ if(eq&&eq.ex&&P.head) buildExpr(P.head,eq.ex); }catch(e){}
+{ const je=jerseyExtras; jerseyExtras=function(eq,P,T){ try{ const ex=eq&&(eq.ex||[eq.face,eq.face2].find(v=>v&&String(v).startsWith('f_ex_'))); if(ex&&P.head) buildExpr(P.head,ex); }catch(e){}
     const costume=eq&&eq.body&&eq.body!=='wb_none'; if(costume) return je.apply(this,arguments);
     const e2={...eq}; const sw=e2.legs==='sweats'; if(sw) delete e2.legs; const r=je.call(this,e2,P,T);
     try{ const fit=eq.jfit==='baggy'?'baggy':'regular', tuck=eq.jtuck==='out'?'out':'in'; const torso=P.spine.children.find(o=>o.isMesh&&o.geometry===GEO.torso), shirtless=!torso||(P.head.children[0]&&torso.material===P.head.children[0].material);
@@ -17925,16 +17926,139 @@ function buildDress2(P,c){ const body=P.hips.parent; P.root&&P.root.updateMatrix
   document.body.appendChild(t); setInterval(()=>{ try{ const show=!(G.running&&G.role!=='attract'); t.style.display=show?'':'none'; }catch(e){} },500); }catch(e){} })();
 
 
+/* ===================== FIRST TO N ENDS THE MOMENT SOMEONE GETS THERE ===================== */
+/* and-ones, missed free throws and bounties used to let the score run past the target; now any time a team
+   is at or past it during a dead ball or live play, the game ends */
+setInterval(()=>{ try{ if(!G.running||G.role==='guest'||G.role==='attract'||G.full||G.ffa||G.spec||G.hub||G.training) return; if(G.phase==='over'||G.phase==='dead'&&G.deadFn===gameOver) return;
+  if(!(G.target>0)) return; if(G.score[0]<G.target&&G.score[1]<G.target) return; if(G.ft&&G.phase==='dead') { /* free throws on a game-winner: skip them */ G.ft=null; }
+  G.phase='dead'; deadThen(gameOver,1.2); }catch(e){} },250);
+
+
+/* ===================== ONLINE IN ANY NUMBER OF TABS ===================== */
+/* Your online identity (friends, invites, watching) lives in one tab at a time. The tab you're using takes it
+   over instantly; the others step aside quietly instead of locking you out with "open in another tab". */
+const FR_TAB=Math.random().toString(36).slice(2);
+const FR_BC=(()=>{ try{ return new BroadcastChannel('nba4k-online'); }catch(e){ return null; } })();
+FR.away=false;
+function frRelease(){ try{ if(FR.links) for(const id in FR.links){ try{ FR.links[id].close(); }catch(e){} } FR.links={}; }catch(e){} try{ if(FR.peer) FR.peer.destroy(); }catch(e){} FR.peer=null; FR.ready=false; }
+if(FR_BC) FR_BC.onmessage=e=>{ const d=e.data||{}; if(d.tab===FR_TAB||d.fid!==SAVE.fid) return;
+  if(d.t==='take'&&(FR.peer||FR.ready)){ frRelease(); FR.away=true; try{ frRender(); }catch(_){} FR_BC.postMessage({t:'freed',tab:FR_TAB,fid:SAVE.fid}); } };
+frStart=async function(){ if(FR.peer) return; FR.dup=false; try{ await loadPeerJS(); }catch(e){ setTimeout(frStart,20000); return; }
+  if(FR.peer) return; FR.away=false;
+  /* ask any other tab to let go first, then grab the id (retry while the server frees it) */
+  try{ FR_BC&&FR_BC.postMessage({t:'take',tab:FR_TAB,fid:SAVE.fid}); }catch(e){} await new Promise(r=>setTimeout(r,FR_BC?350:0));
+  if(FR.peer) return; const peer=new Peer(UID(SAVE.fid)); FR.peer=peer;
+  peer.on('open',()=>{ FR.ready=true; FR.dupN=0; FR.dup=false; FR.away=false; try{ frRender(); frRefresh(); }catch(e){} });
+  peer.on('connection',conn=>{ conn.on('data',d=>{ frAdopt(conn,d); frData(conn,d); }); });
+  peer.on('error',e=>{ if(e.type==='unavailable-id'){ if(FR.peer===peer){ FR.peer=null; FR.ready=false; } try{ peer.destroy(); }catch(_){} FR.dupN=(FR.dupN|0)+1; FR.dup=false;
+      if(!FR.away) setTimeout(()=>{ if(!FR.peer&&!FR.away) frStart(); },Math.min(10000,800*FR.dupN)); try{ frRender(); }catch(_){} }
+    else if(e.type==='network'||e.type==='server-error'||e.type==='socket-error'){ frSoftFail(peer); } });
+  peer.on('disconnected',()=>{ try{ if(!peer.destroyed) peer.reconnect(); }catch(_){} }); };
+/* coming back to a tab makes it the online one */
+const frClaim=()=>{ try{ if(document.hidden) return; if(!FR.peer&&SAVE.fid&&window.NBA4K_ACCOUNT&&NBA4K_ACCOUNT.uid()) frStart(); }catch(e){} };
+document.addEventListener('visibilitychange',frClaim); addEventListener('focus',frClaim); addEventListener('pointerdown',()=>{ if(FR.away) frClaim(); },true);
+/* never stuck: if this tab is the one you're using and it has no identity, keep trying */
+setInterval(()=>{ try{ if(!document.hidden&&!FR.peer&&!FR.away&&SAVE.fid&&window.NBA4K_ACCOUNT&&NBA4K_ACCOUNT.uid()) frStart(); }catch(e){} },6000);
+{ const fr=frRender; frRender=function(){ const r=fr.apply(this,arguments); try{ const el=$('#frBody'); if(el){ el.querySelectorAll('.fr-warn').forEach(w=>{ if(/another tab/i.test(w.textContent)) w.remove(); });
+    if(FR.away&&!el.querySelector('.fr-away')){ el.insertAdjacentHTML('afterbegin','<div class="fr-warn fr-away" style="cursor:pointer">Online is running in your other tab. Tap here to use it in this tab.</div>'); el.querySelector('.fr-away').onclick=()=>frStart(); } } }catch(e){} return r; }; }
+
+/* ===================== FRIENDS: done with a game = free to invite, right away ===================== */
+/* the results screen and watching don't count as "in a game" */
+frMyState=function(){ const busy=G.running&&G.role!=='attract'&&G.phase!=='over'&&!G.spec; return {party:(net.leader&&net.code)?net.code:'',size:partyList().length,inGame:busy}; };
+{ const mr=mmRpc; mmRpc=function(n,a){ try{ if(n==='presence_ping'&&a&&(G.phase==='over'||G.spec)) a={...a,p_in_game:false}; }catch(e){} return mr.apply(this,[n,a,...[].slice.call(arguments,2)]); }; }
+/* game over: tell friends now, not on the next poll */
+{ const go=gameOver; gameOver=function(){ const r=go.apply(this,arguments); setTimeout(()=>{ try{ const st=frMyState(); for(const f of SAVE.friends.slice(0,40)){ if(!frFast(f.id,{t:'st',...st})) frSend(f.id,{t:'st',...st}); } }catch(e){} },150); return r; }; }
+/* accepting an invite on the results screen leaves the game and joins straight away */
+{ const ia=invAccept; invAccept=function(v){ try{ if(G.running&&G.phase==='over'&&!G.spec&&v&&v.code){ try{ sfx('uib'); }catch(e){} FR.invites=FR.invites.filter(x=>x.id!==v.id); toLobby(); setTimeout(()=>{ try{ frJoinCode(v.code,v.id); }catch(e){} },350); return; } }catch(e){} return ia.apply(this,arguments); }; }
+
+
+/* ===================== TAKE OVER: pick your camera (2K, 3rd person, or free) ===================== */
+ADMTK.cam='2k';
+function camSubject(){ try{ if(G.spec&&ADMTK.want&&ADMTK.cam!=='free'){ const t=admTkTarget(); if(t) return t; } }catch(e){} return myPlayer(); }
+{ const ui=admTkUI; admTkUI=function(){ ui.apply(this,arguments); try{ const el=$('#admTk'); if(!el||!ADMTK.want||el.querySelector('.tk-cam')) return;
+    const row=document.createElement('div'); row.className='tk-say tk-cam'; row.innerHTML=[['2k','2K CAM'],['gta','3RD PERSON'],['free','FREE']].map(([v,l])=>`<button class="tk-b" data-cam="${v}" style="flex:1;padding:0 6px;${ADMTK.cam===v?'':'background:rgba(255,255,255,.1);color:#fff'}">${l}</button>`).join('');
+    const st=el.querySelector('.tk-st'); el.insertBefore(row,st);
+    row.querySelectorAll('[data-cam]').forEach(b=>b.onclick=()=>{ ADMTK.cam=b.dataset.cam; try{ sfx('ui'); }catch(e){} if(ADMTK.cam==='free'&&!FREECAM.on) freecamToggle(true); try{ tp3.pv=null; }catch(e){} admTkUI(); }); }catch(e){} }; }
+
+
+/* ===================== BUY COINS (Stripe Checkout) ===================== */
+const CS_IDS=['c500','c1200','c2600','c6500','c14000','c32000'];
+const BUY={watch:0,base:0};
+async function csBuy(i,btn){ const id=CS_IDS[i]; if(!id) return; if(!(window.NBA4K_ACCOUNT&&NBA4K_ACCOUNT.uid())){ toast('LOG IN FIRST',{size:'sm'}); return; }
+  /* open the tab right away (a tab opened after waiting gets blocked), then point it at Stripe */
+  let w=null; try{ w=window.open('','_blank'); if(w) w.document.write('<title>Checkout</title><body style="background:#07080c;color:#fff;font:600 15px system-ui;display:grid;place-items:center;height:100vh;margin:0">Opening secure checkout…</body>'); }catch(e){ w=null; }
+  const old=btn?btn.textContent:''; if(btn){ btn.disabled=true; btn.textContent='…'; }
+  try{ const r=await window.__nbaFn('create-checkout',{pack:id}); if(!r||!r.url) throw new Error((r&&r.error)||'no url');
+    if(w&&!w.closed) w.location.href=r.url; else { const a=document.createElement('a'); a.href=r.url; a.target='_blank'; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove(); }
+    BUY.base=SAVE.coins|0; BUY.watch=Date.now(); csNote('FINISH PAYING IN THE CHECKOUT TAB · YOUR COINS SHOW UP HERE AUTOMATICALLY'); }
+  catch(e){ try{ if(w&&!w.closed) w.close(); }catch(_){} const m=String(e&&e.message||e); csNote(/404|not found|Function not found|FunctionsHttpError|FunctionsRelayError|Failed to send/i.test(m)?'COIN PURCHASES AREN\'T SET UP YET':'COULD NOT START CHECKOUT · TRY AGAIN',true); }
+  finally{ if(btn){ btn.disabled=false; btn.textContent=old; } } }
+function csNote(t,bad){ const el=$('#coinShop .cs-box'); if(!el) { toast(t,{size:'sm'}); return; } let n=el.querySelector('.cs-note'); if(!n){ n=document.createElement('div'); n.className='cs-note'; n.style.cssText='margin-top:14px;text-align:center;font:800 12px var(--disp);letter-spacing:.12em'; el.appendChild(n); } n.textContent=t; n.style.color=bad?'#ff6b7a':'#3dffa8'; }
+{ const cr=csRender; csRender=function(){ cr.apply(this,arguments); try{ const el=$('#coinShop'); el.querySelectorAll('.cs-buy').forEach((b,i)=>b.onclick=e=>{ e.stopPropagation(); csBuy(i,b); });
+    const box=el.querySelector('.cs-box'); if(box&&!box.querySelector('.cs-legal')){ const l=document.createElement('div'); l.className='cs-legal'; l.style.cssText='margin-top:10px;text-align:center;font:600 11px var(--body);color:#8f99ad'; l.textContent='Secure checkout by Stripe. Coins are added to your account after payment.'; box.appendChild(l); } }catch(e){} }; }
+/* coins land the moment the payment clears */
+setInterval(()=>{ if(!BUY.watch) return; if(Date.now()-BUY.watch>15*60000){ BUY.watch=0; return; } if(document.hidden) return;
+  walletCall('wallet_get',{},true).then(()=>{ const now=SAVE.coins|0; if(now>BUY.base){ const got=now-BUY.base; BUY.watch=0; try{ renderTop(); }catch(e){} toast('+'+got.toLocaleString()+' COINS',{size:'lg',tc:'#ffd23a',sub:'THANKS FOR YOUR PURCHASE'}); try{ sfx('cheer'); }catch(e){} try{ if($('#coinShop').classList.contains('show')) csRender(); }catch(e){} } }).catch(()=>{}); },3000);
+/* coming back from Stripe in this tab */
+(()=>{ try{ const q=new URLSearchParams(location.search).get('coins'); if(q==='thanks'){ BUY.base=SAVE.coins|0; BUY.watch=Date.now()-5000; setTimeout(()=>walletCall('wallet_get',{},true),1500); toast('PAYMENT RECEIVED',{size:'sm',sub:'YOUR COINS ARE ON THE WAY'}); } }catch(e){} })();
+
+
+/* ===================== WATCH / WATCH LIVE: works on any network ===================== */
+/* A direct connection is tried first. If it hasn't opened after a moment (school wifi, strict routers),
+   the same messages flow through Supabase instead. The rest of the game can't tell the difference:
+   both look like one connection. */
+function mkLink(){ const L={open:false,_h:{}}; L.on=(ev,fn)=>{ (L._h[ev]=L._h[ev]||[]).push(fn); return L; }; L.emit=(ev,a)=>{ for(const f of (L._h[ev]||[]).slice()) try{ f(a); }catch(e){ console.warn('link',e); } }; return L; }
+/* batches messages (~9 per second) and keeps only the newest game snapshot, so the relay stays light */
+function relayPipe(ch,event){ let q=[], t=0; const flush=()=>{ t=0; if(!q.length) return; const lastS=q.map(m=>m&&m.t).lastIndexOf('s'); const out=q.filter((m,i)=>!(m&&m.t==='s'&&i!==lastS)||!m); q=[];
+    try{ ch.send({type:'broadcast',event,payload:{b:out}}); }catch(e){} };
+  return { push(m){ q.push(m); if(q.length>60) q=q.filter(x=>x&&x.t!=='s').slice(-40); if(!t) t=setTimeout(flush,110); }, flush }; }
+
+/* watcher side */
+function specConnect(id){ const H=mkLink(); H.peer=UID(id); let active=null, closed=false, p2p=null, rch=null, pipe=null, hiT=0, pingT=0;
+  const close=()=>{ if(closed) return; closed=true; const was=H.open; H.open=false; try{ p2p&&p2p.close(); }catch(e){} try{ clearInterval(hiT); clearInterval(pingT); }catch(e){} try{ if(rch){ pipe&&pipe.push({t:'bye'}); pipe&&pipe.flush(); NBA4K_ACCOUNT.unchannel(rch); } }catch(e){} if(was) H.emit('close'); };
+  const use=k=>{ if(closed||active) return; active=k; H.open=true; H.via=k; if(k==='relay'){ try{ p2p&&p2p.close(); }catch(e){} } H.emit('open'); };
+  H.send=m=>{ if(!H.open) return; if(active==='p2p') p2p.send(m); else if(pipe) pipe.push(m); };
+  H.close=close;
+  try{ if(FR.peer&&FR.ready&&!FR.peer.disconnected){ p2p=FR.peer.connect(UID(id),{reliable:true,serialization:'json'});
+      p2p.on('open',()=>use('p2p')); p2p.on('data',d=>{ if(active==='p2p') H.emit('data',d); }); p2p.on('close',()=>{ if(active==='p2p') close(); }); p2p.on('error',()=>{ if(active==='p2p') close(); }); } }catch(e){ p2p=null; }
+  const relay=async()=>{ if(closed||active) return; let r=null; try{ r=await NBA4K_ACCOUNT.rpc('spec_ticket_new',{p_target:id}); }catch(e){ r=null; } if(!r||!r.ok||closed||active) return;
+    rch=NBA4K_ACCOUNT.channel('nba4k-w-'+r.token,{config:{broadcast:{self:false}}}); if(!rch) return; pipe=relayPipe(rch,'g');
+    rch.on('broadcast',{event:'h'},m=>{ const P=(m&&m.payload)||{}; const L=Array.isArray(P.b)?P.b:[P];
+      for(const d of L){ if(!d) continue; if(d.k==='hi'){ clearInterval(hiT); use('relay'); continue; } if(d.k==='bye'){ if(active==='relay') close(); continue; } if(active==='relay') H.emit('data',d); } });
+    rch.subscribe(st=>{ if(st!=='SUBSCRIBED'||closed) return; let n=0; const ask=()=>{ if(active||closed||++n>8){ clearInterval(hiT); return; } try{ RLY.ch&&RLY.ch.send({type:'broadcast',event:'req',payload:{to:id,tid:r.tid}}); }catch(e){} };
+      rlyInit(); ask(); hiT=setInterval(ask,1500); pingT=setInterval(()=>{ if(active==='relay') pipe.push({t:'pg'}); },5000); }); };
+  setTimeout(relay,p2p?1600:0);
+  return H; }
+
+/* watched side: one shared listening channel for "someone wants to watch you" */
+const RLY={ch:null};
+function rlyInit(){ if(RLY.ch||!window.NBA4K_ACCOUNT||!NBA4K_ACCOUNT.uid()) return RLY.ch; const ch=NBA4K_ACCOUNT.channel('nba4k-watch',{config:{broadcast:{self:false}}}); if(!ch) return null; RLY.ch=ch; RLY.open={};
+  ch.on('broadcast',{event:'req'},m=>{ const d=(m&&m.payload)||{}; if(String(d.to||'').toUpperCase()!==SAVE.fid||!d.tid||RLY.open[d.tid]) return; RLY.open[d.tid]=1; rlyAccept(String(d.tid).slice(0,40)); });
+  ch.subscribe(); return ch; }
+setTimeout(()=>{ try{ rlyInit(); }catch(e){} },2500); setInterval(()=>{ try{ rlyInit(); }catch(e){} },15000);
+async function rlyAccept(tid){ let r=null; try{ r=await NBA4K_ACCOUNT.rpc('spec_ticket_check',{p_tid:tid}); }catch(e){ r=null; } if(!r||!r.ok||!r.token||!r.fid) return;
+  const fid=String(r.fid).toUpperCase(), name=String(r.name||'PLAYER').slice(0,14);
+  const F=mkLink(); F.peer=UID(fid); F.via='relay'; let last=Date.now(), closed=false;
+  const ch=NBA4K_ACCOUNT.channel('nba4k-w-'+r.token,{config:{broadcast:{self:false}}}); if(!ch) return; const pipe=relayPipe(ch,'h');
+  F.send=m=>{ if(F.open) pipe.push(m); };
+  F.close=()=>{ if(closed) return; closed=true; F.open=false; try{ pipe.push({k:'bye'}); pipe.flush(); }catch(e){} setTimeout(()=>{ try{ NBA4K_ACCOUNT.unchannel(ch); }catch(e){} },300); clearInterval(dog); F.emit('close'); };
+  ch.on('broadcast',{event:'g'},m=>{ last=Date.now(); const P=(m&&m.payload)||{}; for(const d0 of (Array.isArray(P.b)?P.b:[P])){ if(!d0||typeof d0!=='object') continue; if(d0.t==='bye'){ F.close(); return; } if(d0.t==='pg') continue;
+      /* the watcher's id comes from the server ticket, never from the message */
+      const d={...d0,from:fid}; if(d.t==='spec') d.name=name; try{ frData(F,d); }catch(e){ console.warn('relay data',e); } } });
+  const dog=setInterval(()=>{ if(Date.now()-last>20000) F.close(); },4000);
+  ch.subscribe(st=>{ if(st==='SUBSCRIBED'&&!closed){ F.open=true; pipe.push({k:'hi'}); pipe.flush(); } }); }
+
+
+
 </script>
 
 <div id="updateNotes" role="dialog" aria-modal="true" aria-labelledby="unTitle">
   <div class="un-card">
     <div class="un-top"><span class="un-kicker">NBA4K · LATEST UPDATE</span><span class="un-kicker">PATCH NOTES</span></div>
     <h2 id="unTitle">WHAT'S NEW</h2>
-    <p class="un-sub">Build 20261266: no more getting stuck while loading, a build number you can always see, and a new icon.</p>
-    <section class="un-section"><h3>NO MORE STUCK LOADING</h3><p>Signing in can't hang forever anymore. If the account server doesn't answer on your network, you get a clear message in about 12 seconds instead of a frozen screen. The loading screen also shows what it's doing (LOADING ENGINE, LOADING ACCOUNTS, SIGNING IN, LOADING YOUR SAVE) and adds "SLOW NETWORK, STILL TRYING" when a step takes a while. If something breaks, the error shows on screen.</p></section>
-    <section class="un-section"><h3>BUILD NUMBER</h3><p>The build number now shows at the top right of the loading screen and in the bottom corner of the menus, so you can always tell which version you're on.</p></section>
-    <section class="un-section"><h3>NEW ICON</h3><p>A new crown-and-ball tab icon, built into the game so it shows up on every network.</p></section><div class="un-actions"><small>YOU'LL ONLY SEE THIS ONCE PER UPDATE.</small><button class="un-ok" id="unGotIt">GOT IT</button></div>
+    <p class="un-sub">Build 20261268: watching friends works on any network.</p>
+    <section class="un-section"><h3>WATCHING THAT WORKS</h3><p>WATCH used to rely on a direct connection between you and your friend, and strict networks like school wifi and some home routers block that. Now, if the direct connection doesn't open within a second or two, the game streams through our server instead. Who's watching is checked by the server, so nobody can pretend to be your friend.</p></section>
+    <section class="un-section"><h3>ALSO IN THIS UPDATE</h3><p>Buy coins with Stripe, better faces, games that end on time, online in any tab, instant friend invites, and crowds with both legs.</p></section><div class="un-actions"><small>YOU'LL ONLY SEE THIS ONCE PER UPDATE.</small><button class="un-ok" id="unGotIt">GOT IT</button></div>
   </div>
 </div>
 <script>
